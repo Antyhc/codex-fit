@@ -1,0 +1,2 @@
+# The example manifest refers to exact UTF-8 bytes, including line endings.
+examples/rollback/** text eol=lf

@@ -1,4 +1,4 @@
-"""Codex Fit: read-only local hints. Python 3.10+, standard library only."""
+"""Codex Fit: read-only local hints. Python 3.10+, optional Tomli on 3.10."""
 import argparse
 import ctypes
 import json
@@ -16,6 +16,11 @@ try:
     import tomllib
 except ImportError:  # Python 3.10
     tomllib = None
+    if sys.flags.isolated:  # Never import the backport from a project directory.
+        try:
+            import tomli as tomllib
+        except ImportError:
+            pass
 
 GIB = 1024**3
 SKIP = {"node_modules", "vendor", "target", "obj", "bin", "out", "build",
@@ -113,17 +118,68 @@ def read_local(path):
         return "unavailable", None
 
 
-def guidance(root):
+def stdin_json(stream):
+    try:
+        raw = stream.read(MAX_INPUT + 1)
+        if len(raw) > MAX_INPUT:
+            return "too_large", None
+        return "ok", json.loads(raw.decode("utf-8-sig"))
+    except (ValueError, OSError, RecursionError):
+        return "invalid", None
+
+
+def prompt_evidence(stream, candidate):
+    """Match the full candidate within instruction blocks. Do not retain or print inputs."""
+    if stream is None:
+        return "not_checked"
+    status, messages = stdin_json(stream)
+    if status != "ok":
+        return status
+    if not candidate:
+        return "no_candidate"
+    if isinstance(messages, dict):
+        messages = messages.get("input")
+    if not isinstance(messages, list):
+        return "unrecognized"
+    recognized = False
+    expected = candidate.replace("\r\n", "\n").strip()
+    for message in messages:
+        if not isinstance(message, dict) or message.get("role") != "user":
+            continue
+        parts = message.get("content")
+        if not isinstance(parts, list):
+            continue
+        for part in parts:
+            if not isinstance(part, dict) or part.get("type") != "input_text":
+                continue
+            text = part.get("text")
+            if not isinstance(text, str) or not text.lstrip().startswith("# AGENTS.md"):
+                continue
+            _, start, block = text.partition("<INSTRUCTIONS>")
+            block, end, _ = block.partition("</INSTRUCTIONS>")
+            if start and end:
+                recognized = True
+                normalized = block.replace("\r\n", "\n").strip()
+                if "\n" + expected + "\n" in "\n" + normalized + "\n":
+                    return "text_match"
+    return "no_exact_match" if recognized else "unrecognized"
+
+
+def guidance(root, prompt_stream=None):
     states = {}
+    texts = {}
     for name in RULES:
         status, content = read_local(root / name)
+        texts[name] = content
         states[name] = "empty" if status == "present" and not content.strip() else status
     candidate = None
     for name, state in states.items():
         if state not in ("missing", "empty"):
             candidate = name if state == "present" else "unknown"
             break
-    return {"files": states, "candidate": candidate}
+    return {"files": states, "candidate": candidate,
+            "prompt_input": prompt_evidence(prompt_stream, texts.get(candidate)),
+            "behavior": "not_checked"}
 
 
 def mcp_counts(entries, requested=None):
@@ -160,7 +216,7 @@ def config_summary(path, requested=None):
     overrides = skills.get("config", [])
     if not isinstance(overrides, list) or not all(isinstance(item, dict) for item in overrides):
         return {"status": "invalid"}
-    return {"status": "ok", "mcp": mcp_counts(servers.items(), requested),
+    return {"status": "ok", "parser": tomllib.__name__, "mcp": mcp_counts(servers.items(), requested),
             "disabled_skill_entries": sum(item.get("enabled") is False for item in overrides)}
 
 
@@ -168,13 +224,9 @@ def cli_summary(stream, requested=None):
     """Optional snapshot from codex mcp list --json. Never print raw CLI data."""
     if stream is None:
         return {"status": "not_requested"}
-    try:
-        raw = stream.read(MAX_INPUT + 1)
-        if len(raw) > MAX_INPUT:
-            return {"status": "too_large"}
-        servers = json.loads(raw.decode("utf-8-sig"))
-    except (ValueError, OSError, RecursionError):
-        return {"status": "invalid"}
+    status, servers = stdin_json(stream)
+    if status != "ok":
+        return {"status": status}
     if not isinstance(servers, list) or any(
             not isinstance(item, dict) or not isinstance(item.get("name"), str)
             or not item["name"] or "enabled" not in item for item in servers):
@@ -213,12 +265,12 @@ def skill_files(root, cap=512):
     return {"status": "partial" if partial else "ok", "files": total}
 
 
-def codex_inventory(home, stream=None, requested=None):
+def codex_inventory(home, stream=None, requested=None, prompt_stream=None):
     custom = os.environ.get("CODEX_HOME")
     root = Path(custom) if custom else home / ".codex"
     return {
         "location": "CODEX_HOME" if custom else "default",
-        "guidance": guidance(root),
+        "guidance": guidance(root, prompt_stream),
         "config": config_summary(root / "config.toml", requested),
         "skill_files": {"user": skill_files(home / ".agents/skills"),
                         "profile": skill_files(root / "skills")},
@@ -311,13 +363,17 @@ def main():
     parser = argparse.ArgumentParser(description="Проверь компьютер или один проект без изменения настроек.")
     parser.add_argument("--global", action="store_true", dest="global_only",
                         help="Проверить компьютер, не просматривая папки проектов")
-    parser.add_argument("--mcp-stdin", action="store_true",
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--mcp-stdin", action="store_true",
                         help="Сводка по JSON из codex mcp list --json для текущего каталога")
+    inputs.add_argument("--prompt-stdin", action="store_true",
+                        help="Сверить текст правил профиля с JSON от codex debug prompt-input")
     parser.add_argument("--check-mcp", metavar="NAME",
                         help="Проверить точное имя сервера в профиле и переданном снимке без вывода имени")
     parser.add_argument("project", nargs="?", help="Папка одного проекта")
     args = parser.parse_args()
-    if (args.global_only or args.mcp_stdin or args.check_mcp is not None) and args.project is not None:
+    if args.project is not None and (args.global_only or args.mcp_stdin or args.prompt_stdin
+                                     or args.check_mcp is not None):
         parser.error("Папка проекта несовместима с параметрами проверки профиля.")
     if args.check_mcp == "":
         parser.error("Укажите имя сервера.")
@@ -342,7 +398,7 @@ def main():
     warnings = []
     if system == "Windows" or wsl:
         warnings.append("Windows и WSL могут использовать разные CODEX_HOME, правила и команды. "
-                        "Проверьте профиль в той среде, где работает Codex.")
+                        "Если используете обе среды, запустите profile.py отдельно в Windows и в WSL.")
     result = {"scope": "global" if global_only else "project",
               "project_scanned": not global_only,
               "system": system, "arch": platform.machine(),
@@ -352,9 +408,18 @@ def main():
               "commands_on_path_not_tested": tools, **project,
               "ideas": hints(project["signals"], tools, available)}
     if global_only:
-        result["codex"] = codex_inventory(root, sys.stdin.buffer if args.mcp_stdin else None, args.check_mcp)
+        inventory = codex_inventory(root, sys.stdin.buffer if args.mcp_stdin else None,
+                                    args.check_mcp, sys.stdin.buffer if args.prompt_stdin else None)
+        result["codex"] = inventory
+        if inventory["config"]["status"] == "requires_python_3_11":
+            warnings.append("config.toml не разобран. Используйте Python 3.11+ или Python 3.10 "
+                            "с уже установленным tomli в изолированном режиме (-I). "
+                            "Для отдельной сверки MCP можно передать --mcp-stdin.")
+        if args.prompt_stdin and inventory["guidance"]["prompt_input"] != "text_match":
+            warnings.append("Совпадение текста правил не подтверждено. Проверьте версию CLI, "
+                            "статус команды и выбранный профиль.")
         warnings.append("Файлы и записи MCP не гарантируют доступ в текущем чате. "
-                        "Сверьте правила, навыки и инструменты в новой сессии Codex.")
+                        "В новом чате дайте задачу без подсказки и сравните с отдельной контрольной папкой.")
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

@@ -29,6 +29,8 @@ git diff --check
 
 Первая команда нужна после правок инструкций. Для проверки чужой работы начните со второй, чтобы увидеть расхождение. Тест Node.js проверяет 72 сочетания и заменяет страницу и буфер обмена тестовыми объектами. Ещё откройте HTML с отключённой сетью. Переключите язык, область и задачу. Сравните текст под кнопками, скопированный запрос и скачанный файл. Проверьте узкое окно и отсутствие внешних запросов.
 
+При изменении поведения пройдите [сценарий с двумя чатами](docs/session.md) в отдельном тестовом окружении, если доступна модель. Укажите версию инструкции и CLI, результат, неожиданные действия и непроверенные шаги. Проверка на образцах ответов не заменяет живой прогон. Не включайте ответы из частных профилей в репозиторий.
+
 Если утверждаете, что новая настройка экономит токены, приложите сводку сопоставимых измерений. Размер текста в байтах и время выполнения учитывайте отдельно.
 
 <a id="english"></a>
@@ -36,7 +38,7 @@ git diff --check
 
 [Open an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) in English or Russian. Give a small synthetic example, what you tried, the expected result and when to skip the tool. Include source, license, OS, file and network access, cost, scope and rollback. Never post credentials or raw logs.
 
-If Codex changes, compare `codex --version` and local help with the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both root START files together. Keep them self-contained. For prompt changes, bump the same `vX.Y.Z` in both titles and READMEs and update [the history](CHANGELOG.md#english). Run the command block above with Python 3.10+ and Node.js 20+. Skip the first command for a read-only check. Test both languages offline, compare preview, clipboard and download, and check two disposable projects with one test profile. Report-only mode must leave settings untouched. Verify independent rollback for combined mode. Report the client, OS, version and what you could not verify. Keep byte counts separate from token use.
+If Codex changes, compare `codex --version` and local help with the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both root START files together. Keep them self-contained. For prompt changes, bump the same `vX.Y.Z` in both titles and READMEs and update [the history](CHANGELOG.md#english). Run the command block above with Python 3.10+ and Node.js 20+. Skip the first command for a read-only check. Test both languages offline, compare preview, clipboard and download, and check two disposable projects with one test profile. Report-only mode must leave settings untouched. Verify independent rollback for combined mode. Report the client, OS, version and what you could not verify. Keep byte counts separate from token use. When a model is available, run the [two-chat scenario](docs/session.md#english). Distinguish tests of the scoring code from live results.
 
 ## Apache-2.0
 

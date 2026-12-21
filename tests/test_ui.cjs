@@ -93,8 +93,11 @@ vm.runInNewContext(code, {
       const shown = elements[id].textContent;
       assert(shown && intro.includes(shown), id + " must match the copied prompt");
     }
-    assert.equal(elements.recordHint.textContent.includes("changes.md"), !read);
-    assert.equal(elements.recordHint.textContent.includes("SHA256SUMS"), !read);
+    assert.equal(elements.recordHint.textContent.includes(english ? "version history" : "историю версий"), !read);
+    assert(elements.risk.textContent.includes(english ? "can miss a step" : "может пропустить шаг"));
+    assert(elements.risk.textContent.includes(english ? "revision ID" : "номер версии"));
+    assert(!result.includes(elements.risk.textContent));
+    assert(result.includes("changes.md") && result.includes("SHA256SUMS"));
     assert(elements.firstRun.textContent.includes(english ? "Report only" : "Только отчёт"));
     assert(elements.meta.textContent.includes(guides[lang].match(/^# (Codex Fit v[0-9.]+)/)[1]));
     assert(elements.meta.textContent.includes(Array.from(result).length.toLocaleString(lang)));

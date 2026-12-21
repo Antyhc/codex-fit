@@ -50,7 +50,7 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual(info["candidate"], expected)
                 self.assertNotIn("-rule", str(info))
 
-    @unittest.skipIf(profile.tomllib is None, "TOML support requires Python 3.11+")
+    @unittest.skipIf(profile.tomllib is None, "No TOML parser in this environment")
     def test_local_and_cli_are_separate_and_anonymous(self):
         (self.root / "config.toml").write_text("""
 [mcp_servers.private_name]
@@ -79,7 +79,7 @@ enabled = false
         for word in ("private", self.home.name, self.root.name):
             self.assertNotIn(word.encode(), out)
 
-    @unittest.skipIf(profile.tomllib is None, "TOML support requires Python 3.11+")
+    @unittest.skipIf(profile.tomllib is None, "No TOML parser in this environment")
     def test_single_registration_comparison(self):
         (self.root / "config.toml").write_text('[mcp_servers.private_name]\ncommand="test"')
         for name, expected in (("private_name", "enabled"), ("private", "not_listed")):
@@ -99,7 +99,7 @@ enabled = false
             data = profile.config_summary(self.root / "config.toml")
         self.assertEqual(data["status"], "requires_python_3_11")
 
-    @unittest.skipIf(profile.tomllib is None, "TOML support requires Python 3.11+")
+    @unittest.skipIf(profile.tomllib is None, "No TOML parser in this environment")
     def test_malformed_toml_never_echoed(self):
         path = self.root / "config.toml"
         for text in ("[private", 'mcp_servers="private"', 'skills.config="private"'):
@@ -163,6 +163,8 @@ enabled = false
                 result = json.loads(printer.call_args.args[0])
                 self.assertEqual(result["wsl"], expected)
                 self.assertEqual("Windows и WSL" in str(result["warnings"]), system == "Windows" or expected)
+                if expected or system == "Windows":
+                    self.assertIn("отдельно в Windows и в WSL", str(result["warnings"]))
 
     def test_project_keeps_profile_separate(self):
         project = self.home / "project"

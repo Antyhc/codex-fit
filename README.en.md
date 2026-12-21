@@ -8,7 +8,7 @@ Do you keep reminding Codex how to summarize a log or which test to run after ed
 
 [Prompts](#start) · [Offline builder](#builder) · [Sample chat](#dialogue) · [Compatibility](#compatibility) · [Contributing](CONTRIBUTING.md#english)
 
-**[Prompt v0.3.0](START.en.md)** · [Changes](CHANGELOG.md#english) · [Check your profile without a model](#profile)
+**[Prompt v0.4.0](START.en.md)** · [Changes](CHANGELOG.md#english) · [Check your profile without a model](#profile)
 
 <a id="builder"></a>
 ## Preview the request
@@ -34,7 +34,8 @@ https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
 Review my personal profile without scanning or changing projects.
 Show what would help and how to undo each change. Wait for my choice,
 apply only the items I approve and check the result in two folders.
-If I approve edits, create an undo record first and give me its path afterward.
+Verify rollback before edits. If unavailable, stop at the plan.
+After edits, give me the rollback path or revision ID.
 Do not run scripts from links. If inaccessible, ask for START.en.md.
 ```
 
@@ -50,7 +51,8 @@ https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
 Leave my profile and other projects untouched. Explain your plan
 and how to undo it. Wait for my approval. Apply only selected changes
 and verify that they stay in this project.
-If I approve edits, create an undo record first and give me its path afterward.
+Verify rollback before edits. If unavailable, stop at the plan.
+After edits, give me the rollback path or revision ID.
 Do not run scripts from links. If inaccessible, ask for START.en.md.
 ```
 
@@ -64,14 +66,27 @@ https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
 Make separate lists for the profile and this project. Show how to undo
 each part. Wait for my choice, apply only approved items and check
 the result in two independent folders.
-If I approve edits, create an undo record first and give me its path afterward.
+Verify rollback before edits. If unavailable, stop at the plan.
+After edits, give me the rollback path or revision ID.
 Do not run scripts from links. If inaccessible, ask for START.en.md.
 ```
 
 > To review suggestions without changes, add **“Report only.”** If links are unavailable, attach [START.en.md](START.en.md) or paste its text. Save a copy if you need repeatable results. The main branch can change.
 
 <a id="dialogue"></a>
-## A sample conversation
+## Did the rule work?
+
+A condensed exchange from development, based on running both diagnostics on the same Linux test profile.
+
+> **Question** · I can see AGENTS.md. Did Codex read and follow the rule?
+>
+> **Before, v0.3.0** · File found. Session unverified.
+>
+> **After, v0.4.0** · File found. The CLI sandbox failed with `NETLINK_ROUTE` while loading instructions. No JSON was returned. Loading is inconclusive and behavior remains untested.
+
+This was a real diagnostic failure. Missing evidence does not mean that the rule is disabled. [Try the two-chat test](docs/session.md#english) to check behavior using synthetic data.
+
+### A sample conversation
 
 > **You** · I check logs in several projects. Only the website has a form with a Cancel button I keep forgetting to test.
 >
@@ -87,7 +102,7 @@ Do not run scripts from links. If inaccessible, ask for START.en.md.
 >
 > **Codex after verification** · Found all three errors. The record is in `~/.codex-fit/undo/demo/global/`. To undo the rule, ask me to reverse the profile change using that folder.
 
-This path is illustrative. Check that the actual folder contains `changes.md` and `SHA256SUMS`. A prompt cannot enforce process permissions or guarantee that a model follows every step.
+This is an illustrative path. See the [sample record](examples/rollback/changes.md). If a private folder is unavailable, you can choose existing local history with a verified revision for every affected file. If neither works, stop at the plan. Codex can miss a step. Review changes before attempting recovery.
 
 <a id="demo"></a>
 ## Try the log example
@@ -103,7 +118,7 @@ The [demo](examples/log_demo.py) creates 10,000 rows in memory. All three errors
 <a id="profile"></a>
 ## Check a local profile
 
-Run `python3 -I -B scripts/profile.py --global` from your copy of this repository. On Windows use `py -3` in place of `python3`. Python 3.11+ can parse config.toml. Python 3.10 reports that this part is unavailable.
+Run `python3 -I -B scripts/profile.py --global` from your copy of this repository. On Windows use `py -3` in place of `python3`. Python 3.11+ can parse config.toml. With Python 3.10 and `-I`, the script uses [tomli](https://pypi.org/project/tomli/) if available. Otherwise it warns that the file could not be parsed. Nothing is installed automatically.
 
 The summary identifies the likely global rules file, counts local SKILL.md files and summarizes MCP settings. For an optional CLI comparison, run the following in a neutral folder outside any repository, replacing the path with your own.
 
@@ -111,19 +126,21 @@ The summary identifies the likely global rules file, counts local SKILL.md files
 codex mcp list --json | python3 -I -B "/path/to/codex-fit/scripts/profile.py" --global --mcp-stdin
 ```
 
-Keep the raw JSON private. Append `--check-mcp serena` to check a specific registration by exact name. The script prints counts and status flags without echoing the name. The CLI view can depend on the working directory. Check what actually loads and runs in a fresh chat. Windows and WSL may use different profiles. Report-only mode should create no rollback folder.
+Keep the raw JSON private. Append `--check-mcp serena` to check a specific registration by exact name. The script prints counts and status flags without echoing the name. The CLI view can depend on the working directory. Check what actually loads and runs in a fresh chat. If you use Windows and WSL, run the script separately in each environment. Report-only mode should create no rollback folder.
+
+If `codex debug prompt-input --help` works, you can also pipe `codex debug prompt-input` into the same profile command with `--prompt-stdin` instead of `--mcp-stdin`. Use a neutral directory and keep the raw output private. A `text_match` only indicates matching text in an instruction block. Unsupported formats or failed commands are inconclusive. To check behavior, use [two fresh chats](docs/session.md#english).
 
 <a id="compatibility"></a>
 ## Compatibility and checks
 
 Designed for local Codex CLI and local sessions in the Codex app on Windows, macOS and Linux. With WSL, SSH or cloud sessions, confirm which environment Codex can actually see.
 
-Checked v0.3.0 on Linux with **Codex CLI 0.172.0-alpha.2** on December 21, 2026. We compared the profile summary with CLI output across two disposable repositories before and after each change and rollback. Servers stayed disabled. There is no need to install that specific build. Full model sessions, instruction loading in new chats, Windows, WSL, macOS and the desktop app remain unverified.
+Checked v0.4.0 on Linux with **Codex CLI 0.172.0-alpha.2** on December 21, 2026. We compared the profile summary with CLI output across two disposable repositories before and after each change and rollback. Servers stayed disabled. There is no need to install that specific build. Full model sessions, instruction loading in new chats, Windows, WSL, macOS and the desktop app remain unverified.
 
 - Check a fresh chat in the target project and another one outside it using the same profile. A shared setting should be visible in both. A project rule should stay local. Then try a task without naming a tool.
 - For MCP, review the program, its file and network access, and what it sends before approving. A local server can have broader permissions than you expect. Leave it off when permissions are unclear.
 - To undo changes, give Codex the saved change record and the scope. Ask for a preview, preservation of later edits and a check in both folders.
-- When the configuration format changes, start with `codex --version` and a report-only review. [Update both prompts and the offline file](CONTRIBUTING.md#english).
+- Check `codex --version`. If versions or clients differ, use Report only first and check local help and official docs before making changes. [Update both prompts and the offline file](CONTRIBUTING.md#english).
 
 [Instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://developers.openai.com/codex/mcp/) · [Changelog](https://learn.chatgpt.com/docs/changelog)
 

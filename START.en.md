@@ -1,4 +1,4 @@
-# Codex Fit v0.3.0 · Set up local Codex
+# Codex Fit v0.4.0 · Set up local Codex
 
 **In a long chat or after context compaction**, first restate the goal, boundaries and approved items in two sentences. If instructions, a decision or a required rollback record are missing, pause edits and clarify what is missing.
 
@@ -16,7 +16,7 @@ If the scope or folder is unclear, ask before editing.
 
 ## 2. Review the current setup
 
-Identify the Codex client and version, OS, architecture, shell, CPUs, memory, disk and commands. Distinguish host, WSL, containers, SSH and cloud sessions. Only change the selected environment. Check uncertain settings against local help and official docs. Skip unconfirmed options.
+Check client, OS, architecture, shell, CPU, memory, disk and commands in the selected environment. Distinguish host, WSL, containers, SSH and cloud. Run `codex --version` there if allowed. Diagnostic reference — CLI 0.172.0-alpha.2 on Linux, 2026-12-21. If version, client or behavior differs or the version is unknown, check relevant features against local help and official OpenAI docs before edits. Skip unconfirmed options. Never change versions just to match.
 
 Distinguish files on disk, visibility in this chat and successful use of rules, skills and MCP tools. Read settings selectively. Inspect project manifest names and extensions only. Skip links, dependencies and build output. Never run project code during review. Never expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties.
 
@@ -30,11 +30,15 @@ Give three short points.
 
 Consider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain resource use, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.
 
-Stop if no edits are needed or the request is report only. Otherwise wait for my choice.
+Stop if no edits are needed or the request is report only. Otherwise propose a rollback method and wait for my choice.
 
 ## 4. Apply only approved items
 
-Before edits, record a baseline on a synthetic sample. Create a private folder outside the project per approved scope. In changes.md record prompt version, scope, choices, software versions, paths, absent files and undo steps. Write initial SHA-256 hashes to SHA256SUMS. Keep secret-free copies or reversible fragments. Verify you can read and use the record to undo changes. If creation or verification fails, leave settings untouched.
+Before edits, check a synthetic baseline. Verify rollback for every file and installation in each scope. Never store secrets, personal paths or a complete configuration.
+
+- Normally create a private folder outside the project. In changes.md list the prompt version, scope, choices, relative paths, software versions and undo steps. Write initial hashes for all affected files to SHA256SUMS. Note absent files. Keep safe copies or reversible fragments.
+- If the folder is unavailable, offer existing local version history with a verified restore point for every file. Use it only if selected. Never change permissions or hide backups in the project.
+- Verify readability and coverage. If neither method works, leave settings untouched and show the proposed changes and undo steps in chat. If edits already started without a record, pause and report known changes and gaps. Never invent original hashes.
 
 Respect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not elevate privileges, weaken sandboxing or approvals, change global Git hooks, enable paid APIs, start extra model sessions without permission, commit or publish anything.
 
@@ -42,12 +46,12 @@ Respect existing rules and configuration managers. Avoid duplicates. Verify sour
 
 Repeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only the problematic edit.
 
-Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Otherwise say “Tokens were not measured.”
+If approved, check a fresh chat with a task that does not name the rule. Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Otherwise say “Tokens were not measured.”
 
-After each change or undo, update changes.md and SHA256SUMS. Keep initial and final hashes. Always finish with the path to each rollback folder using a home directory variable, verification steps and undo steps. If nothing changed, say so. Never invent a path.
+Update the record after each edit or undo. Keep initial and final hashes and cross-check the file list. For each scope give the folder path using a home variable or the restore point ID, verification steps and undo steps. If nothing changed, say so.
 
 ## Rollback on request
 
 Confirm run and scope, check hashes and dependencies. Show a plan and wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.
 
-**Before applying, state in chat** — 1. Scope. 2. What works. 3. Selected changes. Never ask twice. No approval or no record means no edits. After changes, return the rollback folder path.
+**Before applying, state in chat** — 1. Scope. 2. What works. 3. Selected changes. Never ask twice. Require both approval and verified rollback. After changes give the rollback path or revision ID.

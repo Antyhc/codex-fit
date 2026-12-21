@@ -2,6 +2,13 @@
 
 [English](#english) · [На главную](README.md)
 
+## v0.4.0 · 21 декабря 2026
+
+- Появился [пример записи об изменениях](examples/rollback/changes.md). Если приватная папка недоступна, можно выбрать проверенную историю версий либо получить план без правок.
+- Конструктор предупреждает о возможных пропусках. Инструкции требуют сверить версию клиента и проверить отличия до правок.
+- [Диагностика](docs/check.md#profile) различает файл и совпадение текста в выводе CLI. В Python 3.10 можно использовать установленный tomli с `-I`. Без него скрипт объясняет пропуск.
+- [Тест двух чатов](docs/session.md) помогает отдельно оценить поведение. При разработке проверены сценарии оценивания на образцах ответов. Запуск с моделью не подтверждён.
+
 ## v0.3.0 · 21 декабря 2026
 
 Первая редакция с явным номером. Он относится к тексту инструкции. Версию клиента проверяйте отдельно командой `codex --version`.
@@ -12,6 +19,13 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v0.4.0 · December 21, 2026
+
+- Added a sample record, a verified local history alternative and a plan-only fallback.
+- The builder warns about missed steps. Both prompts check client compatibility before changes.
+- Profile diagnostics now separate disk and CLI evidence, warn about Windows and WSL and support optional Tomli on Python 3.10 with `-I`.
+- Added a [two-chat test](docs/session.md#english) and offline checks of its scoring logic. A live model run remains unverified.
+
 ## v0.3.0 · December 21, 2026
 
 First explicitly versioned prompt. Check the client separately with `codex --version`.
