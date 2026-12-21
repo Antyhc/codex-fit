@@ -19,7 +19,7 @@ body:
     attributes:
       label: Версия инструкции / Prompt version
       description: В начале START или под кнопками в HTML. / See the START title or the line below the buttons in the builder.
-      placeholder: "v0.4.0"
+      placeholder: "v0.5.0"
   - type: dropdown
     id: scope
     attributes:

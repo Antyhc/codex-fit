@@ -2,6 +2,13 @@
 
 [English](#english) · [На главную](README.md)
 
+## v0.5.0 · 21 декабря 2026
+
+- В конструкторе три режима. При выборе отчёта в запрос входят только шаги 1–3. Можно согласовать правки без установок.
+- В плане нужны версия клиента, источник и отличия. Новые override-файлы требуют обоснования и согласия. При сомнении в откате Codex должен оставить файлы как есть и показать обезличенный diff.
+- [Тест двух чатов](docs/session.md) различает нарушения и нехватку данных. Поддерживаются ручная сверка и локальные журналы CLI. До сверки успех не засчитывается.
+- Профиль показывает перекрытие правил. Для проверки одного существующего правила доступен [режим --check-prefix](docs/check.md#prefix). Дополнительные программы вынесены в [справочник](docs/optional.md).
+
 ## v0.4.0 · 21 декабря 2026
 
 - Появился [пример записи об изменениях](examples/rollback/changes.md). Если приватная папка недоступна, можно выбрать проверенную историю версий либо получить план без правок.
@@ -19,6 +26,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v0.5.0 · December 21, 2026
+
+- Report only sends the first three steps. No installs allows approved settings changes without downloads or updates.
+- Plans state the client version, source and differences. Unsafe rollback stops edits at a redacted diff. New override files need justification and approval.
+- The two-chat check supports local CLI event logs and requires manual review. Profile diagnostics flag shadowed guidance and can compare a known prefix against one observed reply.
+
 ## v0.4.0 · December 21, 2026
 
 - Added a sample record, a verified local history alternative and a plan-only fallback.

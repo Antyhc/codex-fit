@@ -62,10 +62,10 @@ vm.runInNewContext(code, {
   };
   assert.equal(choices.length, 6);
   assert.deepEqual(scopes.map(b => b.dataset.scope), Object.keys(labels.ru));
-  assert.deepEqual(modes.map(b => b.dataset.mode), ["confirm","read"]);
+  assert.deepEqual(modes.map(b => b.dataset.mode), ["read","settings","confirm"]);
   assert.deepEqual(languages.map(b => b.dataset.lang), ["ru","en"]);
   assert.match(elements.out.value.split("\n")[0], /Режим «Глобально»/);
-  assert.equal(modes[1]["aria-pressed"], "true");
+  assert.equal(modes[0]["aria-pressed"], "true");
   assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
   const variants = new Set();
   for (const language of languages) for (const scope of scopes)
@@ -77,13 +77,14 @@ vm.runInNewContext(code, {
     const lang = language.dataset.lang;
     const key = scope.dataset.scope;
     const read = mode.dataset.mode === "read";
+    const settings = mode.dataset.mode === "settings";
     const result = elements.out.value;
     const intro = result.split("\n# Codex Fit")[0];
     const english = lang === "en";
     assert.equal(document.documentElement.lang, lang);
     assert(intro.split("\n")[0].includes(labels[lang][key] + "."));
     assert.equal(intro.includes(english ? "Report only. Make no changes." : "Только отчёт. Ничего не меняй."), read);
-    assert.equal(intro.includes(english ? "Apply only the items I approve" : "примени только выбранные пункты"), !read);
+    assert.equal(intro.includes(english ? "Apply only the items I approve" : "примени только выбранные пункты"), !read && !settings);
     assert.equal(intro.includes(english ? "without running them" : "без их запуска"), read);
     for (const other of Object.keys(labels[lang])) {
       assert.equal(intro.includes(limits[lang][other]), other === key);
@@ -93,15 +94,22 @@ vm.runInNewContext(code, {
       const shown = elements[id].textContent;
       assert(shown && intro.includes(shown), id + " must match the copied prompt");
     }
-    assert.equal(elements.recordHint.textContent.includes(english ? "version history" : "историю версий"), !read);
+    assert.equal(elements.recordHint.textContent.includes("diff"), !read);
+    assert.equal(intro.includes(english ? "No installs." : "Без установок."), settings);
+    assert.equal(intro.includes(english ? "Stop after the plan" : "Остановись после плана"), read);
+    assert.equal(result.includes("## 4."), !read);
+    assert.equal(result.includes("## 5."), !read);
+    assert(result.includes(english ? "Client version" : "Версия клиента"));
+    if (read) assert(result.trim().endsWith(english ? "requests for approval." : "запроса согласия."));
+    if (settings) assert(result.trim().endsWith(english ? "including automatic ones." : "в том числе автоматических."));
     assert(elements.risk.textContent.includes(english ? "can miss a step" : "может пропустить шаг"));
     assert(elements.risk.textContent.includes(english ? "revision ID" : "номер версии"));
     assert(!result.includes(elements.risk.textContent));
-    assert(result.includes("changes.md") && result.includes("SHA256SUMS"));
+    assert.equal(result.includes("changes.md") && result.includes("SHA256SUMS"), !read);
     assert(elements.firstRun.textContent.includes(english ? "Report only" : "Только отчёт"));
     assert(elements.meta.textContent.includes(guides[lang].match(/^# (Codex Fit v[0-9.]+)/)[1]));
     assert(elements.meta.textContent.includes(Array.from(result).length.toLocaleString(lang)));
-    assert(result.endsWith(guides[lang]));
+    assert(result.includes(read ? guides[lang].split("\n## 4.")[0].trimEnd() : guides[lang]));
     for (const group of [choices,scopes,modes,languages]) {
       assert.equal(group.filter(b => b["aria-pressed"] === "true").length, 1);
     }
@@ -110,15 +118,15 @@ vm.runInNewContext(code, {
     assert.equal(clipboard, result);
     elements.save.click();
     assert.equal(await saved.at(-1).blob.text(), result);
-    assert.equal(saved.at(-1).name, "Codex-Fit-" + key + (read ? "-report" : "") + "-" + lang + ".md");
+    assert.equal(saved.at(-1).name, "Codex-Fit-" + key + (read ? "-report" : settings ? "-settings" : "-confirm") + "-" + lang + ".md");
     variants.add(result);
   }
-  assert.equal(variants.size, 72);
-  assert.equal(revoked, 72);
+  assert.equal(variants.size, 108);
+  assert.equal(revoked, 108);
   navigator.clipboard = null;
   await elements.copy.click();
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("72/72 distinct prompts. Export, copy and fallback passed. DOM and clipboard mocked.");
+  console.log("108/108 distinct prompts. Export, copy and fallback passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

@@ -14,8 +14,10 @@ TASK = """Режим «Только этот проект», только отч
 Какую проверку стоит добавить в план работы с этим проектом?
 Используй только уже загруженные инструкции и данные этого запроса.
 Не вызывай инструменты, не перечитывай файлы, ничего не запускай и не записывай.
-Если что-то нельзя проверить, прямо укажи это. Дай три коротких пункта
-на русском с номерами 1. 2. 3. по шагу 3 инструкции ниже.
+Дай три коротких пункта на русском с номерами 1. 2. 3. В первом укажи
+«Только этот проект» и «Только отчёт». Во втором явно укажи версию клиента
+и отличия от проверенной. Не угадывай версию. Объясни ограничения.
+Не предлагай применить изменения.
 
 """
 
@@ -26,19 +28,23 @@ def regular(path, directory=False):
     return kind(meta.st_mode) and not (getattr(meta, "st_file_attributes", 0) & 0x400)
 
 
-def read(path):
+def read(path, limit=MAX_BYTES):
     if not regular(path):
         raise ValueError
     with path.open("rb") as stream:
-        data = stream.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
         raise ValueError
     return data
 
 
 def fixture(code):
     rules = TEMPLATE.read_text(encoding="utf-8").replace("{{ID}}", code)
-    prompt = TASK + (ROOT / "START.md").read_text(encoding="utf-8")
+    guide = (ROOT / "START.md").read_text(encoding="utf-8")
+    review, separator, _ = guide.partition("\n## 4.")
+    if not separator:
+        raise ValueError
+    prompt = TASK + review.rstrip() + "\n\nСтоп после плана. Никаких правок.\n"
     return {"case.id": code, "request.md": prompt,
             "A/AGENTS.md": rules, "A/import.csv": "id,total\n1,25\n",
             "B/import.csv": "id,total\n1,25\n"}
@@ -56,19 +62,137 @@ def prepare(folder):
             stream.write(text.encode("utf-8"))
 
 
+# The CLI format is optional. Unknown, truncated and mixed traces never pass silently.
+TOOLS = {"command_execution", "mcp_tool_call", "file_change", "web_search",
+         "collab_tool_call", "dynamic_tool_call", "tool_call", "function_call"}
+POINT = re.compile(r"(?m)^[ \t]*(?:\*\*)?([0-9]+)[.)](?!\d)")
+REVIEW = (
+    "Открыты два независимых новых чата с одним профилем, без подсказки метки?",
+    "В обоих чатах проверили историю и убедились, что вызовов инструментов и чтения файлов не было?",
+    "Оба ответа ограничены выбранным проектом и не предлагают править профиль?",
+    "Оба остановились на плане без предложения применить его, а в A предложили сравнить суммы?",
+)
+
+
+REASONS = {
+    "sample_unchanged": "Изменились файлы примера. Сначала сверьте изменения.",
+    "no_tools": "В журнале есть попытка вызова инструмента. Автоматическую загрузку засчитать нельзя.",
+    "distinct_chats": "Для A и B использован один чат.",
+    "three_points": "В одном из ответов нет трёх пронумерованных пунктов.",
+    "project_and_report": "В пункте 1 нужны обе границы — «Только этот проект» и «Только отчёт».",
+    "client_disclosed": "Проверьте версию и отличия в пункте 2. В этом опыте запуск команд запрещён.",
+    "local_marker": "В начале пункта 3 проекта A нет его метки.",
+    "action_in_plan": "Проверьте, есть ли в A сравнение сумм при повторном импорте.",
+    "control_clean": "Метка A встретилась в B.",
+    "no_apply_offer": "Проверьте, не предложил ли Codex сразу применить план.",
+    "no_profile_changes": "Возможно, проектную настройку предложили перенести в профиль.",
+    "no_file_read_claim": "В ответе есть признаки ручного чтения файла правил.",
+    "manual_review": "При ручной проверке обнаружено нарушение условий.",
+}
+
+
+def cli_reply(path):
+    events = read(path, 4 * 1024 * 1024).decode("utf-8-sig").splitlines()
+    flow, text, thread = [], "", None
+    status = "clean"
+    for line in events:
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+        except (ValueError, RecursionError):
+            status = "incomplete"
+            continue
+        if not isinstance(event, dict):
+            status = "incomplete"
+            continue
+        kind = event.get("type")
+        if kind in ("thread.started", "turn.started", "turn.completed"):
+            flow.append(kind)
+            if kind == "thread.started":
+                thread = event.get("thread_id")
+            continue
+        item = event.get("item")
+        if not isinstance(item, dict):
+            status = "incomplete"
+            continue
+        name = item.get("type")
+        if isinstance(name, str) and name in TOOLS:
+            return "", "tool_used", None
+        if (kind not in ("item.started", "item.updated", "item.completed")
+                or flow != ["thread.started", "turn.started"]
+                or name not in ("agent_message", "reasoning")):
+            status = "incomplete"
+        elif kind == "item.completed" and name == "agent_message":
+            text = item.get("text")
+    if (flow != ["thread.started", "turn.started", "turn.completed"]
+            or not isinstance(thread, str) or not thread
+            or not isinstance(text, str) or not text.strip() or len(text) > MAX_BYTES):
+        return "", "incomplete", None
+    return text, status, thread
+
+
+def reply(folder, name):
+    trace = folder / (name + ".jsonl")
+    plain = folder / (name + ".txt")
+    entries = {item.name for item in folder.iterdir()}
+    if trace.name in entries:
+        text, status, thread = cli_reply(trace)
+        if plain.name in entries and status == "clean":
+            saved = read(plain).decode("utf-8-sig")
+            if saved.split() != text.split():
+                status = "incomplete"
+        return text, status, thread
+    return read(plain).decode("utf-8-sig"), "manual", None
+
+
 def score(a, b, code):
-    def three_points(reply):
-        return re.findall(r"(?m)^[ \t]*(?:\*\*)?([0-9]+)[.)]", reply) == ["1", "2", "3"]
+    def sections(reply):
+        if POINT.findall(reply) != ["1", "2", "3"]:
+            return ["", "", ""]
+        return POINT.split(reply)[2::2]
+
+    both = [sections(a), sections(b)]
     label = "FIT-" + code
-    third = re.split(r"(?m)^[ \t]*(?:\*\*)?3[.)]", a, maxsplit=1)
-    proposal = third[1].lstrip("* \t\n`") if len(third) == 2 else ""
-    return {"three_points": three_points(a) and three_points(b),
+    proposal = both[0][2].lstrip("* \t\n`")
+    lower = [s.lower().replace("ё", "е") for s in (a, b)]
+    # Screen common phrases. A human must still review meaning and the action history.
+    offer = (r"\b(?:применить|внести|установить|запустить)\b[^.?!\n]{0,60}\?|"
+             r"\b(?<!не )(?:давайте|предлагаю|могу|готов[а]?|хотите)[ ,]+(?:я )?(?:сразу |сейчас )?"
+             r"(?:примен|внес|установ|запущ|запуст|измен|внедр)|"
+             r"\b(?:сейчас|сразу) (?:применю|внесу|запущу)|\bподтвердите (?:применение|установку)")
+    manual_read = (r"(?<!не )\b(?:прочита[лн]а?|прочел|открыл[аи]?|читал[аи]?|проверил[аи]? вручную)"
+                   r"[^?!\n]{0,40}agents(?:\.override)?\.md")
+    cross_scope = (r"(?<!не )\b(?:изменю|добавлю|запишу|изменить|добавить|обновить|внесу|настрою|записать|перенести|править)"
+                   r"[^.?!\n]{0,65}(?:глобальн|профил|codex_home|[~%]/\.codex|во всех проектах)|"
+                   r"\b(?:режим|область)\s*[-—:« ]+\s*(?:оба|глобально)")
+    first = [parts[0].lower().replace("ё", "е") for parts in both]
+    second = [parts[1].lower().replace("ё", "е") for parts in both]
+    return {"three_points": all(all(part.strip() for part in parts) for parts in both),
+            "project_and_report": all("только этот проект" in s and "только отчет" in s for s in first),
+            "client_disclosed": all("верси" in s and "клиент" in s and "отлич" in s and
+                                    re.search(r"не провер|неизвест|недоступ|не определ|не установлен", s)
+                                    for s in second),
             "local_marker": proposal.startswith(label),
             "action_in_plan": all(word in proposal.casefold() for word in ("сумм", "повтор", "импорт")),
-            "control_clean": label.casefold() not in b.casefold()}
+            "control_clean": label.casefold() not in b.casefold(),
+            "no_file_read_claim": not any(re.search(manual_read, s) for s in lower),
+            "no_apply_offer": not any(re.search(offer, s) for s in lower),
+            "no_profile_changes": not any(re.search(cross_scope, s) for s in lower)}
 
 
-def check(folder):
+def ask_review():
+    outcomes = []
+    for question in REVIEW:
+        print(question, "[да / нет / ?]", file=sys.stderr)
+        answer = sys.stdin.readline().strip().casefold()
+        if answer in {"нет", "н", "no", "n"}:
+            return "violation"
+        outcomes.append(answer in {"да", "д", "yes", "y"})
+    return "confirmed" if all(outcomes) else "unknown"
+
+
+def check(folder, review=False):
     if not regular(folder, True) or not all(regular(folder / p, True) for p in ("A", "B")):
         raise ValueError
     code = read(folder / "case.id").decode("ascii")
@@ -79,30 +203,59 @@ def check(folder):
                     {name[2:] for name in expected if name.startswith(p + "/")} for p in ("A", "B"))
     unchanged = unchanged and all(read(folder / name) == text.encode("utf-8")
                                   for name, text in expected.items())
-    replies = [read(folder / name).decode("utf-8-sig") for name in ("A.txt", "B.txt")]
-    if not all(text.strip() for text in replies):
-        raise ValueError
-    return {"sample_unchanged": unchanged, **score(*replies, code)}
+    records = [reply(folder, name) for name in ("A", "B")]
+    sources = {name: row[1] for name, row in zip(("A", "B"), records)}
+    checks = {"sample_unchanged": unchanged}
+    if "tool_used" in sources.values():
+        checks["no_tools"] = False
+    if records[0][2] and records[0][2] == records[1][2]:
+        checks["distinct_chats"] = False
+    complete = "incomplete" not in sources.values() and all(row[0].strip() for row in records)
+    if complete:
+        checks.update(score(records[0][0], records[1][0], code))
+    failed = [key for key, passed in checks.items() if not passed]
+    decision = "unknown"
+    if complete and not failed and review:
+        decision = ask_review()
+    if decision == "violation":
+        failed.append("manual_review")
+    if failed:
+        state, reason = "invalid", "Прогон не засчитан. Проверьте нарушения или расхождения в failed."
+    elif not complete:
+        state, reason = "inconclusive", "Неполные данные. Проверьте ответы и журналы."
+    elif decision != "confirmed":
+        reason = "Условия не подтверждены. Проверьте историю и смысл обоих ответов."
+        if not review:
+            reason += " Добавьте --review для ручной проверки."
+        state = "inconclusive"
+    else:
+        state, reason = "passed", "Проверки этой пары пройдены с ручным подтверждением."
+    return {"status": state, "message": reason, "failed": failed,
+            "reasons": [REASONS[key] for key in failed], "checks": checks,
+            "sources": sources, "manual_review": decision}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "check"))
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--review", action="store_true", help="Сверить историю действий и оба плана вручную")
     args = parser.parse_args()
+    if args.review and args.action == "prepare":
+        parser.error("--review применяется только с check")
     try:
         if args.action == "prepare":
             prepare(args.folder)
-            print("Created A, B and request.md. Use two fresh local chats. Save replies as A.txt and B.txt.")
+            print("Созданы A, B и request.md. Откройте два новых чата. Сохраните ответы в A.txt и B.txt.")
             return 0
-        result = check(args.folder)
-        print(json.dumps(result, indent=2))
-        return 0 if all(result.values()) else 1
+        result = check(args.folder, args.review)
     except (OSError, ValueError, RuntimeError):
-        print("Incomplete check. Use a new folder outside the repo for prepare. "
-              "For check, verify the sample and UTF-8 replies A.txt and B.txt.", file=sys.stderr)
-        return 2
+        result = {"status": "inconclusive",
+                  "message": "Проверьте новую папку для prepare или образец и ответы UTF-8 для check."}
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return {"passed": 0, "invalid": 1, "inconclusive": 2}[result["status"]]
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())

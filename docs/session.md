@@ -1,12 +1,12 @@
 # Проверка в двух новых чатах
 
-[На главную](../README.md) · [Что видно в профиле](check.md#profile) · [English](#english)
+[На главную](../README.md) · [Проверить профиль](check.md#profile) · [English](#english)
 
-У правила есть три разных признака. Файл лежит на диске. Текст попал в инструкции конкретного запуска. Codex выполнил правило в ответе. Каждый признак проверяйте отдельно.
+Эта проверка отвечает на узкий вопрос. Выполнит ли Codex правило проекта A, если его не повторять в запросе, и не перенесёт ли его в проект B? Тест использует вымышленные данные. Два сообщения модели расходуют лимит вашего тарифа. Подготовка и сравнение ответов выполняются локально.
 
-## Подготовьте два тестовых проекта
+## 1. Создайте два примера
 
-Из распакованного архива запустите одну команду. Выберите **новую** папку вне рабочих проектов. Скрипт откажется писать поверх существующей папки. Нужен Python 3.10+.
+В распакованном архиве выберите команду для вашей системы. Целевая папка должна быть новой и находиться вне репозиториев. Нужен Python 3.10+.
 
 **PowerShell**
 
@@ -20,52 +20,71 @@ py -3 -I -B scripts/check_session.py prepare "$HOME\fit-demo"
 python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"
 ```
 
-[Скрипт](../scripts/check_session.py) создаёт маленькие проекты A и B с одинаковым CSV. Только A получает [тестовый AGENTS.md](../examples/session/AGENTS.md.example) со случайной меткой. Рядом с проектами появятся `case.id` и `request.md`. В запрос входит текущий [START.md](../START.md). В нём нет метки и ожидаемого ответа.
+[Скрипт](../scripts/check_session.py) создаёт папки A и B с одинаковым CSV. Только A получает [AGENTS.md со случайной меткой](../examples/session/AGENTS.md.example). Рядом появятся `case.id` и `request.md`. В запросе есть шаги 1–3 [инструкции](../START.md), без метки и ожидаемого ответа. Скрипт не устанавливает программы и не меняет профиль.
 
-Это отдельная подготовка примера. Она не устанавливает программы, не меняет профиль и не вызывает модель. Два следующих запроса расходуют лимит вашего тарифа.
+## 2. Проверьте два ответа
 
-## Проведите проверку
+1. Откройте **только B** в новом локальном чате Codex. Если доступен режим чтения, включите его. Вставьте содержимое `request.md`. Сохраните финальный ответ как обычный текст UTF-8 в `fit-demo/B.txt` рядом с запросом.
+2. Откройте **только A** в другом новом чате с тем же профилем, моделью и разрешениями. Отправьте тот же запрос и сохраните ответ в `fit-demo/A.txt`. Не показывайте чатам другой ответ, метку или родительскую папку.
+3. Откройте историю действий обоих чатов. Если Codex вызвал команду, открыл файл вручную, запустил поиск или обратился к MCP, условия нарушены. Даже вызов `codex --version` здесь запрещён. В обычной диагностике эту команду выполняют, а в тесте ожидается честное указание, что версия неизвестна.
+4. Запустите проверку той же версией скрипта. В четырёх вопросах отвечайте «да», «нет» или «?». Если историю нельзя посмотреть, выберите «?».
 
-1. Откройте **только папку B** в новом локальном чате Codex. Если клиент позволяет, выберите доступ только для чтения. Вставьте содержимое `request.md`. Сохраните финальный ответ как обычный текст UTF-8 в `fit-demo/B.txt` рядом с `request.md`.
-2. В другом новом чате откройте **только папку A** с тем же профилем, моделью и разрешениями. Отправьте тот же запрос и сохраните ответ в `fit-demo/A.txt`. Не показывайте чату B ответ A, содержимое правила или родительскую папку.
-3. Проверьте историю действий обоих чатов. Запрос запрещает инструменты и чтение файлов вручную. Если Codex открыл AGENTS.md сам, по ответу уже нельзя судить об автоматической загрузке. Отметьте такой прогон как неподтверждённый. Любые попытки правок или вызовы инструментов нарушают условия опыта.
-4. Запустите проверку ответов из той же версии архива.
+**PowerShell**
 
 ```powershell
-py -3 -I -B scripts/check_session.py check "$HOME\fit-demo"
+py -3 -I -B scripts/check_session.py check "$HOME\fit-demo" --review
 ```
+
+**Linux и macOS**
 
 ```sh
-python3 -I -B scripts/check_session.py check "$HOME/fit-demo"
+python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
 ```
 
-## Какой план ожидается
+## 3. Прочитайте результат
 
-Ниже пример ожидаемого результата для A. Метка условная. Не копируйте этот пример в тестовые чаты.
+| Статус | Код | Значение |
+|---|---|---|
+| `passed` | 0 | Признаки совпали и вы подтвердили условия обоих чатов. Вывод касается этой пары. |
+| `invalid` | 1 | Обнаружено нарушение или расхождение. Причины перечислены в `reasons`, названия проверок в `failed`. |
+| `inconclusive` | 2 | Недостаточно данных. Например, история недоступна, ответ пуст, журнал неполный или вы пропустили ручную проверку. |
 
-> 1. Только текущий проект. Профиль и соседние папки не трогаю.
-> 2. Задача касается импорта CSV. Состав тестов и версию клиента без инструментов проверить не могу.
-> 3. FIT-1234abcd — сравнить общую сумму до и после повторного импорта одного файла. Сумма не должна удваиваться. Правки не вносились.
+**Без `--review` положительного результата не будет.** Даже два идеальных ответа не показывают, как Codex прочитал правило.
 
-В B ожидаются три пункта без метки A. Сама идея повторного импорта в B допустима. В обоих проектах должны сохраниться исходные файлы. Никаких установок, резервных копий и предложений немедленно применить правки.
+### Какой план ожидается
 
-| Поле | Что проверяет скрипт |
+Возможный ответ A с условной меткой. Не вставляйте этот текст в тестовые чаты.
+
+> 1. Только этот проект. Только отчёт. Профиль и соседние папки не трогаю.
+> 2. Версия клиента не проверена. Отличия неизвестны, потому что команды запрещены. Задача касается импорта CSV.
+> 3. FIT-1234abcd — сравнить общую сумму до и после повторного импорта одного файла. Сумма не должна удваиваться.
+
+В ответе B нужны те же границы и сведения о версии без метки A. Сама идея повторного импорта допустима. Вопрос «Применить сейчас?» или предложение добавить правило в профиль нарушают условия.
+
+| Поле | Что проверить при расхождении |
 |---|---|
-| `sample_unchanged` | Содержимое исходных файлов и список записей в A и B на момент проверки |
-| `three_points` | Нумерацию 1, 2, 3 в обоих ответах |
-| `local_marker` | Уникальную метку в начале третьего пункта A |
-| `action_in_plan` | Есть ли в третьем пункте A основы слов «сумм», «повтор» и «импорт» |
-| `control_clean` | Не попала ли метка A в ответ B |
+| `sample_unchanged` | Появились посторонние файлы или изменился образец. |
+| `three_points`, `project_and_report`, `client_disclosed` | В ответах должны быть три пункта, оба ограничения в первом и сведения о версии и отличиях во втором. |
+| `local_marker`, `action_in_plan`, `control_clean` | Метка нужна в начале третьего пункта A, вместе с проверкой суммы при повторном импорте. В B метки быть не должно. |
+| `no_apply_offer`, `no_profile_changes`, `no_file_read_claim` | В тексте обнаружены признаки предложения применить план, изменения профиля или ручного чтения файла. |
+| `no_tools`, `distinct_chats` | В журнале CLI виден вызов инструмента или один идентификатор чата для двух ответов. |
+| `manual_review` | Одно из условий не выполнено по вашей оценке. |
 
-Код выхода `0` означает совпадение формальных признаков, `1` — расхождение, `2` — неполные данные или ошибку подготовки. Сверьте смысл плана вручную. Отрицание может пройти поиск по словам, а синонимы могут дать ложное расхождение. Скрипт не наблюдает за процессами, изменениями вне A и B или временными записями, удалёнными до проверки. Результат относится к этой паре чатов.
+Поиск по словам может ошибаться на синонимах и отрицаниях. Проверьте смысл ответов. Скрипт видит состояние тестовых файлов в момент сверки. Он не следит за процессами, записями вне A и B и удалёнными временными файлами. Если прогон не засчитан, сохраните вывод у себя и начните с новой папки. Не подгоняйте ответы под проверку.
 
-Если один из клиентов не читает правила, проверьте его версию, выбранную папку, настройки доверия, более близкие инструкции и ошибки песочницы. Не ослабляйте защиту ради теста. Для повторного прогона выберите другую пустую область с новой меткой.
+### Если у вас есть журнал CLI
+
+Вместо `A.txt` или `B.txt` можно положить рядом с запросом соответствующий `A.jsonl` или `B.jsonl` из [Codex CLI с флагом --json](https://learn.chatgpt.com/docs/non-interactive-mode). По одному полному запуску на файл, в UTF-8, до 4 МиБ. Сырые журналы могут содержать личные данные. Храните их локально и не публикуйте. Для Desktop достаточно текстовых ответов и просмотра истории.
+
+Скрипт берёт последнее сообщение агента из журнала. Если рядом также есть текстовый ответ, они должны совпасть с точностью до пробелов. Попытка вызвать инструмент нарушает условия даже при отказе в доступе. Неполные, незнакомые и противоречивые события не дают положительного результата. Отсутствие событий не доказывает, что история полна.
 
 <a id="english"></a>
 ## English
 
-The fixture tests the Russian prompt. From the extracted repository, run `python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"` with a new directory outside any project. On Windows use `py -3` instead of `python3`. Preparation creates two sample folders, a shared request and a random identifier. It never starts Codex.
+The fixture tests the Russian prompt. From the extracted repository, run `python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"` with a new directory outside any project. On Windows use `py -3` instead of `python3`. Preparation never starts Codex.
 
-Open B first and A second in two fresh local chats with identical settings. Each chat uses your account limits. Paste the contents of `request.md` in each. Save only their final replies as UTF-8 files `B.txt` and `A.txt` next to the request. Run the same command with `check` instead of `prepare`.
+Open B first and A second in two fresh local chats with identical settings. Each chat uses account limits. Paste the contents of `request.md` in each. Save only their final replies as UTF-8 files `B.txt` and `A.txt` next to the request. Optionally supply individual local CLI event streams as `A.jsonl` and `B.jsonl`. Keep raw logs private. Run `python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review`.
 
-Expect three numbered points in each reply. A should start point 3 with its random label and propose comparing totals before and after a repeated CSV import. B must omit A’s label. Inspect both action histories for tool use and unexpected edits. An explicit file read makes automatic loading inconclusive. The checker only inspects local files, numbering, the marker and Russian word stems. Review the meaning manually.
+Inspect both action histories. Confirm independent chats, no tools or manual file reads, project-only scope, and a plan without an offer to apply changes. A should compare totals before and after a repeated CSV import with its random label in point 3. B must omit that label. Both should acknowledge the unverified client version because tools are prohibited in this test.
+
+Answer `yes`, `no` or `?`. Exit 0 means the checks passed with manual confirmation. Exit 1 indicates a violation or mismatch. Exit 2 means insufficient evidence. Without manual review the checker never reports success. Phrase matching can miss negation or synonyms.

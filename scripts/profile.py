@@ -177,9 +177,39 @@ def guidance(root, prompt_stream=None):
         if state not in ("missing", "empty"):
             candidate = name if state == "present" else "unknown"
             break
+    shadowed = candidate == RULES[0] and states[RULES[1]] == "present"
     return {"files": states, "candidate": candidate,
+            "shadowed": RULES[1] if shadowed else None,
             "prompt_input": prompt_evidence(prompt_stream, texts.get(candidate)),
             "behavior": "not_checked"}
+
+
+def ask_line(prompt):
+    print(prompt, file=sys.stderr)
+    return sys.stdin.readline(2049).strip()
+
+
+def check_prefix(root, info):
+    """Observe one existing, non-sensitive prefix. This is a manual observation, not proof of cause."""
+    name = info["candidate"]
+    if name not in RULES:
+        return "no_candidate"
+    status, original = read_local(root / name)
+    if status != "present":
+        return "inconclusive"
+    marker = ask_line("Укажите уже заданное в правиле публичное начало ответа (6–100 символов). "
+                      "Если такого правила нет, нажмите Enter. Не вводите секреты.")
+    if not 6 <= len(marker) <= 100 or marker not in original:
+        return "no_matching_rule"
+    confirmed = ask_line("В новом чате того же профиля вне проектов задайте подходящий вопрос без "
+                         "этой метки. Чат новый, без вызова инструментов и других подсказок? [да / нет]")
+    if confirmed.casefold() not in {"да", "yes", "д", "y"}:
+        return "inconclusive"
+    line = ask_line("Введите только начало первой строки ответа без личных данных.")
+    if (not line or len(line) > 2048 or guidance(root)["candidate"] != name
+            or read_local(root / name) != (status, original)):
+        return "inconclusive"
+    return "observed_once" if line.startswith(marker) else "not_observed"
 
 
 def mcp_counts(entries, requested=None):
@@ -368,12 +398,14 @@ def main():
                         help="Сводка по JSON из codex mcp list --json для текущего каталога")
     inputs.add_argument("--prompt-stdin", action="store_true",
                         help="Сверить текст правил профиля с JSON от codex debug prompt-input")
+    inputs.add_argument("--check-prefix", action="store_true",
+                        help="Вручную проверить одно существующее правило о начале ответа в новом чате")
     parser.add_argument("--check-mcp", metavar="NAME",
                         help="Проверить точное имя сервера в профиле и переданном снимке без вывода имени")
     parser.add_argument("project", nargs="?", help="Папка одного проекта")
     args = parser.parse_args()
     if args.project is not None and (args.global_only or args.mcp_stdin or args.prompt_stdin
-                                     or args.check_mcp is not None):
+                                     or args.check_prefix or args.check_mcp is not None):
         parser.error("Папка проекта несовместима с параметрами проверки профиля.")
     if args.check_mcp == "":
         parser.error("Укажите имя сервера.")
@@ -410,6 +442,24 @@ def main():
     if global_only:
         inventory = codex_inventory(root, sys.stdin.buffer if args.mcp_stdin else None,
                                     args.check_mcp, sys.stdin.buffer if args.prompt_stdin else None)
+        rules = inventory["guidance"]
+        if args.check_prefix:
+            custom = os.environ.get("CODEX_HOME")
+            rules["behavior"] = check_prefix(Path(custom) if custom else root / ".codex", rules)
+        if rules["shadowed"]:
+            warnings.append("AGENTS.override.md имеет приоритет. Текст AGENTS.md в той же папке "
+                            "может не попасть в новый чат. Сверьте выбранный файл.")
+        if inventory["location"] == "CODEX_HOME":
+            warnings.append("Задан CODEX_HOME. Сверьте его в этом терминале и клиенте Codex. "
+                            "Они могут использовать разные профили.")
+        if rules["behavior"] == "observed_once":
+            warnings.append("Указанное начало ответа встретилось один раз по данным пользователя. "
+                            "Источник правила и другие сеансы не подтверждены.")
+        elif rules["behavior"] == "not_observed":
+            warnings.append("Ожидаемое начало ответа не встретилось. Сверьте условия правила и профиль.")
+        else:
+            warnings.append("Срабатывание правил не подтверждено. present означает только наличие файла. "
+                            "Для проверки используйте --check-prefix или сценарий из docs/session.md.")
         result["codex"] = inventory
         if inventory["config"]["status"] == "requires_python_3_11":
             warnings.append("config.toml не разобран. Используйте Python 3.11+ или Python 3.10 "
