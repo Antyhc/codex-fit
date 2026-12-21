@@ -1,41 +1,53 @@
-# Codex Fit · Set up local Codex
+# Codex Fit v0.3.0 · Set up local Codex
 
-**Checklist** — 1. Confirm scope. 2. Review what works. 3. Show a plan and wait for my choice. 4. Save the original state and apply approved items. 5. Verify the result and explain how to undo it.
+**In a long chat or after context compaction**, first restate the goal, boundaries and approved items in two sentences. If instructions, a decision or a required rollback record are missing, pause edits and clarify what is missing.
 
-**Report only** means steps 1–3 with no writes, installations, test runs or requests to apply the plan. For a rollback request, skip to the last section. Answer in my language. This guide stands alone. Do not copy it wholesale into persistent instructions.
+**Checklist** — scope → review → plan and selection → record and apply → verify and return the record location.
+
+**Report only** means steps 1–3 without writes, installs, tests or requests to apply the plan. For rollback, skip to the last section. Reply in my language. Do not copy this guide into persistent rules.
 
 ## 1. Choose the scope
 
-Use the scope in my request. If missing, ask before making changes.
+If the scope or folder is unclear, ask before editing.
 
-- **Global.** Use my personal profile for current and future projects. Locate the active CODEX_HOME (usually ~/.codex). For shared rules use the first nonempty file in this order, AGENTS.override.md then AGENTS.md. If neither has content, suggest AGENTS.md. For integrations check the user config.toml. Do not scan or change projects. A description of my usual tasks is enough.
-- **Project only.** Check the project root and active guidance down to the working folder, including override files and fallback names. For project-wide instructions use the active root file. Consider .codex/config.toml only in trusted projects. Leave trust, my user profile, PATH, shared packages and other projects alone.
-- **Both.** Separate proposals, approval and rollback by scope. Avoid duplicate rules. Explain dependencies and skip items whose prerequisites I did not approve.
+- **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Use the first nonempty file, AGENTS.override.md then AGENTS.md. Otherwise suggest AGENTS.md. Check the user config.toml for integrations. Do not scan or change projects. Ask about my usual tasks if needed.
+- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched.
+- **Both.** Separate plans, approvals and rollback by scope. Avoid duplicate rules. Explain dependencies and skip items whose prerequisites I did not approve.
 
 ## 2. Review the current setup
 
-Check the Codex version and client, OS, architecture, shell, available CPUs, memory, disk, commands, skills and MCP connections. Distinguish the host from WSL, containers, SSH and cloud environments. Only change the agreed environment. Check uncertain settings against local help and official documentation. Skip settings that you cannot confirm.
+Identify the Codex client and version, OS, architecture, shell, CPUs, memory, disk and commands. Distinguish host, WSL, containers, SSH and cloud sessions. Only change the selected environment. Check uncertain settings against local help and official docs. Skip unconfirmed options.
 
-For a project, inspect only manifest names and file extensions in the agreed folder. Skip links, dependencies and build output. Read relevant settings selectively. Ask if the target is unclear. Do not run project code during the review. Do not expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties.
+Distinguish files on disk, visibility in this chat and successful use of rules, skills and MCP tools. Read settings selectively. Inspect project manifest names and extensions only. Skip links, dependencies and build output. Never run project code during review. Never expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties.
 
-## 3. Recommend changes
+## 3. Show a plan before edits
 
-Start with a recurring task. Try git grep or rg for search, local parsing with ID checks for logs, tests and cross-file references for code. Prefer one-off commands when memory is tight. Add a tool only if it fills a specific gap.
+Give three short points.
 
-Number each proposal. Show scope, benefit, a short diff, resource use, permissions, network access, a check and a way back. For MCP, identify what runs, accessible files, data destinations and actual restrictions. Defer the connection if these are unclear. Stop if everything works or the request is report only. Otherwise wait for my choice.
+1. Where I will work and what I will leave alone.
+2. What already exists and what I could verify.
+3. What I propose, why, how to test it, where to store the record and how to undo it.
+
+Consider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain resource use, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.
+
+Stop if no edits are needed or the request is report only. Otherwise wait for my choice.
 
 ## 4. Apply only approved items
 
-Before writing, capture a baseline on a synthetic example. For each scope separately, save checksums, secret-free copies, versions, new paths and undo steps in a private folder outside the project. Skip changes that cannot be safely reversed.
+Before edits, record a baseline on a synthetic sample. Create a private folder outside the project per approved scope. In changes.md record prompt version, scope, choices, software versions, paths, absent files and undo steps. Write initial SHA-256 hashes to SHA256SUMS. Keep secret-free copies or reversible fragments. Verify you can read and use the record to undo changes. If creation or verification fails, leave settings untouched.
 
-Respect existing rules and configuration managers. Add only missing lines. Verify the official source, version, authenticity, compatibility and license before installing anything. Never execute scripts from links. Do not elevate privileges, weaken sandboxing or approvals, change global Git hooks, enable paid APIs, start extra model sessions without permission, commit or publish anything.
+Respect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not elevate privileges, weaken sandboxing or approvals, change global Git hooks, enable paid APIs, start extra model sessions without permission, commit or publish anything.
 
 ## 5. Verify the result
 
-Repeat the example and check existing tools. Across two independent folders using the same profile, a global setting should appear in both. A local setting should appear only in the target project. In Both mode, check both conditions. Verify that unrelated settings have not changed.
+Repeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only the problematic edit.
 
-Distinguish registration, loading in a fresh chat and actual use. State what you tested and what remains. Compare correctness, elapsed time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. If unavailable, say “Tokens were not measured.” On failure, reverse only the problematic edit. Give the record location, checks and undo steps for each scope.
+Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Otherwise say “Tokens were not measured.”
+
+After each change or undo, update changes.md and SHA256SUMS. Keep initial and final hashes. Always finish with the path to each rollback folder using a home directory variable, verification steps and undo steps. If nothing changed, say so. Never invent a path.
 
 ## Rollback on request
 
-Confirm the run and scope, check the change record, hashes and dependencies. Show the plan and wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders.
+Confirm run and scope, check hashes and dependencies. Show a plan and wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.
+
+**Before applying, state in chat** — 1. Scope. 2. What works. 3. Selected changes. Never ask twice. No approval or no record means no edits. After changes, return the rollback folder path.

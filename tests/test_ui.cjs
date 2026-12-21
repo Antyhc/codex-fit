@@ -65,6 +65,8 @@ vm.runInNewContext(code, {
   assert.deepEqual(modes.map(b => b.dataset.mode), ["confirm","read"]);
   assert.deepEqual(languages.map(b => b.dataset.lang), ["ru","en"]);
   assert.match(elements.out.value.split("\n")[0], /Режим «Глобально»/);
+  assert.equal(modes[1]["aria-pressed"], "true");
+  assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
   const variants = new Set();
   for (const language of languages) for (const scope of scopes)
     for (const option of choices) for (const mode of modes) {
@@ -87,6 +89,15 @@ vm.runInNewContext(code, {
       assert.equal(intro.includes(limits[lang][other]), other === key);
     }
     assert(intro.includes(option.children[0].textContent));
+    for (const id of ["scopeGuard","scopeHint","recordHint"]) {
+      const shown = elements[id].textContent;
+      assert(shown && intro.includes(shown), id + " must match the copied prompt");
+    }
+    assert.equal(elements.recordHint.textContent.includes("changes.md"), !read);
+    assert.equal(elements.recordHint.textContent.includes("SHA256SUMS"), !read);
+    assert(elements.firstRun.textContent.includes(english ? "Report only" : "Только отчёт"));
+    assert(elements.meta.textContent.includes(guides[lang].match(/^# (Codex Fit v[0-9.]+)/)[1]));
+    assert(elements.meta.textContent.includes(Array.from(result).length.toLocaleString(lang)));
     assert(result.endsWith(guides[lang]));
     for (const group of [choices,scopes,modes,languages]) {
       assert.equal(group.filter(b => b["aria-pressed"] === "true").length, 1);

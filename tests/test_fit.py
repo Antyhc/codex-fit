@@ -1,5 +1,6 @@
 """Offline regression tests. Run from repository root with unittest discover."""
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -19,7 +20,13 @@ class FitTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve()
+        home = self.root / ".home"
+        home.mkdir()
+        profile_env = patch.dict(os.environ, HOME=str(home), USERPROFILE=str(home),
+                                 CODEX_HOME=str(home / ".codex"))
+        profile_env.start()
+        self.addCleanup(profile_env.stop)
 
     def test_project_and_exclusions(self):
         for name in ["Локальный проект/One.cs", "test.xml", ".env", "node_modules/c.ts",
@@ -124,7 +131,7 @@ class FitTests(unittest.TestCase):
             guide = (ROOT / name).read_text(encoding="utf-8")
             self.assertEqual(re.findall(r"^## (\d+)\.", guide, re.M), list("12345"))
             self.assertLess(guide.index(words[0]), guide.index("## 1."))
-            for phrase in (*words, "CODEX_HOME", "AGENTS.override.md", "config.toml", "MCP"):
+            for phrase in (*words, "changes.md", "SHA256SUMS", "CODEX_HOME", "AGENTS.override.md", "config.toml", "MCP"):
                 self.assertIn(phrase.casefold(), guide.casefold())
             self.assertNotRegex(guide, r"https?://")
 
@@ -154,6 +161,22 @@ class FitTests(unittest.TestCase):
                        page + '\nconst englishBase = "";\n'):
             with self.assertRaises(ValueError):
                 sync_prompts.render(broken)
+
+    def test_same_version_in_guides_and_readmes(self):
+        for suffix in ("", ".en"):
+            guide = (ROOT / f"START{suffix}.md").read_text(encoding="utf-8")
+            readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+            version = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide).group(1)
+            self.assertIn(version, readme)
+            self.assertLess(readme.index("assets/builder-"), readme.index("```text"))
+            self.assertEqual(readme.count("assets/builder-"), 1)
+
+    def test_version_mismatch_is_rejected(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        for heading in ("# Codex Fit", "# Codex Fit v1.2.4 · Demo"):
+            with patch.object(Path, "read_text", side_effect=["# Codex Fit v1.2.3 · Demo", heading]):
+                with self.assertRaises(ValueError):
+                    sync_prompts.render(page)
 
     def test_builder_needs_no_network(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")

@@ -11,7 +11,7 @@
 
 1. Сверьте `codex --version` и локальную справку с [журналом обновлений](https://learn.chatgpt.com/docs/changelog) и нужным разделом документации — [правила](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [настройки](https://learn.chatgpt.com/docs/config-file/config-basic), [навыки](https://learn.chatgpt.com/docs/build-skills) или [MCP](https://developers.openai.com/codex/mcp/).
 2. Исправьте [START.md](START.md) и [START.en.md](START.en.md) вместе. Оставьте пять шагов, выбор области, возможность отказаться и откат. Подробности об отдельных программах лучше хранить в [каталоге](docs/tools.md). Оба запроса должны работать без него.
-3. Обновите обе версии README, если изменился способ запуска. После правок подсказок выполните команды ниже. Скрипт обновляет только встроенные копии инструкций.
+3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в обеих версиях README. Добавьте запись в [историю](CHANGELOG.md). После правок подсказок выполните команды ниже. Скрипт обновляет только встроенные копии инструкций.
 4. Проверьте результат в двух временных проектах с отдельным тестовым профилем. Сравните [ожидаемую область](docs/check.md#scope) с фактической. В режиме «Только отчёт» не должно быть записей. В режиме «Оба» отмените одну часть и проверьте, что вторая сохранилась.
 5. В запросе на изменение укажите версию, ОС, результаты и ограничения. Меняйте дату проверки в README только после реального прогона. Если изменили страницу, обновите оба снимка без адресной строки и личных данных.
 
@@ -36,7 +36,7 @@ git diff --check
 
 [Open an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) in English or Russian. Give a small synthetic example, what you tried, the expected result and when to skip the tool. Include source, license, OS, file and network access, cost, scope and rollback. Never post credentials or raw logs.
 
-If Codex changes, compare `codex --version` and local help with the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both root START files. Keep them self-contained. Run the command block above with Python 3.10+ and Node.js 20+. Skip the first command for a read-only check. Test both languages offline, compare preview, clipboard and download, and check two disposable projects with one test profile. Report-only mode must leave settings untouched. Verify independent rollback for combined mode. Report the client, OS, version and what you could not verify. Keep byte counts separate from token use.
+If Codex changes, compare `codex --version` and local help with the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both root START files together. Keep them self-contained. For prompt changes, bump the same `vX.Y.Z` in both titles and READMEs and update [the history](CHANGELOG.md#english). Run the command block above with Python 3.10+ and Node.js 20+. Skip the first command for a read-only check. Test both languages offline, compare preview, clipboard and download, and check two disposable projects with one test profile. Report-only mode must leave settings untouched. Verify independent rollback for combined mode. Report the client, OS, version and what you could not verify. Keep byte counts separate from token use.
 
 ## Apache-2.0
 

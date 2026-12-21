@@ -25,6 +25,17 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
 .scope[aria-pressed=true]{box-shadow:0 3px 8px #13233718}.options{margin-bottom:20px}.preview{padding:10px 0 3px}.dark p{margin-bottom:15px}.where p{margin-bottom:0}.where{margin-bottom:18px}
 @media(max-width:540px){.badge{display:none}.lang{padding:6px 10px}.brand{white-space:nowrap}.languages{margin-left:5px}}
 @media(max-width:450px){.secondary{margin:8px 0 0}.scopebar,.modebar{grid-template-columns:1fr}.actions{align-items:stretch}.dark h2{font-size:23px}.logo{margin-right:7px}}
+
+.notice{margin-top:13px;font-size:14px;max-width:none;padding:11px 15px;border-left:3px solid #337298;background:#e8f1fb;color:#213b58;border-radius:4px 12px 12px 4px}
+#meta{font-weight:600;color:#526885;font-size:13px;margin:12px 0 0}
+#lead{max-width:970px;font-size:16px;margin-top:8px}
+.scopebox{margin-top:18px}.dark .where{padding:12px 15px;margin-bottom:16px}
+.where p{font-size:14px;line-height:1.42}.where strong{display:block}
+#scopeHint,#recordHint,#scopeGuard{margin:5px 0 0}
+.dark .preview{margin-bottom:14px}.dark .preview div{margin-bottom:6px}
+.dark p#desc{margin:8px 0 11px;font-size:15px}.dark #heading{font-size:24px}
+#status{min-height:20px;margin-top:9px}.dark{justify-content:flex-start}
+@media(min-width:841px){.dark{padding:23px 24px}.card:not(.dark){padding:24px}header{margin-bottom:22px}}
 </style></head>
 <body><main>
 <header>
@@ -36,6 +47,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
  </div></div>
 </header>
 <h1 id="pageTitle"></h1><p id="lead"></p>
+<p id="firstRun" class="notice"></p>
 <noscript>Для кнопок нужен JavaScript. Можно открыть START.md из архива. For a plain text prompt, open START.en.md.</noscript>
 <section class="scopebox"><h2 id="scopeTitle"></h2>
 <div class="scopebar" role="group" aria-labelledby="scopeTitle">
@@ -48,18 +60,19 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
   <div id="choices" class="options" role="group" aria-labelledby="workTitle"></div>
   <h3 id="modeTitle"></h3>
   <div class="modebar" role="group" aria-labelledby="modeTitle">
-   <button class="mode" data-mode="confirm" aria-pressed="true"><strong id="confirmLabel"></strong><span id="confirmSub"></span></button>
-   <button class="mode" data-mode="read" aria-pressed="false"><strong id="readLabel"></strong><span id="readSub"></span></button>
+   <button class="mode" data-mode="confirm" aria-pressed="false"><strong id="confirmLabel"></strong><span id="confirmSub"></span></button>
+   <button class="mode" data-mode="read" aria-pressed="true"><strong id="readLabel"></strong><span id="readSub"></span></button>
   </div>
  </section>
  <section class="card dark" aria-live="polite">
   <div class="eyebrow" id="planTitle"></div><h2 id="heading"></h2><p id="desc"></p>
   <div id="preview" class="preview"></div>
-  <div class="where"><strong id="scopeName"></strong><p id="scopeHint"></p></div>
+  <div class="where"><strong id="scopeName"></strong><p id="scopeGuard"></p><p id="scopeHint"></p><p id="recordHint"></p></div>
   <div class="actions"><button id="copy" class="action"></button><button id="save" class="action secondary"></button></div>
   <div id="status" role="status"></div>
  </section>
 </div>
+<div id="meta" aria-live="polite"></div>
 <details id="review"><summary id="reviewLabel"></summary><textarea id="out" readonly rows="15" aria-labelledby="reviewLabel" spellcheck="false"></textarea></details>
 <section class="card example"><div><div class="eyebrow" id="exampleLabel"></div>
 <h3 id="exampleTitle"></h3><div class="num" id="stats"></div><p id="exampleHelp"></p></div>
@@ -68,28 +81,30 @@ E_Карта        × 1
 ID        1, 5000, 10000</pre></section>
 <footer id="privacy"></footer>
 </main><script>
-const base = "# Codex Fit · настройка локального Codex\n\n**Коротко** — 1. Уточни область. 2. Проверь, что уже есть. 3. Покажи план и дождись выбора. 4. Сохрани исходное состояние и примени одобренное. 5. Проверь результат и объясни откат.\n\n**«Только отчёт»** — выполни шаги 1–3 без записи файлов, установки, запуска тестов и запроса на применение. При просьбе об откате перейди к последнему разделу. Отвечай на языке пользователя. Инструкция самодостаточна. Не копируй её целиком в постоянные правила.\n\n## 1. Где должны работать настройки\n\nБери режим из запроса. Если он не указан, уточни выбор до любых изменений.\n\n- **Глобально.** Работай с личным профилем для текущих и будущих проектов. Определи фактический CODEX_HOME (обычно ~/.codex). Общие правила добавляй в первый непустой файл из AGENTS.override.md и AGENTS.md. Если оба пусты или отсутствуют, предложи AGENTS.md. Для подключений проверь пользовательский config.toml. Не обходи и не меняй проекты. Для подбора хватит описания обычных задач.\n- **Только этот проект.** Проверь корень и действующие инструкции до рабочей папки, включая override и запасные имена. Для общих правил проекта выбери активный файл в корне. Учитывай .codex/config.toml только в доверенном проекте. Не меняй доверие, личный профиль, PATH, общие пакеты и другие проекты.\n- **Оба.** Раздели предложения, согласие и откат для профиля и проекта. Не дублируй правила. Объясни зависимости между пунктами. Пропусти пункт, если связанное изменение не одобрено.\n\n## 2. Что уже есть\n\nПроверь версию и режим Codex, ОС, архитектуру, оболочку, доступные процессоры, память, диск, команды, навыки и MCP. Различай хост, WSL, контейнер, SSH и облако. Меняй только согласованную среду. Сверяй спорные настройки со справкой установленной версии и официальной документацией. При несовпадении пропусти неподтверждённое.\n\nДля проекта смотри только имена манифестов и расширения в выбранной папке, пропускай ссылки, зависимости и сборки. Действующие настройки читай точечно. Если папка неясна, спроси. Не запускай код проекта при осмотре. Не раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам.\n\n## 3. Что изменить\n\nНачни с повторяющейся задачи. Для поиска проверь git grep или rg, для логов — локальный разбор и сверку ID, для кода — тесты и ссылки между файлами. При малом запасе памяти предпочитай разовые команды. Новый инструмент нужен только при конкретном пробеле.\n\nПронумеруй предложения. Покажи область, пользу, короткую правку, нагрузку, права, сеть, проверку и обратное действие. Для MCP отдельно выясни, что запускается, какие файлы доступны, куда уходят данные и какие ограничения реально действуют. Если это неясно, отложи подключение. Если всё работает или нужен только отчёт, остановись. Иначе дождись выбора.\n\n## 4. Примени только выбранное\n\nДо записи проверь исходный результат на синтетическом примере. Для каждой области отдельно сохрани в приватной папке вне проекта контрольные суммы, копии без секретов, версии, новые пути и обратные действия. Если безопасный откат невозможен, пропусти пункт.\n\nУчитывай действующие правила и программу, которая ими управляет. Добавляй только недостающие строки без дубликатов. Перед установкой проверь официальный источник, версию, подлинность, совместимость и лицензию. Не запускай скрипты по ссылкам. Не повышай права, не ослабляй песочницу или подтверждения, не меняй глобальные Git-хуки. Не подключай платные API, не запускай дополнительные сеансы модели без согласия, не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. В двух независимых папках одного профиля общая настройка должна быть видна в обеих, местная — только в выбранном проекте. В режиме «Оба» проверь оба условия. Сверь, что вне выбранной области ничего не изменилось.\n\nРазличай регистрацию, загрузку в новом чате и реальное применение. Укажи, что проверено и что осталось. Сравни точность, время, вызовы и размер ответа. Для токенов нужны сопоставимые счётчики при одинаковых задаче, модели и настройках. Не учитывай кеш и рассуждения дважды. Если данных нет, напиши «Токены не измерялись». При сбое отмени только проблемную правку. Дай путь к записи и действия для проверки и отката каждой части.\n\n## Откат по просьбе пользователя\n\nУточни запуск и область, сверь запись, суммы и зависимости. Покажи план и дождись согласия. Отмени только свои изменения, сохрани последующие правки, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй наугад. Перепроверь обе папки.\n";
-const englishBase = "# Codex Fit · Set up local Codex\n\n**Checklist** — 1. Confirm scope. 2. Review what works. 3. Show a plan and wait for my choice. 4. Save the original state and apply approved items. 5. Verify the result and explain how to undo it.\n\n**Report only** means steps 1–3 with no writes, installations, test runs or requests to apply the plan. For a rollback request, skip to the last section. Answer in my language. This guide stands alone. Do not copy it wholesale into persistent instructions.\n\n## 1. Choose the scope\n\nUse the scope in my request. If missing, ask before making changes.\n\n- **Global.** Use my personal profile for current and future projects. Locate the active CODEX_HOME (usually ~/.codex). For shared rules use the first nonempty file in this order, AGENTS.override.md then AGENTS.md. If neither has content, suggest AGENTS.md. For integrations check the user config.toml. Do not scan or change projects. A description of my usual tasks is enough.\n- **Project only.** Check the project root and active guidance down to the working folder, including override files and fallback names. For project-wide instructions use the active root file. Consider .codex/config.toml only in trusted projects. Leave trust, my user profile, PATH, shared packages and other projects alone.\n- **Both.** Separate proposals, approval and rollback by scope. Avoid duplicate rules. Explain dependencies and skip items whose prerequisites I did not approve.\n\n## 2. Review the current setup\n\nCheck the Codex version and client, OS, architecture, shell, available CPUs, memory, disk, commands, skills and MCP connections. Distinguish the host from WSL, containers, SSH and cloud environments. Only change the agreed environment. Check uncertain settings against local help and official documentation. Skip settings that you cannot confirm.\n\nFor a project, inspect only manifest names and file extensions in the agreed folder. Skip links, dependencies and build output. Read relevant settings selectively. Ask if the target is unclear. Do not run project code during the review. Do not expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties.\n\n## 3. Recommend changes\n\nStart with a recurring task. Try git grep or rg for search, local parsing with ID checks for logs, tests and cross-file references for code. Prefer one-off commands when memory is tight. Add a tool only if it fills a specific gap.\n\nNumber each proposal. Show scope, benefit, a short diff, resource use, permissions, network access, a check and a way back. For MCP, identify what runs, accessible files, data destinations and actual restrictions. Defer the connection if these are unclear. Stop if everything works or the request is report only. Otherwise wait for my choice.\n\n## 4. Apply only approved items\n\nBefore writing, capture a baseline on a synthetic example. For each scope separately, save checksums, secret-free copies, versions, new paths and undo steps in a private folder outside the project. Skip changes that cannot be safely reversed.\n\nRespect existing rules and configuration managers. Add only missing lines. Verify the official source, version, authenticity, compatibility and license before installing anything. Never execute scripts from links. Do not elevate privileges, weaken sandboxing or approvals, change global Git hooks, enable paid APIs, start extra model sessions without permission, commit or publish anything.\n\n## 5. Verify the result\n\nRepeat the example and check existing tools. Across two independent folders using the same profile, a global setting should appear in both. A local setting should appear only in the target project. In Both mode, check both conditions. Verify that unrelated settings have not changed.\n\nDistinguish registration, loading in a fresh chat and actual use. State what you tested and what remains. Compare correctness, elapsed time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. If unavailable, say “Tokens were not measured.” On failure, reverse only the problematic edit. Give the record location, checks and undo steps for each scope.\n\n## Rollback on request\n\nConfirm the run and scope, check the change record, hashes and dependencies. Show the plan and wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders.\n";
+const base = "# Codex Fit v0.3.0 · настройка локального Codex\n\n**В длинном чате или после сжатия контекста** сначала в двух фразах перескажи цель, границы и уже одобренные пункты. Если потерял инструкцию, решение или запись для отката, приостанови правки и уточни недостающее.\n\n**Порядок** — область → осмотр → план и выбор → запись для отката и правки → проверка и путь к записи.\n\n**«Только отчёт»** — шаги 1–3 без записи файлов, установок, тестов и запроса согласия. Для отката перейди к последнему разделу. Отвечай на языке пользователя. Не переноси эту инструкцию в постоянные правила.\n\n## 1. Где работают настройки\n\nЕсли область или папка неясна, спроси до правок.\n\n- **Глобально.** Только профиль CODEX_HOME (обычно ~/.codex). Правила — первый непустой из AGENTS.override.md и AGENTS.md, иначе предложи AGENTS.md. Подключения — личный config.toml. Не обходи и не меняй проекты. Если нужно, спроси о задачах.\n- **Только этот проект.** Проверь правила от корня до рабочей папки, включая override и запасные имена. Для всего проекта используй активный файл корня. Учитывай .codex/config.toml только в доверенном проекте. Сохрани доверие, профиль, PATH, общие пакеты и другие проекты без изменений.\n- **Оба.** Раздели план, согласие и откат по областям. Не дублируй правила. Назови зависимости и пропусти пункты, если нужные для них изменения не одобрены.\n\n## 2. Что уже есть\n\nОпредели клиент и версию Codex, ОС, архитектуру, оболочку, CPU, память, диск и команды. Различай хост, WSL, контейнер, SSH и облако. Работай в выбранной среде. Спорное сверь со справкой и официальной документацией, неподтверждённое пропусти.\n\nДля правил, навыков и MCP различай наличие на диске, загрузку в чате и успешное применение. Настройки читай точечно. В проекте осмотри только имена манифестов и расширения, без ссылок, зависимостей, сборок и запуска кода. Не раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам.\n\n## 3. План до любых правок\n\nПокажи три пункта.\n\n1. Где я работаю и что не трону.\n2. Что уже есть и что удалось проверить.\n3. Что предлагаю изменить, зачем, как проверить, где сохранить запись и как отменить.\n\nСначала оцени доступный поиск, парсер и тесты. При нехватке памяти предпочитай разовые команды. Обоснуй установку, укажи нагрузку, права и сеть. Для MCP выясни, что запускается, какие файлы доступны и куда уходят данные. Если неясно, отложи подключение.\n\nЕсли правки не нужны или выбран «Только отчёт», остановись. Иначе дождись выбора.\n\n## 4. Примени только выбранное\n\nДо правок зафиксируй исходный результат на тестовых данных. Для каждой одобренной области создай приватную папку вне проекта. В changes.md запиши версию инструкции, область, выбор, версии программ, пути, отсутствующие файлы и шаги отката. В SHA256SUMS внеси исходные суммы SHA-256. Сохрани копии или обратимые фрагменты без секретов. Проверь, что запись читается и по ней можно выполнить откат. Если создать или проверить её не удалось, не меняй настройки.\n\nСохрани прежние правила и механизм обновления. Избегай дублей. До установки проверь официальный источник, подлинность, версию, совместимость и лицензию. Не запускай скрипты по ссылкам. Не повышай права, не ослабляй песочницу и подтверждения. Не меняй глобальные Git-хуки. Не подключай платные API. Не запускай другие сеансы модели без согласия. Не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. Общие настройки проверь в двух пустых папках одного профиля, местные — в проекте и для сравнения вне него. При сбое отмени только проблемную правку.\n\nУкажи, что осталось непроверенным. Сравни точность, время, вызовы и размер ответа. Токены сравнивай по счётчикам на одинаковых задачах, моделях и настройках без двойного учёта кеша и рассуждений. Иначе напиши «Токены не измерялись».\n\nПосле каждой правки или отмены обнови changes.md и SHA256SUMS, сохраняя исходные и итоговые суммы. В конце дай путь к каждой папке отката через ~ или %USERPROFILE%, способ проверки и отмены. Если правок не было, сообщи это без выдуманного пути.\n\n## Откат по просьбе пользователя\n\nСверь запуск, область, суммы и зависимости. Покажи план и дождись согласия. Отмени только свои правки. Сохрани последующие изменения, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй. Проверь обе папки и обнови запись.\n\n**Перед применением подтверди в чате** — 1. Область. 2. Что работает. 3. Что выбрано. Не спрашивай дважды. Без согласия или записи не вноси правок. После правок сообщи путь к папке отката.\n";
+const englishBase = "# Codex Fit v0.3.0 · Set up local Codex\n\n**In a long chat or after context compaction**, first restate the goal, boundaries and approved items in two sentences. If instructions, a decision or a required rollback record are missing, pause edits and clarify what is missing.\n\n**Checklist** — scope → review → plan and selection → record and apply → verify and return the record location.\n\n**Report only** means steps 1–3 without writes, installs, tests or requests to apply the plan. For rollback, skip to the last section. Reply in my language. Do not copy this guide into persistent rules.\n\n## 1. Choose the scope\n\nIf the scope or folder is unclear, ask before editing.\n\n- **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Use the first nonempty file, AGENTS.override.md then AGENTS.md. Otherwise suggest AGENTS.md. Check the user config.toml for integrations. Do not scan or change projects. Ask about my usual tasks if needed.\n- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched.\n- **Both.** Separate plans, approvals and rollback by scope. Avoid duplicate rules. Explain dependencies and skip items whose prerequisites I did not approve.\n\n## 2. Review the current setup\n\nIdentify the Codex client and version, OS, architecture, shell, CPUs, memory, disk and commands. Distinguish host, WSL, containers, SSH and cloud sessions. Only change the selected environment. Check uncertain settings against local help and official docs. Skip unconfirmed options.\n\nDistinguish files on disk, visibility in this chat and successful use of rules, skills and MCP tools. Read settings selectively. Inspect project manifest names and extensions only. Skip links, dependencies and build output. Never run project code during review. Never expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties.\n\n## 3. Show a plan before edits\n\nGive three short points.\n\n1. Where I will work and what I will leave alone.\n2. What already exists and what I could verify.\n3. What I propose, why, how to test it, where to store the record and how to undo it.\n\nConsider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain resource use, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.\n\nStop if no edits are needed or the request is report only. Otherwise wait for my choice.\n\n## 4. Apply only approved items\n\nBefore edits, record a baseline on a synthetic sample. Create a private folder outside the project per approved scope. In changes.md record prompt version, scope, choices, software versions, paths, absent files and undo steps. Write initial SHA-256 hashes to SHA256SUMS. Keep secret-free copies or reversible fragments. Verify you can read and use the record to undo changes. If creation or verification fails, leave settings untouched.\n\nRespect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not elevate privileges, weaken sandboxing or approvals, change global Git hooks, enable paid APIs, start extra model sessions without permission, commit or publish anything.\n\n## 5. Verify the result\n\nRepeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only the problematic edit.\n\nReport unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Otherwise say “Tokens were not measured.”\n\nAfter each change or undo, update changes.md and SHA256SUMS. Keep initial and final hashes. Always finish with the path to each rollback folder using a home directory variable, verification steps and undo steps. If nothing changed, say so. Never invent a path.\n\n## Rollback on request\n\nConfirm run and scope, check hashes and dependencies. Show a plan and wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.\n\n**Before applying, state in chat** — 1. Scope. 2. What works. 3. Selected changes. Never ask twice. No approval or no record means no edits. After changes, return the rollback folder path.\n";
 const labels = {
  ru: {
+  firstRun:'Запрос длинный — в него входит вся инструкция. Для первого раза советуем «Только отчёт». Если переписка уже большая, откройте новый чат.',
   offline:'Без сети', pageTitle:'Как настроить Codex под себя?',
   lead:'Выберите задачу и решите, где нужны настройки. Скопируйте запрос и отправьте его в Codex на своём компьютере.',
   scopeTitle:'Где будут действовать настройки?', globalLabel:'Во всех проектах', globalSub:'В вашем профиле на этом компьютере',
   projectLabel:'В одном проекте', projectSub:'Только в открытом проекте', bothLabel:'Оба варианта', bothSub:'Общие правила и отдельные для проекта',
   workTitle:'Чем вы занимаетесь?', modeTitle:'Что поручить Codex?', confirmLabel:'Подобрать и настроить', confirmSub:'После вашего согласия',
-  readLabel:'Только отчёт', readSub:'Без изменений на ПК', planTitle:'Что сделает Codex',
+  readLabel:'Только отчёт', readSub:'Без изменений на ПК', planTitle:'Что войдёт в запрос',
   copy:'Скопировать запрос', save:'Скачать .md', reviewLabel:'Посмотреть полный запрос перед отправкой',
   exampleLabel:'Пример · 10 000 строк JSONL', exampleTitle:'Найти все ошибки и их номера', stats:'316 779 байт → 59 байт',
   exampleHelp:'В чате достаточно показать коды ошибок и номера записей. Здесь мы измерили размер текста. Расход токенов не проверяли.',
   privacy:'Страница только составляет запрос. Она не читает файлы компьютера и не отправляет данные в сеть. Запрос к Codex расходует лимит вашего тарифа.'
  },
  en: {
+  firstRun:'This is a long prompt with the full guide. Start with Report only. Use a fresh chat if you already have a long conversation.',
   offline:'Offline', pageTitle:'Set up Codex for the way you work',
   lead:'Choose a task and where the settings should apply. Copy the prompt and send it to Codex on your computer.',
   scopeTitle:'Where should the settings apply?', globalLabel:'All projects', globalSub:'Your profile on this computer',
   projectLabel:'One project', projectSub:'Only the project you have open', bothLabel:'Both', bothSub:'Shared defaults and project rules',
   workTitle:'What are you working on?', modeTitle:'What should Codex do?', confirmLabel:'Plan and set up', confirmSub:'Wait for your approval',
-  readLabel:'Report only', readSub:'Keep settings unchanged', planTitle:'What Codex will do',
+  readLabel:'Report only', readSub:'Keep settings unchanged', planTitle:'What the prompt asks for',
   copy:'Copy prompt', save:'Save .md', reviewLabel:'Review the full prompt before sending',
   exampleLabel:'Example · 10,000 JSONL entries', exampleTitle:'Find every error and its ID', stats:'316,779 bytes → 59 bytes',
   exampleHelp:'The answer contains error counts and IDs. This example measures text size. It does not measure token usage.',
@@ -99,20 +114,17 @@ const labels = {
 const ruScopes = {
  global: {
   title:'Глобально', label:'Для всех проектов',
-  hint:'Можно начать даже в пустой папке. Расскажите, с чем обычно работаете. Общие правила останутся в вашем профиле.',
-  request:'Работай только с моим профилем Codex на этом компьютере. Оставь файлы всех проектов без изменений. Не просматривай папки проектов.',
+  request:'Работай только с профилем Codex. Не просматривай папки проектов и не меняй их файлы.',
   check:'Проверь, что общая настройка видна в двух независимых тестовых папках.'
  },
  project: {
   title:'Только этот проект', label:'Для одного проекта',
-  hint:'Откройте корень нужного проекта в Codex. Общие настройки и остальные проекты останутся как есть.',
-  request:'Работай только с открытым проектом. Не меняй мой профиль Codex, общие пакеты и другие проекты.',
+  request:'Ограничься открытым проектом. Не меняй мой профиль Codex, общие пакеты и другие проекты.',
   check:'Проверь, что настройка видна только в этом проекте и отсутствует в контрольной папке.'
  },
  both: {
   title:'Оба', label:'Для профиля и проекта',
-  hint:'Откройте нужный проект в Codex. Решите отдельно, что пригодится везде, а что оставить только в этой папке.',
-  request:'Подготовь два отдельных списка для профиля и для открытого проекта. Я могу выбрать только одну часть. Не дублируй общие правила.',
+  request:'Подготовь два отдельных списка для профиля и этого проекта. Другие проекты не меняй.',
   check:'Проверь обе области в двух папках. Покажи, как отменить каждую часть отдельно.'
  }
 };
@@ -133,20 +145,17 @@ const ruCases=[
 const enScopes = {
  global: {
   title:'Global', label:'All projects',
-  hint:'An empty folder is fine. Tell Codex about your usual work. Shared settings stay in your profile.',
   request:'Use my personal Codex profile on this computer. Do not scan or change project folders.',
   check:'Check that the shared setting is visible in two independent test folders.'
  },
  project: {
   title:'Project only', label:'One project',
-  hint:'Open the project root in Codex. Your personal profile and other projects will stay as they are.',
   request:'Work only in this project. Leave my user profile, shared packages and other projects untouched.',
   check:'Verify that the setting is present in this project and absent in the control folder.'
  },
  both: {
   title:'Both', label:'Profile and project',
-  hint:'Open the project in Codex. Pick shared defaults and project rules separately.',
-  request:'Make separate lists for the profile and this project. Let me choose either part. Avoid duplicate rules.',
+  request:'Make separate lists for the profile and this project. Leave other projects alone.',
   check:'Check both scopes in two folders and explain how to undo each part separately.'
  }
 };
@@ -165,7 +174,7 @@ const enCases = [
   ['Find existing decisions','Identify the next step','Explain how to check the result']]
 ];
 const el=id=>document.getElementById(id);
-let selected=0,mode='confirm',scope='global',lang='ru';
+let selected=0,mode='read',scope='global',lang='ru';
 const choices=[];
 const local=(ru,en)=>lang==='en'?en:ru;
 function render(){
@@ -182,24 +191,34 @@ function render(){
   document.querySelectorAll('.'+group).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[group]===current)));
  }
  el('heading').textContent=c[2]; el('desc').textContent=c[3];
- el('scopeName').textContent=area.label;
- el('scopeHint').textContent=area.hint;
+ el('scopeName').textContent=local('Границы · ','Limits · ')+area.label;
  const preview=el('preview');
  preview.textContent='';
  c[4].forEach(t=>{
   const line=document.createElement('div'),mark=document.createElement('span');
   mark.className='check';mark.textContent='→';line.append(mark,t);preview.append(line);
  });
- const task=read?local('Только отчёт. Ничего не меняй. Покажи, как можно будет проверить предложения.',
-  'Report only. Make no changes. Explain how to check the recommendations.'):
-  local('Сначала покажи план. После моего согласия примени только выбранные пункты. ',
-        'Show a plan first. Apply only the items I approve. ')+area.check;
+ const task=read?local('Только отчёт. Ничего не меняй. Покажи план без установки программ и запуска тестов.',
+  'Report only. Make no changes. Show a plan without installing tools or running tests.'):
+  local('Сначала покажи план. После моего согласия примени только выбранные пункты.',
+        'Show a plan first. Apply only the items I approve.');
+ const record=read?local('Не создавай файлы, резервные копии или папки для отката.',
+  'Do not create files, backups or rollback folders.'):
+  local('До правок создай запись для отката. После проверки дай путь к папке с changes.md и SHA256SUMS.',
+   'Create a rollback record before editing. After verification, give the folder path for changes.md and SHA256SUMS.');
+ el('scopeGuard').textContent=area.request;
+ el('scopeHint').textContent=task;
+ el('recordHint').textContent=record;
  const focus=read?local('Включи в отчёт план этих проверок, без их запуска.','Describe these checks without running them.'):
-  local('После согласования проверь на безопасном примере.','After approval, use a safe sample for these checks.');
- el('out').value=[local('Помоги мне настроить Codex. Режим «'+area.title+'». ','Help me set up Codex. Scope — '+area.title+'. ')+task,
-  area.request,local('Задача — ','Task — ')+c[0]+'. '+focus,...c[4].map(t=>'- '+t+'.'),'',local(base,englishBase)].join('\n');
- el('status').textContent=read?local('Вы получите рекомендации. Настройки останутся прежними.','You will receive suggestions without any changes.'):
-  local('Сначала Codex покажет план. Вы решите, что применить.','Codex will show a plan first. You choose what to apply.');
+  local('После согласования проверь на безопасном примере. ','After approval, use a safe sample. ')+area.check;
+ const guide=local(base,englishBase);
+ const version=guide.split(' ')[3];
+ const output=[local('Помоги мне настроить Codex. Режим «'+area.title+'». ','Help me set up Codex. Scope — '+area.title+'. ')+task,
+  area.request,record,local('Задача — ','Task — ')+c[0]+'. '+focus,...c[4].map(t=>'- '+t+'.'),'',guide].join('\n');
+ el('out').value=output;
+ const size=Array.from(output).length.toLocaleString(lang);
+ el('meta').textContent='Codex Fit '+version+' · '+size+local(' символов с инструкцией',' characters including instructions');
+ el('status').textContent=scope==='global' ? local('Для начала подойдёт пустая папка.','You can start in an empty folder.') : local('Откройте корень проекта в Codex.','Open the project root in Codex.');
 }
 ruCases.forEach((c,i)=>{
  const b=document.createElement('button');b.className='choice';

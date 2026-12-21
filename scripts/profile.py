@@ -12,6 +12,11 @@ import subprocess
 from collections import Counter
 from itertools import islice
 
+try:
+    import tomllib
+except ImportError:  # Python 3.10
+    tomllib = None
+
 GIB = 1024**3
 SKIP = {"node_modules", "vendor", "target", "obj", "bin", "out", "build",
         "dist", "packages", "venv", "__pycache__", "coverage"}
@@ -68,6 +73,164 @@ def memory():
 
 def linked(st):
     return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_file_attributes", 0) & 0x400)
+
+
+# Keep local profile data in memory. Emit only states, counts and fixed labels.
+MAX_INPUT = 1024 * 1024
+RULES = ("AGENTS.override.md", "AGENTS.md")
+
+
+def local_state(path, directory=False):
+    """Do not deliberately follow links or Windows reparse points."""
+    if not path.is_absolute() or ".." in path.parts or path.drive.startswith("\\\\"):
+        return "skipped"
+    try:
+        for folder in reversed(path.parents):
+            if linked(folder.lstat()):
+                return "skipped"
+        meta = path.lstat()
+        wanted = stat.S_ISDIR if directory else stat.S_ISREG
+        if linked(meta) or not wanted(meta.st_mode):
+            return "skipped"
+        return "present"
+    except FileNotFoundError:
+        return "missing"
+    except OSError:
+        return "unavailable"
+
+
+def read_local(path):
+    state = local_state(path)
+    if state != "present":
+        return state, None
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_INPUT + 1)
+        if len(raw) > MAX_INPUT:
+            return "too_large", None
+        return state, raw.decode("utf-8-sig")
+    except (OSError, UnicodeError):
+        return "unavailable", None
+
+
+def guidance(root):
+    states = {}
+    for name in RULES:
+        status, content = read_local(root / name)
+        states[name] = "empty" if status == "present" and not content.strip() else status
+    candidate = None
+    for name, state in states.items():
+        if state not in ("missing", "empty"):
+            candidate = name if state == "present" else "unknown"
+            break
+    return {"files": states, "candidate": candidate}
+
+
+def mcp_counts(entries, requested=None):
+    counts = {"enabled": 0, "disabled": 0}
+    if requested:
+        counts["requested_server"] = "not_listed"
+    for name, entry in entries:
+        if not isinstance(entry, dict) or type(entry.get("enabled", True)) is not bool:
+            return {"status": "invalid"}
+        status = "enabled" if entry.get("enabled", True) else "disabled"
+        counts[status] += 1
+        if requested and name == requested:
+            if counts["requested_server"] != "not_listed":
+                return {"status": "invalid"}
+            counts["requested_server"] = status
+    return {"status": "ok", **counts}
+
+
+def config_summary(path, requested=None):
+    if tomllib is None:
+        status = local_state(path)
+        return {"status": "requires_python_3_11" if status == "present" else status}
+    status, content = read_local(path)
+    if status != "present":
+        return {"status": status}
+    try:
+        config = tomllib.loads(content)
+    except (ValueError, RecursionError, OverflowError):
+        return {"status": "invalid"}
+    servers = config.get("mcp_servers", {})
+    skills = config.get("skills", {})
+    if not isinstance(servers, dict) or not isinstance(skills, dict):
+        return {"status": "invalid"}
+    overrides = skills.get("config", [])
+    if not isinstance(overrides, list) or not all(isinstance(item, dict) for item in overrides):
+        return {"status": "invalid"}
+    return {"status": "ok", "mcp": mcp_counts(servers.items(), requested),
+            "disabled_skill_entries": sum(item.get("enabled") is False for item in overrides)}
+
+
+def cli_summary(stream, requested=None):
+    """Optional snapshot from codex mcp list --json. Never print raw CLI data."""
+    if stream is None:
+        return {"status": "not_requested"}
+    try:
+        raw = stream.read(MAX_INPUT + 1)
+        if len(raw) > MAX_INPUT:
+            return {"status": "too_large"}
+        servers = json.loads(raw.decode("utf-8-sig"))
+    except (ValueError, OSError, RecursionError):
+        return {"status": "invalid"}
+    if not isinstance(servers, list) or any(
+            not isinstance(item, dict) or not isinstance(item.get("name"), str)
+            or not item["name"] or "enabled" not in item for item in servers):
+        return {"status": "invalid"}
+    return mcp_counts(((item["name"], item) for item in servers), requested)
+
+
+def skill_files(root, cap=512):
+    """Bounded count of SKILL.md files. Never read or execute skill contents."""
+    state = local_state(root, directory=True)
+    if state != "present":
+        return {"status": state}
+    total = seen = 0
+    partial = False
+    stack = [(root, 0)]
+    while stack:
+        folder, depth = stack.pop()
+        try:
+            with os.scandir(folder) as entries:
+                for entry in entries:
+                    if seen >= cap:
+                        return {"status": "partial", "files": total}
+                    seen += 1
+                    meta = entry.stat(follow_symlinks=False)
+                    if linked(meta):
+                        partial = True
+                    elif stat.S_ISDIR(meta.st_mode):
+                        if depth < 3:
+                            stack.append((Path(entry.path), depth + 1))
+                        else:
+                            partial = True
+                    elif entry.name == "SKILL.md" and stat.S_ISREG(meta.st_mode):
+                        total += 1
+        except OSError:
+            partial = True
+    return {"status": "partial" if partial else "ok", "files": total}
+
+
+def codex_inventory(home, stream=None, requested=None):
+    custom = os.environ.get("CODEX_HOME")
+    root = Path(custom) if custom else home / ".codex"
+    return {
+        "location": "CODEX_HOME" if custom else "default",
+        "guidance": guidance(root),
+        "config": config_summary(root / "config.toml", requested),
+        "skill_files": {"user": skill_files(home / ".agents/skills"),
+                        "profile": skill_files(root / "skills")},
+        "cli_mcp": cli_summary(stream, requested),
+        "session_verified": False,
+    }
+
+
+def is_wsl(system):
+    release = platform.release().casefold()
+    return system == "Linux" and bool("microsoft" in release or "wsl" in release
+                                       or os.environ.get("WSL_DISTRO_NAME") or os.environ.get("WSL_INTEROP"))
 
 
 def inspect_project(root, cap=2500):
@@ -148,10 +311,16 @@ def main():
     parser = argparse.ArgumentParser(description="Проверь компьютер или один проект без изменения настроек.")
     parser.add_argument("--global", action="store_true", dest="global_only",
                         help="Проверить компьютер, не просматривая папки проектов")
+    parser.add_argument("--mcp-stdin", action="store_true",
+                        help="Сводка по JSON из codex mcp list --json для текущего каталога")
+    parser.add_argument("--check-mcp", metavar="NAME",
+                        help="Проверить точное имя сервера в профиле и переданном снимке без вывода имени")
     parser.add_argument("project", nargs="?", help="Папка одного проекта")
     args = parser.parse_args()
-    if args.global_only and args.project is not None:
-        parser.error("Выберите либо --global, либо папку проекта.")
+    if (args.global_only or args.mcp_stdin or args.check_mcp is not None) and args.project is not None:
+        parser.error("Папка проекта несовместима с параметрами проверки профиля.")
+    if args.check_mcp == "":
+        parser.error("Укажите имя сервера.")
     global_only = args.project is None
     if global_only:
         root = Path.home()
@@ -169,14 +338,23 @@ def main():
     system = platform.system()
     total, available = memory()
     tools = [t for t in COMMANDS if shutil.which(t)]
+    wsl = is_wsl(system)
+    warnings = []
+    if system == "Windows" or wsl:
+        warnings.append("Windows и WSL могут использовать разные CODEX_HOME, правила и команды. "
+                        "Проверьте профиль в той среде, где работает Codex.")
     result = {"scope": "global" if global_only else "project",
               "project_scanned": not global_only,
               "system": system, "arch": platform.machine(),
-              "wsl": system == "Linux" and "microsoft" in platform.release().lower(),
+              "wsl": wsl, "warnings": warnings,
               "logical_cpu_os": os.cpu_count(), "memory_gib": total,
               "available_estimate_gib": available, "disk_free_gib": free,
               "commands_on_path_not_tested": tools, **project,
               "ideas": hints(project["signals"], tools, available)}
+    if global_only:
+        result["codex"] = codex_inventory(root, sys.stdin.buffer if args.mcp_stdin else None, args.check_mcp)
+        warnings.append("Файлы и записи MCP не гарантируют доступ в текущем чате. "
+                        "Сверьте правила, навыки и инструменты в новой сессии Codex.")
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
