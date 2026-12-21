@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="370" viewBox="0 0 1240 370" role="img" aria-labelledby="title desc">
-<title id="title">Codex Fit. Настройка под ваш компьютер</title>
+<title id="title">Codex Fit. Для всех проектов или для одного</title>
 <desc id="desc">Схема подбора. Локальный Codex проверяет среду и задачи, затем предлагает план и тест.</desc>
 <defs>
  <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#0e1726"/><stop offset="1" stop-color="#172840"/></linearGradient>
@@ -11,7 +11,7 @@
  <g transform="translate(54 47)"><rect width="38" height="38" rx="11" fill="#c6ff6a"/><path d="M8 11l8 8-8 8M20 26h10" stroke="#132432" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
  <text x="109" y="73" font-size="16" letter-spacing="3.1" font-weight="bold" fill="#c6ff6a">ЛОКАЛЬНЫЙ CODEX</text>
  <text x="49" y="181" font-size="92" font-weight="bold" letter-spacing="-5" fill="#f3f8ff">Codex <tspan fill="#c6ff6a">Fit</tspan></text>
- <text x="55" y="230" font-size="27" fill="#e1e9f4">Подбор инструментов под ваш ПК</text>
+ <text x="55" y="230" font-size="27" fill="#e1e9f4">Для всех проектов или для одного</text>
  <g fill="#a4b9d1" font-size="18"><text x="57" y="313">Windows</text><text x="187" y="313">macOS</text><text x="307" y="313">Linux</text></g>
  <g fill="#6c8baa"><circle cx="160" cy="307" r="3"/><circle cx="280" cy="307" r="3"/></g>
  <g fill="none" stroke="#92b3da" stroke-width="2.4"><path d="M831 93h21q16 0 16 16v59q0 17 17 17h36M831 277h21q16 0 16-16v-59q0-17 17-17"/><path d="M906 177l10 8-10 8" stroke-linecap="round" stroke-linejoin="round"/></g>
@@ -19,7 +19,7 @@
  <g stroke="#36506b" stroke-width="1.6" fill="#142236"><rect x="600" y="43" width="231" height="100" rx="18"/><rect x="600" y="227" width="231" height="100" rx="18"/></g>
  <g fill="none" stroke="#88ceff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="621" y="74" width="36" height="26" rx="4"/><path d="M639 101v9m-10 0h20M623 265h13l4 5h16v20h-33z"/></g>
  <g fill="#f6f9ff" font-size="22" font-weight="bold"><text x="675" y="89">Система</text><text x="675" y="273">Задачи</text></g>
- <g fill="#b9c9de" font-size="16"><text x="675" y="115">ОС, CPU, ОЗУ</text><text x="675" y="299">Код, UI, логи</text></g>
+ <g fill="#b9c9de" font-size="16"><text x="675" y="115">ОС и память</text><text x="675" y="299">Код и данные</text></g>
  <rect x="929" y="89" width="257" height="192" rx="20" stroke="#94bc61" stroke-width="1.6" fill="#1e352f"/>
  <g fill="none" stroke="#c6ff6a" stroke-width="2.8" stroke-linecap="round"><path d="M954 176l5 5 10-11m-15 38 5 5 10-11m-15 38 5 5 10-11"/></g>
  <text x="954" y="133" font-size="24" font-weight="bold" fill="#c6ff6a">Ваш план</text>

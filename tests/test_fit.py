@@ -70,8 +70,46 @@ class FitTests(unittest.TestCase):
         (self.root / "private-name-9001.py").write_text("private-contents-9002")
         out = subprocess.check_output([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), str(self.root)])
         self.assertEqual(json.loads(out)["signals"], {"python": 1})
+        self.assertEqual(json.loads(out)["scope"], "project")
+        self.assertTrue(json.loads(out)["project_scanned"])
         for word in (b"private", self.root.name.encode()):
             self.assertNotIn(word, out)
+
+    def test_global_without_project(self):
+        (self.root / "sample.py").write_text("nothing here")
+        for args in ([], ["--global"]):
+            with self.subTest(args=args):
+                result = subprocess.check_output(
+                    [sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), *args],
+                    cwd=self.root)
+                data = json.loads(result)
+                self.assertEqual(data["scope"], "global")
+                self.assertFalse(data["project_scanned"])
+                self.assertEqual(data["entries_seen"], 0)
+                self.assertEqual(data["signals"], {})
+
+    def test_global_never_calls_project_scan(self):
+        with patch.object(sys, "argv", ["profile.py", "--global"]), \
+                patch.object(profile, "inspect_project", side_effect=AssertionError), \
+                patch.object(profile, "allowed_root", side_effect=AssertionError), \
+                patch("builtins.print"):
+            profile.main()
+
+    def test_global_with_directory_rejected(self):
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"),
+             "--global", str(self.root)], capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(result.stdout)
+
+    def test_three_starting_prompts(self):
+        for path in ["README.md", "docs/english.md"]:
+            doc = (ROOT / path).read_text(encoding="utf-8")
+            prompts = re.findall(r"```text\n(.*?)\n```", doc, re.S)
+            self.assertEqual(len(prompts), 3)
+            for prompt, scope in zip(prompts, ("Глобально", "Только этот проект", "Оба")):
+                self.assertIn("«" + scope + "»", prompt)
+                self.assertIn("https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.md", prompt)
 
     def test_hints(self):
         info = " ".join(profile.hints({"logs": 1, "dotnet": 2, "web": 3}, ["rg"], 1))

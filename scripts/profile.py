@@ -121,7 +121,7 @@ def hints(signals, tools, available):
     if "git" in tools or "rg" in tools:
         result.append("Для обычного поиска сначала проверь " + ("rg." if "rg" in tools else "git grep."))
     if any(key in signals for key in ("logs", "xml", "csv", "json")):
-        result.append("Данные — сводка точным парсером и проверка редких записей.")
+        result.append("Разбери данные парсером и сверь редкие записи с оригиналом.")
     if "dll" in signals or "dotnet" in signals:
         result.append("Для C# проверь сборку и переходы по ссылкам. " +
                       ("ilspycmd найден в PATH." if "ilspycmd" in tools else
@@ -130,7 +130,7 @@ def hints(signals, tools, available):
         result.append("Для интерфейса проверь действия в браузере, клавиатуру и отмену.")
     if any(key in signals for key in ("python", "rust", "web", "dotnet")):
         result.append("При частом рефакторинге сравни текущую навигацию с языковым сервером.")
-    result.append("Уточни реальные задачи. По одним расширениям установка не нужна.")
+    result.append("Подумай, какие задачи повторяются чаще всего. Сначала попробуй то, что уже установлено.")
     return result
 
 
@@ -145,19 +145,33 @@ def allowed_root(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Сводка об одной папке. Не изменяет настройки.")
-    parser.add_argument("project", help="Явно выбранная папка проекта")
+    parser = argparse.ArgumentParser(description="Проверь компьютер или один проект без изменения настроек.")
+    parser.add_argument("--global", action="store_true", dest="global_only",
+                        help="Проверить компьютер, не просматривая папки проектов")
+    parser.add_argument("project", nargs="?", help="Папка одного проекта")
     args = parser.parse_args()
+    if args.global_only and args.project is not None:
+        parser.error("Выберите либо --global, либо папку проекта.")
+    global_only = args.project is None
+    if global_only:
+        root = Path.home()
+        project = {"signals": {}, "entries_seen": 0, "unreadable": 0, "partial": False}
+    else:
+        try:
+            root = allowed_root(args.project)
+        except (ValueError, RuntimeError, OSError):
+            parser.error("Выберите папку проекта. Корень диска, домашний каталог и ссылки не подходят.")
+        project = inspect_project(root)
     try:
-        root = allowed_root(args.project)
         free = round(shutil.disk_usage(root).free/GIB, 1)
-    except (ValueError, RuntimeError, OSError):
-        parser.error("Нужна доступная папка проекта. Корень диска, домашний каталог и ссылки исключены.")
+    except OSError:
+        free = None
     system = platform.system()
     total, available = memory()
     tools = [t for t in COMMANDS if shutil.which(t)]
-    project = inspect_project(root)
-    result = {"system": system, "arch": platform.machine(),
+    result = {"scope": "global" if global_only else "project",
+              "project_scanned": not global_only,
+              "system": system, "arch": platform.machine(),
               "wsl": system == "Linux" and "microsoft" in platform.release().lower(),
               "logical_cpu_os": os.cpu_count(), "memory_gib": total,
               "available_estimate_gib": available, "disk_free_gib": free,
