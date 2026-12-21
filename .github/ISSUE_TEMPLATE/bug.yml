@@ -1,0 +1,42 @@
+name: Ошибка / Bug report
+description: Что пошло не так и как повторить? / What happened and how can we reproduce it?
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Пишите по-русски или по-английски. Уберите ключи, частные пути и данные проектов. Не прикладывайте полные журналы или конфигурации.
+        Russian or English is welcome. Remove secrets, personal paths and project data. Avoid raw logs and configuration files.
+  - type: input
+    id: environment
+    attributes:
+      label: ОС, клиент и версия / OS, client and version
+      placeholder: "Linux, Codex CLI 0.x · Windows, Firefox 123"
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Где проявляется? / Which scope?
+      options:
+        - Глобально / Global
+        - Только этот проект / Project only
+        - Оба / Both
+        - Страница или документация / Page or documentation
+        - Не знаю / Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Как повторить? / Steps to reproduce
+      description: Укажите язык, режим и короткий пример на вымышленных данных. / Include language, mode and a small synthetic example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Что ожидали и что получилось? / Expected and actual results
+      description: Укажите, если изменились настройки вне выбранной области. / Mention any unexpected changes outside the selected scope.
+    validations:
+      required: true

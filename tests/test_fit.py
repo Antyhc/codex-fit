@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import profile
+from scripts import profile, sync_prompts
 from examples import log_demo
 
 
@@ -103,13 +103,30 @@ class FitTests(unittest.TestCase):
         self.assertFalse(result.stdout)
 
     def test_three_starting_prompts(self):
-        for path in ["README.md", "docs/english.md"]:
-            doc = (ROOT / path).read_text(encoding="utf-8")
+        for name, start, labels in [
+            ("README.md", "START.md", ("«Глобально»", "«Только этот проект»", "«Оба»")),
+            ("README.en.md", "START.en.md", ("Global mode", "Project only mode", "Both mode")),
+        ]:
+            doc = (ROOT / name).read_text(encoding="utf-8")
             prompts = re.findall(r"```text\n(.*?)\n```", doc, re.S)
             self.assertEqual(len(prompts), 3)
-            for prompt, scope in zip(prompts, ("Глобально", "Только этот проект", "Оба")):
-                self.assertIn("«" + scope + "»", prompt)
-                self.assertIn("https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.md", prompt)
+            for prompt, scope in zip(prompts, labels):
+                self.assertIn(scope, prompt)
+                self.assertIn("https://raw.githubusercontent.com/Antyhc/codex-fit/main/" + start, prompt)
+            self.assertIn(start, doc)
+            self.assertIn("LICENSE", doc)
+
+    def test_prompt_contract(self):
+        for name, words in [
+            ("START.md", ("Только отчёт", "дождись", "откат", "не публикуй")),
+            ("START.en.md", ("Report only", "wait for", "rollback", "publish")),
+        ]:
+            guide = (ROOT / name).read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r"^## (\d+)\.", guide, re.M), list("12345"))
+            self.assertLess(guide.index(words[0]), guide.index("## 1."))
+            for phrase in (*words, "CODEX_HOME", "AGENTS.override.md", "config.toml", "MCP"):
+                self.assertIn(phrase.casefold(), guide.casefold())
+            self.assertNotRegex(guide, r"https?://")
 
     def test_hints(self):
         info = " ".join(profile.hints({"logs": 1, "dotnet": 2, "web": 3}, ["rg"], 1))
@@ -126,17 +143,38 @@ class FitTests(unittest.TestCase):
 
     def test_embedded_instruction(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
-        payload = re.search("const base = (.*);", page).group(1)
-        self.assertEqual(json.loads(payload), (ROOT / "START.md").read_text(encoding="utf-8"))
-        self.assertIn("connect-src 'none'", page)
+        self.assertEqual(sync_prompts.render(page), page)
+        for key, path in (("base", "START.md"), ("englishBase", "START.en.md")):
+            payload = re.search(rf"^const {key} = (.*);$", page, re.M).group(1)
+            self.assertEqual(json.loads(payload), (ROOT / path).read_text(encoding="utf-8"))
+
+    def test_broken_embedding_fails_closed(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        for broken in (page.replace("const base = ", "const missing = "),
+                       page + '\nconst englishBase = "";\n'):
+            with self.assertRaises(ValueError):
+                sync_prompts.render(broken)
+
+    def test_builder_needs_no_network(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        for directive in ("default-src 'none'", "connect-src 'none'", "base-uri 'none'",
+                          "form-action 'none'"):
+            self.assertIn(directive, page)
+        self.assertNotRegex(page, r"(?i)https?:|@import|<link\b|\s(?:src|srcset|action)\s*=|\burl\s*\(")
+        self.assertNotRegex(page, r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import)\s*\(")
+        self.assertEqual(page.count("<script>"), 1)
 
     def test_documents(self):
         for path in ROOT.rglob("*.md"):
             content = path.read_text(encoding="utf-8")
             for url in re.findall(r'\]\(([^)]+)\)', content):
-                if url.startswith(("https://", "#")):
+                if url.startswith("https://"):
                     continue
-                self.assertTrue((path.parent / url.split("#")[0]).is_file(), (path, url))
+                name, _, anchor = url.partition("#")
+                target = path.parent / name if name else path
+                self.assertTrue(target.is_file(), (path, url))
+                if anchor:
+                    self.assertIn(f'id="{anchor}"', target.read_text(encoding="utf-8"), url)
         for item in (ROOT / "assets").glob("*.svg"):
             ET.parse(item)
 

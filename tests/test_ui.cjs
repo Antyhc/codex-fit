@@ -2,7 +2,7 @@ const {readFileSync} = require("node:fs");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const html = readFileSync("Codex-Fit.html", "utf8");
-const guide = readFileSync("START.md", "utf8");
+const guides = {ru: readFileSync("START.md","utf8"), en: readFileSync("START.en.md","utf8")};
 const code = html.split("<script>")[1].split("</script>")[0];
 const elements = {}, saved = [], nodes = [];
 let clipboard = "", revoked = 0;
@@ -11,7 +11,8 @@ function node(tag = "span") {
   const item = {
     tag, children: [], dataset: {}, open: false,
     append(...args) { this.children.push(...args); },
-    replaceChildren(...args) { this.children = [...args]; },
+    set textContent(text) { this.valueText = text; this.children = []; },
+    get textContent() { return this.valueText; },
     setAttribute(k,v) { this[k] = v; },
     select() { this.selected = true; },
     focus() {},
@@ -27,12 +28,13 @@ function node(tag = "span") {
 
 // Use the actual IDs and static button options in the HTML.
 for (const [,id] of html.matchAll(/\bid="([^"]+)"/g)) elements[id] = node();
-for (const [,group,value] of html.matchAll(/<button class="(scope|mode)" data-\1="([^"]+)"/g)) {
+for (const [,group,value] of html.matchAll(/<button class="(scope|mode|lang)" data-\1="([^"]+)"/g)) {
   const b = node("button");
   b.className = group;
   b.dataset[group] = value;
 }
 const document = {
+  documentElement: {},
   getElementById(id) { return elements[id]; },
   createElement: node,
   querySelectorAll(q) { return nodes.filter(n => n.className === q.slice(1)); },
@@ -49,33 +51,44 @@ vm.runInNewContext(code, {
   const choices = elements.choices.children;
   const scopes = document.querySelectorAll(".scope");
   const modes = document.querySelectorAll(".mode");
-  const labels = {global:"Глобально", project:"Только этот проект", both:"Оба"};
-  const limits = {global:"Не просматривай папки проектов", project:"Не меняй мой профиль Codex",
-                  both:"два отдельных списка"};
+  const languages = document.querySelectorAll(".lang");
+  const labels = {
+    ru: {global:"«Глобально»", project:"«Только этот проект»", both:"«Оба»"},
+    en: {global:"Global", project:"Project only", both:"Both"}
+  };
+  const limits = {
+    ru: {global:"Не просматривай папки проектов", project:"Не меняй мой профиль Codex", both:"два отдельных списка"},
+    en: {global:"Do not scan or change project folders", project:"Leave my user profile", both:"Make separate lists"}
+  };
   assert.equal(choices.length, 6);
-  assert.deepEqual(scopes.map(b => b.dataset.scope), Object.keys(labels));
+  assert.deepEqual(scopes.map(b => b.dataset.scope), Object.keys(labels.ru));
   assert.deepEqual(modes.map(b => b.dataset.mode), ["confirm","read"]);
+  assert.deepEqual(languages.map(b => b.dataset.lang), ["ru","en"]);
   assert.match(elements.out.value.split("\n")[0], /Режим «Глобально»/);
   const variants = new Set();
-  for (const scope of scopes) for (const option of choices) for (const mode of modes) {
+  for (const language of languages) for (const scope of scopes)
+    for (const option of choices) for (const mode of modes) {
     option.click();
     mode.click();
     scope.click();
+    language.click();
+    const lang = language.dataset.lang;
     const key = scope.dataset.scope;
     const read = mode.dataset.mode === "read";
     const result = elements.out.value;
     const intro = result.split("\n# Codex Fit")[0];
-    assert(intro.startsWith("Помоги мне настроить Codex. Режим «" + labels[key] + "»."));
-    assert.equal(intro.includes("Только отчёт. Ничего не меняй."), read);
-    assert.equal(intro.includes("примени только выбранные пункты"), !read);
-    assert.equal(intro.includes("без их запуска"), read);
-    assert(intro.includes(limits[key]));
-    for (const other of Object.keys(labels)) {
-      if (other !== key) assert(!intro.includes(limits[other]));
+    const english = lang === "en";
+    assert.equal(document.documentElement.lang, lang);
+    assert(intro.split("\n")[0].includes(labels[lang][key] + "."));
+    assert.equal(intro.includes(english ? "Report only. Make no changes." : "Только отчёт. Ничего не меняй."), read);
+    assert.equal(intro.includes(english ? "Apply only the items I approve" : "примени только выбранные пункты"), !read);
+    assert.equal(intro.includes(english ? "without running them" : "без их запуска"), read);
+    for (const other of Object.keys(labels[lang])) {
+      assert.equal(intro.includes(limits[lang][other]), other === key);
     }
     assert(intro.includes(option.children[0].textContent));
-    assert(result.endsWith(guide));
-    for (const group of [choices,scopes,modes]) {
+    assert(result.endsWith(guides[lang]));
+    for (const group of [choices,scopes,modes,languages]) {
       assert.equal(group.filter(b => b["aria-pressed"] === "true").length, 1);
     }
     assert.equal(elements.preview.children.length, 3);
@@ -83,14 +96,15 @@ vm.runInNewContext(code, {
     assert.equal(clipboard, result);
     elements.save.click();
     assert.equal(await saved.at(-1).blob.text(), result);
-    assert.equal(saved.at(-1).name, "Codex-Fit-" + key + (read ? "-report" : "") + ".md");
+    assert.equal(saved.at(-1).name, "Codex-Fit-" + key + (read ? "-report" : "") + "-" + lang + ".md");
     variants.add(result);
   }
-  assert.equal(variants.size, 36);
-  assert.equal(revoked, 36);
+  assert.equal(variants.size, 72);
+  assert.equal(revoked, 72);
   navigator.clipboard = null;
   await elements.copy.click();
   assert(elements.review.open);
   assert(elements.out.selected);
-  console.log("36/36 distinct prompts. Export, copy and fallback passed. DOM and clipboard mocked.");
+  assert.match(elements.status.textContent, /Ctrl\+C/);
+  console.log("72/72 distinct prompts. Export, copy and fallback passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

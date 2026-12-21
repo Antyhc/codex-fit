@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Codex Fit · Подбор инструментов</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:#142339;background:#f4f6fa}main{max-width:1120px;padding:24px 24px 50px;margin:auto}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:42px}.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:780;letter-spacing:-.7px}.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#132337;color:#c6ff6a;font:bold 20px/1 monospace}.badge,.eyebrow{font-weight:730;font-size:12px;letter-spacing:1.55px;text-transform:uppercase}.badge{display:flex;align-items:center;gap:8px;letter-spacing:.7px;color:#425674}.badge:before{content:'';width:8px;height:8px;background:#28a16d;border-radius:100%}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 'Segoe UI',Arial,'Liberation Sans','DejaVu Sans',sans-serif;color:#142339;background:#f4f6fa}main{max-width:1120px;padding:24px 24px 50px;margin:auto}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:780;letter-spacing:-.7px}.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#132337;color:#c6ff6a;font:bold 20px/1 monospace}.badge,.eyebrow{font-weight:730;font-size:12px;letter-spacing:1.55px;text-transform:uppercase}.badge{display:flex;align-items:center;gap:8px;letter-spacing:.7px;color:#425674}.badge:before{content:'';width:8px;height:8px;background:#28a16d;border-radius:100%}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;line-height:1.12}main>p{margin-top:13px;max-width:780px;font-size:17px;color:#4b617c}h2{font-size:21px;letter-spacing:-.5px}h3{font-size:17px}.grid{display:grid;grid-template-columns:1.17fr 1fr;gap:20px;margin-top:30px}.card{border-radius:24px;padding:27px 28px;background:white;border:1px solid #dfe5ec;box-shadow:0 6px 20px #33466905}.eyebrow{color:#5d7189;margin-bottom:9px}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0 25px}button,textarea{font:inherit}button{cursor:pointer;transition:background .15s;border:0}button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #2691ff;outline-offset:3px}.choice,.mode{color:#263b55;background:white;border-radius:13px;border:1px solid #dce2eb;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:13px 15px}.choice:hover,.mode:hover{background:#f3f6f9}.choice span,.mode span{font-size:13px;color:#536981}.choice[aria-pressed=true],.mode[aria-pressed=true]{border:1px solid #1d405c;background:#edf5ff;box-shadow:inset 0 0 0 1px #1d405c}.choice strong,.mode strong{font-size:15px;letter-spacing:-.2px;font-weight:680}
 .modebar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.dark{color:#f1f7ff;background:#111f32;display:flex;flex-direction:column;position:relative;overflow:hidden;border-color:transparent}.dark .eyebrow{color:#c6ff6a}.dark h2{font-size:27px;line-height:1.22}.dark p{margin:10px 0 20px;color:#bfcee2;line-height:1.54}.dark .check{color:#c6ff6a;margin-right:10px;font-weight:bold}.preview{padding:14px 0 9px;border-block:1px solid #33465c;margin-bottom:20px}.preview div{margin-bottom:9px;font-size:15px;display:flex;align-items:baseline}.actions{margin-top:auto}.action{font-weight:690;font-size:15px;padding:14px 12px;border-radius:12px;flex:1;background:#c6ff6a;color:#142339}.action:hover{background:#b4ed64}.secondary{background:#243a55;color:#e3effe;max-width:122px}.secondary:hover{background:#315170}#status{margin-top:10px;color:#c0d0e6;font-size:13px;min-height:38px;line-height:1.45}details{margin-top:16px;padding:15px 20px;border-radius:14px;border:1px solid #dce2ec;background:white}summary{cursor:pointer;font-size:15px;font-weight:650}textarea{width:100%;margin-top:16px;border:1px solid #c9d6e5;background:#f8fafc;padding:14px;border-radius:9px;color:#192f4a;font-size:14px;resize:vertical}.example{margin-top:22px;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:25px}.example p{color:#526885;font-size:14px;margin-top:8px}.num{font-size:30px;font-weight:750;letter-spacing:-1px;margin:4px 0}.num span{color:#207555}.code{background:#f0f4f8;border-radius:14px;padding:20px;color:#244261;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.8;font-size:15px;margin:0}footer{margin-top:22px;color:#57708a;font-size:13px} @media(max-width:840px){main{max-width:630px;padding:20px 16px}.grid,.example{grid-template-columns:1fr}.card{padding:22px}header{margin-bottom:30px}.badge{font-size:10px}.brand{font-size:20px}}@media(max-width:450px){.options,.modebar{grid-template-columns:1fr 1fr;gap:6px}.modebar{grid-template-columns:1fr}.card{padding:18px 15px}.choice{padding:12px 9px}.choice strong{font-size:14px}.choice span{font-size:12px}.actions{gap:7px;flex-direction:column}.action{width:100%;max-width:none}.num{font-size:25px}.dark h2{font-size:24px}.badge{letter-spacing:0}.logo{height:34px;width:34px}.code{font-size:13px;padding:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.dark{color:#f1f7ff;background:#111f32;display:flex;flex-direction:column;position:relative;overflow:hidden;border-color:transparent}.dark .eyebrow{color:#c6ff6a}.dark h2{font-size:27px;line-height:1.22}.dark p{margin:10px 0 20px;color:#bfcee2;line-height:1.54}.dark .check{color:#c6ff6a;margin-right:10px;font-weight:bold}.preview{padding:14px 0 9px;border-top:1px solid #33465c;border-bottom:1px solid #33465c;margin-bottom:20px}.preview div{margin-bottom:9px;font-size:15px;display:flex;align-items:baseline}.actions{margin-top:auto}.action{font-weight:690;font-size:15px;padding:14px 12px;border-radius:12px;flex:1;background:#c6ff6a;color:#142339}.action:hover{background:#b4ed64}.secondary{background:#243a55;color:#e3effe;max-width:122px}.secondary:hover{background:#315170}#status{margin-top:10px;color:#c0d0e6;font-size:13px;min-height:38px;line-height:1.45}details{margin-top:16px;padding:15px 20px;border-radius:14px;border:1px solid #dce2ec;background:white}summary{cursor:pointer;font-size:15px;font-weight:650}textarea{width:100%;margin-top:16px;border:1px solid #c9d6e5;background:#f8fafc;padding:14px;border-radius:9px;color:#192f4a;font-size:14px;resize:vertical}.example{margin-top:22px;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:25px}.example p{color:#526885;font-size:14px;margin-top:8px}.num{font-size:30px;font-weight:750;letter-spacing:-1px;margin:4px 0}.num span{color:#207555}.code{background:#f0f4f8;border-radius:14px;padding:20px;color:#244261;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.8;font-size:15px;margin:0}footer{margin-top:22px;color:#57708a;font-size:13px} @media(max-width:840px){main{max-width:630px;padding:20px 16px}.grid,.example{grid-template-columns:1fr}.card{padding:22px}header{margin-bottom:30px}.badge{font-size:10px}.brand{font-size:20px}}@media(max-width:450px){.options,.modebar{grid-template-columns:1fr 1fr;gap:6px}.modebar{grid-template-columns:1fr}.card{padding:18px 15px}.choice{padding:12px 9px}.choice strong{font-size:14px}.choice span{font-size:12px}.actions{gap:7px;flex-direction:column}.action{width:100%;max-width:none}.num{font-size:25px}.dark h2{font-size:24px}.badge{letter-spacing:0}.logo{height:34px;width:34px}.code{font-size:13px;padding:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .scopebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .scope{color:#1d344e;background:white;border-radius:16px;border:1px solid #d6e0eb;text-align:left;display:flex;flex-direction:column;gap:4px;padding:15px 19px}
@@ -17,40 +17,86 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
 .scopebox{margin-top:24px}.scopebox h2{font-size:19px}.grid{margin-top:16px}.where{padding:14px 16px;border-radius:14px;background:#1a304a;margin:0 0 22px}.where strong{color:#c6ff6a;font-size:15px}.where p{font-size:14px;margin:5px 0 0}.card{min-width:0}.grid>*{min-width:0}
 @media(max-width:840px){.scopebar{grid-template-columns:1fr}.scope{padding:11px 15px;gap:2px}.scope strong{font-size:16px}.scope span{font-size:13px}}
 @media(max-width:380px){.choice{min-width:0;padding:10px 7px;overflow-wrap:anywhere}.badge{max-width:100px;line-height:1.35}.brand{gap:7px}.logo{width:30px;height:30px}.card{padding:14px 11px}.options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.brand,.badge,.actions,.choice,.mode,.scope{gap:0}
+.logo{margin-right:11px}.badge:before{margin-right:7px}.choice span,.mode span,.scope span{margin-top:3px}
+.topActions,.languages{display:flex;align-items:center}.languages{margin-left:17px;border-radius:12px;padding:3px;border:1px solid #d4dfeb;background:#fff}.lang{background:transparent;padding:6px 12px;color:#425674;font-size:14px;border-radius:9px;font-weight:650}.lang[aria-pressed=true]{color:white;background:#142b45}
+.secondary{margin-left:10px}.dark .check{font-family:'DejaVu Sans',sans-serif}.num{font-family:Arial,'Liberation Sans','DejaVu Sans',sans-serif}
+.scope[aria-pressed=true]{box-shadow:0 3px 8px #13233718}.options{margin-bottom:20px}.preview{padding:10px 0 3px}.dark p{margin-bottom:15px}.where p{margin-bottom:0}.where{margin-bottom:18px}
+@media(max-width:540px){.badge{display:none}.lang{padding:6px 10px}.brand{white-space:nowrap}.languages{margin-left:5px}}
+@media(max-width:450px){.secondary{margin:8px 0 0}.scopebar,.modebar{grid-template-columns:1fr}.actions{align-items:stretch}.dark h2{font-size:23px}.logo{margin-right:7px}}
 </style></head>
-<body><main><header><div class="brand"><span aria-hidden="true" class="logo">&gt;_</span>Codex Fit</div><span class="badge">Без сети</span></header>
-<h1>Как настроить Codex под себя?</h1>
-<p>Выберите, где будут работать настройки и чем вы обычно занимаетесь. Скопируйте готовый запрос и отправьте его в Codex на своём компьютере.</p>
-<noscript>Для кнопок нужен JavaScript. Можно скопировать текст из START.md в архиве.</noscript>
-<section class="scopebox"><h2 id="scopeTitle">Где нужны настройки?</h2>
+<body><main>
+<header>
+ <div class="brand"><span aria-hidden="true" class="logo">&gt;_</span>Codex Fit</div>
+ <div class="topActions"><span class="badge" id="offline">Без сети</span>
+ <div class="languages" role="group" aria-label="Язык / Language">
+  <button class="lang" data-lang="ru" lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+  <button class="lang" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+ </div></div>
+</header>
+<h1 id="pageTitle"></h1><p id="lead"></p>
+<noscript>Для кнопок нужен JavaScript. Можно открыть START.md из архива. For a plain text prompt, open START.en.md.</noscript>
+<section class="scopebox"><h2 id="scopeTitle"></h2>
 <div class="scopebar" role="group" aria-labelledby="scopeTitle">
-<button class="scope" data-scope="global" aria-pressed="true"><strong>Во всех проектах</strong><span>В вашем профиле на этом компьютере</span></button>
-<button class="scope" data-scope="project" aria-pressed="false"><strong>В одном проекте</strong><span>Только в открытом проекте</span></button>
-<button class="scope" data-scope="both" aria-pressed="false"><strong>Оба варианта</strong><span>Общие правила и отдельные для проекта</span></button>
+ <button class="scope" data-scope="global" aria-pressed="true"><strong id="globalLabel"></strong><span id="globalSub"></span></button>
+ <button class="scope" data-scope="project" aria-pressed="false"><strong id="projectLabel"></strong><span id="projectSub"></span></button>
+ <button class="scope" data-scope="both" aria-pressed="false"><strong id="bothLabel"></strong><span id="bothSub"></span></button>
 </div></section>
-<div class="grid"><section class="card"><h2>Чем вы занимаетесь?</h2>
-<div id="choices" class="options" role="group" aria-label="Задача"></div>
-<h3>Что поручить Codex?</h3>
-<div class="modebar" role="group" aria-label="Что поручить Codex">
-<button class="mode" data-mode="confirm" aria-pressed="true"><strong>Подобрать и настроить</strong><span>После вашего согласия</span></button>
-<button class="mode" data-mode="read" aria-pressed="false"><strong>Только отчёт</strong><span>Без изменений на ПК</span></button></div>
-</section>
-<section class="card dark" aria-live="polite"><div class="eyebrow">Что сделает Codex</div><h2 id="heading"></h2><p id="desc"></p><div id="preview" class="preview"></div>
-<div class="where"><strong id="scopeName"></strong><p id="scopeHint"></p></div>
-<div class="actions"><button id="copy" class="action">Скопировать запрос</button><button id="save" class="action secondary">Скачать .md</button></div>
-<div id="status" role="status"></div>
-</section></div>
-<details id="review"><summary>Посмотреть полный запрос перед отправкой</summary><textarea id="out" readonly rows="15" aria-label="Запрос для Codex" spellcheck="false"></textarea></details>
-<section class="card example"><div><div class="eyebrow">Пример &nbsp; / &nbsp; 10 000 строк JSONL</div>
-<h3>Найти все ошибки и их номера</h3><div class="num">316 779 байт → <span>59 байт</span></div>
-<p>В чате достаточно показать коды ошибок и номера записей. В этом примере мы измерили размер текста. Расход токенов не проверяли.</p></div>
+<div class="grid">
+ <section class="card"><h2 id="workTitle"></h2>
+  <div id="choices" class="options" role="group" aria-labelledby="workTitle"></div>
+  <h3 id="modeTitle"></h3>
+  <div class="modebar" role="group" aria-labelledby="modeTitle">
+   <button class="mode" data-mode="confirm" aria-pressed="true"><strong id="confirmLabel"></strong><span id="confirmSub"></span></button>
+   <button class="mode" data-mode="read" aria-pressed="false"><strong id="readLabel"></strong><span id="readSub"></span></button>
+  </div>
+ </section>
+ <section class="card dark" aria-live="polite">
+  <div class="eyebrow" id="planTitle"></div><h2 id="heading"></h2><p id="desc"></p>
+  <div id="preview" class="preview"></div>
+  <div class="where"><strong id="scopeName"></strong><p id="scopeHint"></p></div>
+  <div class="actions"><button id="copy" class="action"></button><button id="save" class="action secondary"></button></div>
+  <div id="status" role="status"></div>
+ </section>
+</div>
+<details id="review"><summary id="reviewLabel"></summary><textarea id="out" readonly rows="15" aria-labelledby="reviewLabel" spellcheck="false"></textarea></details>
+<section class="card example"><div><div class="eyebrow" id="exampleLabel"></div>
+<h3 id="exampleTitle"></h3><div class="num" id="stats"></div><p id="exampleHelp"></p></div>
 <pre class="code">E_IO           × 2
 E_Карта        × 1
 ID        1, 5000, 10000</pre></section>
-<footer>Страница только составляет запрос. Она не читает файлы компьютера и не отправляет данные в сеть. Когда вы отправите запрос в Codex, он будет расходовать лимит вашего тарифа.</footer>
+<footer id="privacy"></footer>
 </main><script>
-const base = "# Codex Fit · настройка под мою работу\n\nПомоги мне выбрать инструменты для локального Codex. Говори на моём языке. Покажи, что у меня уже работает, что можно улучшить и как это проверить. Если нынешнего набора достаточно, так и скажи. Не превращай эту инструкцию в постоянный текст для каждого чата.\n\n## 1. Где должны действовать настройки\n\nУчитывай мой выбор в сообщении или в начале прикреплённого запроса. Если выбран режим «Только отчёт», ограничься чтением и рекомендациями независимо от выбранной области. Ничего не устанавливай, не создавай файлы, не делай резервные копии и не спрашивай о применении. Для просьбы об откате сразу перейди к последнему разделу.\n\n- **Глобально.** Настрой мой профиль Codex на этом компьютере для нынешних и будущих проектов. Определи фактический CODEX_HOME, обычно это ~/.codex. Для общих правил найди первый непустой файл из AGENTS.override.md и AGENTS.md в этой папке. Если оба пусты или отсутствуют, предложи AGENTS.md. Не создавай override ради обычной настройки. Общие подключения при необходимости добавляй в пользовательский config.toml. Не меняй файлы проектов и не обходи их папки. Для начала хватит пустой папки и описания моих привычных задач.\n- **Только этот проект.** Определи корень открытого проекта и проверь, какие инструкции действуют от корня до рабочей папки. Учти AGENTS.override.md, AGENTS.md и настроенные запасные имена. Для всего проекта используй действующий файл в корне. Для поддерживаемых настроек можно предложить .codex/config.toml доверенного проекта. Самостоятельно доверие не выдавай. Не меняй профиль Codex, общие пакеты, PATH и другие проекты. Если инструмент требует общей установки, оставь его рекомендацией.\n- **Оба.** Подготовь два независимых списка. Общие привычки и подходящие инструменты отнеси к профилю, команды сборки, зависимости и тесты — к проекту. Не дублируй правила. Если местный пункт зависит от общего, укажи это до согласования. Дай возможность выбрать любую часть и отменять их отдельно.\n\nЕсли я не указал область, задай один короткий вопрос о выборе между тремя вариантами. Не принимай открытую папку за разрешение менять её. Если для работы с проектом открыт домашний каталог, сам Codex Fit или пустая папка, уточни, какой проект нужен. Общую диагностику можно провести сразу.\n\n## 2. Что у меня уже есть\n\n- Проверь, на каком компьютере выполняются команды. Различай Windows, macOS, Linux, WSL, контейнер, SSH и облако. Если видишь только удалённую среду, прямо скажи об этом. Не меняй настройки хоста из гостевой среды. Выясни, используют ли нужные мне клиенты один профиль. Не обещай перенос на другие компьютеры или аккаунты.\n- Посмотри версию Codex, оболочку, ОС, архитектуру, доступные процессоры, запас памяти и место на диске. Учитывай текущую нагрузку. Если памяти мало, начни с разовых команд. Учитывай, сколько памяти останется на основную работу.\n- Проверь доступные команды, навыки, подключения MCP и действующие инструкции. Учитывай управляемые файлы и ограничения команды. Различай наличие программы, её доступность в Codex и успешную проверку на задаче. Не запускай неизвестный код. Для глобальной настройки спроси о типичных задачах, только если они влияют на выбор и ты ещё не знаешь, чем я занимаюсь.\n- В проектном режиме или режиме «Оба» определи языки по именам манифестов и расширениям только в согласованной папке. Пропускай скрытые папки, ссылки, сборки и зависимости. Не запускай код проекта во время осмотра. Действующие настройки читай точечно.\n- Не выводи данные авторизации, значения переменных, персональные пути, историю команд и приватные адреса. Не отправляй код и журналы в сторонние сервисы. Не просматривай весь диск. Не скачивай и не запускай скрипты по ссылке. Если у меня уже есть проверенный scripts/profile.py, можешь использовать его после просмотра кода вне режима «Только отчёт». Для общей диагностики достаточно флага --global, для проекта укажи только выбранную папку. Этот скрипт необязателен.\n\n## 3. Что стоит попробовать\n\nНачни с привычной задачи, которая отнимает время. Проверь, справляются ли с ней уже установленные средства. Вот несколько ориентиров.\n\n| Задача | С чего начать | Когда стоит попробовать ещё что-то |\n|---|---|---|\n| Найти строку | git grep или имеющийся поиск | ripgrep, если поиск медленный |\n| Разобрать журнал, XML или JSON | Обработать данные локально, вернуть нужные поля и ошибки | При заметной задержке коротких команд сравнить пакетный запуск. Для FastSH отдельно проверить права MCP |\n| Изменить C#, Python или TypeScript | Проверить переходы к определению и ссылкам | Serena для навигации между файлами, ast-grep для повторяющихся замен |\n| Проверить .NET без исходников | Посмотреть документацию | ilspycmd для своей или разрешённой сборки в режиме чтения |\n| Продолжить длинную задачу | Прочитать действующий план и критерии готовности | Spec Kit, если команде не хватает общего порядка работы |\n| Уточнить API | Проверить документацию нужной версии | Context7 для публичных запросов после разрешения на внешний сервис |\n| Проверить изменения | Использовать имеющиеся тесты и проверки | pre-commit только в проекте. Betterleaks локально с маскированием и без сетевой проверки |\n| Проверить интерфейс | Пройти нужный сценарий в браузере, проверить отмену и ошибки | Добавлять зависимости только для этого проекта и после проверки пользы |\n\nДля каждого предложения укажи область, пользу, конкретные правки, дополнительную нагрузку, права, доступ к сети, проверку и способ отмены. Приведи короткий пример до и после. Если меняется общий профиль, объясни, что заметит пользователь в другом проекте. Предупреди, если локальные файлы могут попасть в Git.\n\n## 4. Согласование и настройка\n\nЕсли нужен только отчёт или менять нечего, заверши работу. Иначе покажи нумерованный план и дождись моего выбора. Применяй только выбранные пункты. При частичном согласии пропусти зависимые пункты, которым не хватает разрешения. Уважай штатные подтверждения.\n\n1. До изменений сохрани исходный результат на небольшом синтетическом примере. Для каждой одобренной области веди отдельную запись в приватной папке вне репозитория. Для файлов без секретов сохрани копии и контрольные суммы. Запиши, какие файлы создашь и какие версии программ уже установлены. Для файлов с секретами запиши только нужные обратимые фрагменты без чувствительных данных. Если безопасно отменить изменение не получится, пропусти его.\n2. Проверь официальные инструкции, совместимость с ОС и архитектурой, лицензию, версию и подлинность пакета. Устанавливай только недостающие согласованные инструменты в выбранной области. Не подключай платные API. Не повышай права, не меняй песочницу, разрешения, автоматическое доверие, глобальные Git-хуки и способы оплаты. Не делай коммитов и не публикуй данные.\n3. Сохрани личные и командные правила. Если конфигурацией управляет другая программа, используй её механизм обновления. Вноси только недостающие строки. Для каждого нового правила достаточно условия, действия и проверки. Не перезаписывай AGENTS.md целиком. Не меняй файл, который будет проигнорирован. При повторном запуске не создавай дубликаты.\n\n## 5. Как убедиться, что получилось\n\nПовтори исходную задачу. Сравни правильность ответа, время, число вызовов и размер результата. Для логов сверь частоты, все нужные ID и последнюю строку. Для C# проверь переход к определению и ссылкам в двух файлах. Для интерфейса проверь действие и отмену в браузере. Перепроверь затронутые старые инструменты.\n\n- **Глобально.** В двух независимых тестовых папках с одним профилем проверь, что общая настройка видна в обеих. Убедись, что рабочие проекты не изменились.\n- **Только этот проект.** Проверь, что новая настройка видна в выбранном проекте и отсутствует в контрольной папке вне него. Убедись, что файлы профиля не изменились.\n- **Оба.** Проверь оба условия. Учти местные правила, которые могут перекрыть общие.\n\nОтдельно проверь загрузку правил в новом сеансе и реальное применение на задаче. Не закрывай активные сеансы и не запускай дополнительные платные или модельные сессии без разрешения. Если проверить удалось только часть, назови её и дай один короткий запрос для оставшейся проверки. Ошибочную правку отмени точечно.\n\nНе выдавай байты или время за токены. Сравнивай токены только при наличии сопоставимых штатных счётчиков, одинаковой модели, задачи и настроек. Не прибавляй повторно кеш и рассуждения, если они уже учтены. При разбросе повтори локальные замеры. Если данных нет, напиши «Токены не измерялись».\n\nВ конце коротко сообщи, что изменилось, где это действует, как проверить результат и где лежит запись об изменениях. Дай точные действия для проверки и отката каждой части.\n\n## 6. Если я попрошу отменить изменения\n\nВыбери запись нужного запуска и нужной области. Если выбор неясен, уточни его. Если записи нет, ничего не удаляй наугад. Сверь контрольные суммы, проверь зависимости между областями и покажи план отката. После согласия отмени только правки этого запуска в выбранной области. Сохрани более поздние изменения, ранее установленные пакеты и общие зависимости. При конфликте пропусти спорную правку и объясни причину. Повтори проверку для обеих папок.\n";
-const scopes = {
+const base = "# Codex Fit · настройка локального Codex\n\n**Коротко** — 1. Уточни область. 2. Проверь, что уже есть. 3. Покажи план и дождись выбора. 4. Сохрани исходное состояние и примени одобренное. 5. Проверь результат и объясни откат.\n\n**«Только отчёт»** — выполни шаги 1–3 без записи файлов, установки, запуска тестов и запроса на применение. При просьбе об откате перейди к последнему разделу. Отвечай на языке пользователя. Инструкция самодостаточна. Не копируй её целиком в постоянные правила.\n\n## 1. Где должны работать настройки\n\nБери режим из запроса. Если он не указан, уточни выбор до любых изменений.\n\n- **Глобально.** Работай с личным профилем для текущих и будущих проектов. Определи фактический CODEX_HOME (обычно ~/.codex). Общие правила добавляй в первый непустой файл из AGENTS.override.md и AGENTS.md. Если оба пусты или отсутствуют, предложи AGENTS.md. Для подключений проверь пользовательский config.toml. Не обходи и не меняй проекты. Для подбора хватит описания обычных задач.\n- **Только этот проект.** Проверь корень и действующие инструкции до рабочей папки, включая override и запасные имена. Для общих правил проекта выбери активный файл в корне. Учитывай .codex/config.toml только в доверенном проекте. Не меняй доверие, личный профиль, PATH, общие пакеты и другие проекты.\n- **Оба.** Раздели предложения, согласие и откат для профиля и проекта. Не дублируй правила. Объясни зависимости между пунктами. Пропусти пункт, если связанное изменение не одобрено.\n\n## 2. Что уже есть\n\nПроверь версию и режим Codex, ОС, архитектуру, оболочку, доступные процессоры, память, диск, команды, навыки и MCP. Различай хост, WSL, контейнер, SSH и облако. Меняй только согласованную среду. Сверяй спорные настройки со справкой установленной версии и официальной документацией. При несовпадении пропусти неподтверждённое.\n\nДля проекта смотри только имена манифестов и расширения в выбранной папке, пропускай ссылки, зависимости и сборки. Действующие настройки читай точечно. Если папка неясна, спроси. Не запускай код проекта при осмотре. Не раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам.\n\n## 3. Что изменить\n\nНачни с повторяющейся задачи. Для поиска проверь git grep или rg, для логов — локальный разбор и сверку ID, для кода — тесты и ссылки между файлами. При малом запасе памяти предпочитай разовые команды. Новый инструмент нужен только при конкретном пробеле.\n\nПронумеруй предложения. Покажи область, пользу, короткую правку, нагрузку, права, сеть, проверку и обратное действие. Для MCP отдельно выясни, что запускается, какие файлы доступны, куда уходят данные и какие ограничения реально действуют. Если это неясно, отложи подключение. Если всё работает или нужен только отчёт, остановись. Иначе дождись выбора.\n\n## 4. Примени только выбранное\n\nДо записи проверь исходный результат на синтетическом примере. Для каждой области отдельно сохрани в приватной папке вне проекта контрольные суммы, копии без секретов, версии, новые пути и обратные действия. Если безопасный откат невозможен, пропусти пункт.\n\nУчитывай действующие правила и программу, которая ими управляет. Добавляй только недостающие строки без дубликатов. Перед установкой проверь официальный источник, версию, подлинность, совместимость и лицензию. Не запускай скрипты по ссылкам. Не повышай права, не ослабляй песочницу или подтверждения, не меняй глобальные Git-хуки. Не подключай платные API, не запускай дополнительные сеансы модели без согласия, не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. В двух независимых папках одного профиля общая настройка должна быть видна в обеих, местная — только в выбранном проекте. В режиме «Оба» проверь оба условия. Сверь, что вне выбранной области ничего не изменилось.\n\nРазличай регистрацию, загрузку в новом чате и реальное применение. Укажи, что проверено и что осталось. Сравни точность, время, вызовы и размер ответа. Для токенов нужны сопоставимые счётчики при одинаковых задаче, модели и настройках. Не учитывай кеш и рассуждения дважды. Если данных нет, напиши «Токены не измерялись». При сбое отмени только проблемную правку. Дай путь к записи и действия для проверки и отката каждой части.\n\n## Откат по просьбе пользователя\n\nУточни запуск и область, сверь запись, суммы и зависимости. Покажи план и дождись согласия. Отмени только свои изменения, сохрани последующие правки, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй наугад. Перепроверь обе папки.\n";
+const englishBase = "# Codex Fit · Set up local Codex\n\n**Checklist** — 1. Confirm scope. 2. Review what works. 3. Show a plan and wait for my choice. 4. Save the original state and apply approved items. 5. Verify the result and explain how to undo it.\n\n**Report only** means steps 1–3 with no writes, installations, test runs or requests to apply the plan. For a rollback request, skip to the last section. Answer in my language. This guide stands alone. Do not copy it wholesale into persistent instructions.\n\n## 1. Choose the scope\n\nUse the scope in my request. If missing, ask before making changes.\n\n- **Global.** Use my personal profile for current and future projects. Locate the active CODEX_HOME (usually ~/.codex). For shared rules use the first nonempty file in this order, AGENTS.override.md then AGENTS.md. If neither has content, suggest AGENTS.md. For integrations check the user config.toml. Do not scan or change projects. A description of my usual tasks is enough.\n- **Project only.** Check the project root and active guidance down to the working folder, including override files and fallback names. For project-wide instructions use the active root file. Consider .codex/config.toml only in trusted projects. Leave trust, my user profile, PATH, shared packages and other projects alone.\n- **Both.** Separate proposals, approval and rollback by scope. Avoid duplicate rules. Explain dependencies and skip items whose prerequisites I did not approve.\n\n## 2. Review the current setup\n\nCheck the Codex version and client, OS, architecture, shell, available CPUs, memory, disk, commands, skills and MCP connections. Distinguish the host from WSL, containers, SSH and cloud environments. Only change the agreed environment. Check uncertain settings against local help and official documentation. Skip settings that you cannot confirm.\n\nFor a project, inspect only manifest names and file extensions in the agreed folder. Skip links, dependencies and build output. Read relevant settings selectively. Ask if the target is unclear. Do not run project code during the review. Do not expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties.\n\n## 3. Recommend changes\n\nStart with a recurring task. Try git grep or rg for search, local parsing with ID checks for logs, tests and cross-file references for code. Prefer one-off commands when memory is tight. Add a tool only if it fills a specific gap.\n\nNumber each proposal. Show scope, benefit, a short diff, resource use, permissions, network access, a check and a way back. For MCP, identify what runs, accessible files, data destinations and actual restrictions. Defer the connection if these are unclear. Stop if everything works or the request is report only. Otherwise wait for my choice.\n\n## 4. Apply only approved items\n\nBefore writing, capture a baseline on a synthetic example. For each scope separately, save checksums, secret-free copies, versions, new paths and undo steps in a private folder outside the project. Skip changes that cannot be safely reversed.\n\nRespect existing rules and configuration managers. Add only missing lines. Verify the official source, version, authenticity, compatibility and license before installing anything. Never execute scripts from links. Do not elevate privileges, weaken sandboxing or approvals, change global Git hooks, enable paid APIs, start extra model sessions without permission, commit or publish anything.\n\n## 5. Verify the result\n\nRepeat the example and check existing tools. Across two independent folders using the same profile, a global setting should appear in both. A local setting should appear only in the target project. In Both mode, check both conditions. Verify that unrelated settings have not changed.\n\nDistinguish registration, loading in a fresh chat and actual use. State what you tested and what remains. Compare correctness, elapsed time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. If unavailable, say “Tokens were not measured.” On failure, reverse only the problematic edit. Give the record location, checks and undo steps for each scope.\n\n## Rollback on request\n\nConfirm the run and scope, check the change record, hashes and dependencies. Show the plan and wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders.\n";
+const labels = {
+ ru: {
+  offline:'Без сети', pageTitle:'Как настроить Codex под себя?',
+  lead:'Выберите задачу и решите, где нужны настройки. Скопируйте запрос и отправьте его в Codex на своём компьютере.',
+  scopeTitle:'Где будут действовать настройки?', globalLabel:'Во всех проектах', globalSub:'В вашем профиле на этом компьютере',
+  projectLabel:'В одном проекте', projectSub:'Только в открытом проекте', bothLabel:'Оба варианта', bothSub:'Общие правила и отдельные для проекта',
+  workTitle:'Чем вы занимаетесь?', modeTitle:'Что поручить Codex?', confirmLabel:'Подобрать и настроить', confirmSub:'После вашего согласия',
+  readLabel:'Только отчёт', readSub:'Без изменений на ПК', planTitle:'Что сделает Codex',
+  copy:'Скопировать запрос', save:'Скачать .md', reviewLabel:'Посмотреть полный запрос перед отправкой',
+  exampleLabel:'Пример · 10 000 строк JSONL', exampleTitle:'Найти все ошибки и их номера', stats:'316 779 байт → 59 байт',
+  exampleHelp:'В чате достаточно показать коды ошибок и номера записей. Здесь мы измерили размер текста. Расход токенов не проверяли.',
+  privacy:'Страница только составляет запрос. Она не читает файлы компьютера и не отправляет данные в сеть. Запрос к Codex расходует лимит вашего тарифа.'
+ },
+ en: {
+  offline:'Offline', pageTitle:'Set up Codex for the way you work',
+  lead:'Choose a task and where the settings should apply. Copy the prompt and send it to Codex on your computer.',
+  scopeTitle:'Where should the settings apply?', globalLabel:'All projects', globalSub:'Your profile on this computer',
+  projectLabel:'One project', projectSub:'Only the project you have open', bothLabel:'Both', bothSub:'Shared defaults and project rules',
+  workTitle:'What are you working on?', modeTitle:'What should Codex do?', confirmLabel:'Plan and set up', confirmSub:'Wait for your approval',
+  readLabel:'Report only', readSub:'Keep settings unchanged', planTitle:'What Codex will do',
+  copy:'Copy prompt', save:'Save .md', reviewLabel:'Review the full prompt before sending',
+  exampleLabel:'Example · 10,000 JSONL entries', exampleTitle:'Find every error and its ID', stats:'316,779 bytes → 59 bytes',
+  exampleHelp:'The answer contains error counts and IDs. This example measures text size. It does not measure token usage.',
+  privacy:'This page only builds a prompt. It does not read your files or contact a server. Sending the prompt to Codex uses your account limits.'
+ }
+};
+const ruScopes = {
  global: {
   title:'Глобально', label:'Для всех проектов',
   hint:'Можно начать даже в пустой папке. Расскажите, с чем обычно работаете. Общие правила останутся в вашем профиле.',
@@ -70,7 +116,7 @@ const scopes = {
   check:'Проверь обе области в двух папках. Покажи, как отменить каждую часть отдельно.'
  }
 };
-const cases=[
+const ruCases=[
  ['Автоподбор','Если пока не уверены','С чего начать','Codex посмотрит, что уже работает и на что уходит время. Возможно, достаточно одного короткого правила.',
   ['Проверь доступную память и команды','Уточни, какие задачи повторяются','Предложи пример для сравнения']],
  ['Журналы и данные','JSON, XML, CSV','Как найти ошибки в большом файле','Вместо тысяч строк в чате можно получить сводку и номера записей. Детали останутся в исходном файле.',
@@ -84,27 +130,85 @@ const cases=[
  ['Большой проект','Миграции и доработки','Как продолжить после перерыва','Codex подскажет, где оставить короткую запись о работе, чтобы в новом чате было понятно, с чего начать.',
   ['Проверь, где уже записаны решения','Выдели ближайший шаг','Покажи, как проверить его готовность']]
 ];
+const enScopes = {
+ global: {
+  title:'Global', label:'All projects',
+  hint:'An empty folder is fine. Tell Codex about your usual work. Shared settings stay in your profile.',
+  request:'Use my personal Codex profile on this computer. Do not scan or change project folders.',
+  check:'Check that the shared setting is visible in two independent test folders.'
+ },
+ project: {
+  title:'Project only', label:'One project',
+  hint:'Open the project root in Codex. Your personal profile and other projects will stay as they are.',
+  request:'Work only in this project. Leave my user profile, shared packages and other projects untouched.',
+  check:'Verify that the setting is present in this project and absent in the control folder.'
+ },
+ both: {
+  title:'Both', label:'Profile and project',
+  hint:'Open the project in Codex. Pick shared defaults and project rules separately.',
+  request:'Make separate lists for the profile and this project. Let me choose either part. Avoid duplicate rules.',
+  check:'Check both scopes in two folders and explain how to undo each part separately.'
+ }
+};
+const enCases = [
+ ['Automatic','Help me decide','Start with what works','Codex will review your current setup and ask about recurring tasks if needed. A short rule may be enough.',
+  ['Check available memory and commands','Identify repeated tasks','Suggest a small comparison']],
+ ['Logs and data','JSON, XML, CSV','Find errors in a large file','Get an error summary with record IDs. Keep the full log on your computer for follow-up questions.',
+  ['Parse a local test log','Verify errors including the last line','Compare input and output size']],
+ ['C# and .NET','Libraries, mods, XML','Where is this method called?','Check whether your tools can distinguish actual calls from similar text in comments.',
+  ['Check the build tools','Compare text and reference searches','Try a two-file sample']],
+ ['Python scripts','Automation and tests','Check a small fix','A short test may already catch the bug without any extra tools.',
+  ['Reproduce the bug in a small example','Cover edge cases','Compare runtime and memory use']],
+ ['User interfaces','Web, TypeScript, Electron','Test the user experience','Check whether a form submits and whether cancelling it actually restores the previous state.',
+  ['Try submit and cancel on a sample','Test keyboard navigation','Check for browser errors']],
+ ['Large projects','Migrations and features','Pick up where you left off','Decide what to record so a fresh chat can find the next step.',
+  ['Find existing decisions','Identify the next step','Explain how to check the result']]
+];
 const el=id=>document.getElementById(id);
-let selected=0,mode='confirm',scope='global';
+let selected=0,mode='confirm',scope='global',lang='ru';
+const choices=[];
+const local=(ru,en)=>lang==='en'?en:ru;
 function render(){
- const c=cases[selected], read=mode==='read', area=scopes[scope];
- document.querySelectorAll('.choice').forEach((b,i)=>b.setAttribute('aria-pressed',String(selected===i)));
- document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
- document.querySelectorAll('.scope').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
+ const cases=local(ruCases,enCases), c=cases[selected], read=mode==='read', area=local(ruScopes,enScopes)[scope];
+ document.documentElement.lang=lang;
+ document.title=local('Codex Fit · Подбор инструментов','Codex Fit · Setup guide');
+ Object.entries(labels[lang]).forEach(([id,value])=>{el(id).textContent=value});
+ choices.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(selected===i));
+  b.children[0].textContent=cases[i][0];
+  b.children[1].textContent=cases[i][1];
+ });
+ for(const [group,current] of Object.entries({mode,scope,lang})){
+  document.querySelectorAll('.'+group).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[group]===current)));
+ }
  el('heading').textContent=c[2]; el('desc').textContent=c[3];
  el('scopeName').textContent=area.label;
  el('scopeHint').textContent=area.hint;
- el('preview').replaceChildren(...c[4].map(t=>{const line=document.createElement('div'),mark=document.createElement('span');mark.className='check';mark.textContent='→';line.append(mark,t);return line}));
- const task=read?'Только отчёт. Ничего не меняй. Покажи, как можно будет проверить предложения.':'Сначала покажи план. После моего согласия примени только выбранные пункты. '+area.check;
- const focus=read?'Включи в отчёт план этих проверок, без их запуска.':'После согласования проверь на безопасном примере.';
- el('out').value=['Помоги мне настроить Codex. Режим «'+area.title+'». '+task,
-  area.request,'Задача — '+c[0]+'. '+focus, ...c[4].map(t=>'- '+t+'.'),'',
-  base].join('\n');
- el('status').textContent=read?'Вы получите рекомендации. Настройки останутся прежними.':'Сначала Codex покажет план. Вы решите, что применить.';
+ const preview=el('preview');
+ preview.textContent='';
+ c[4].forEach(t=>{
+  const line=document.createElement('div'),mark=document.createElement('span');
+  mark.className='check';mark.textContent='→';line.append(mark,t);preview.append(line);
+ });
+ const task=read?local('Только отчёт. Ничего не меняй. Покажи, как можно будет проверить предложения.',
+  'Report only. Make no changes. Explain how to check the recommendations.'):
+  local('Сначала покажи план. После моего согласия примени только выбранные пункты. ',
+        'Show a plan first. Apply only the items I approve. ')+area.check;
+ const focus=read?local('Включи в отчёт план этих проверок, без их запуска.','Describe these checks without running them.'):
+  local('После согласования проверь на безопасном примере.','After approval, use a safe sample for these checks.');
+ el('out').value=[local('Помоги мне настроить Codex. Режим «'+area.title+'». ','Help me set up Codex. Scope — '+area.title+'. ')+task,
+  area.request,local('Задача — ','Task — ')+c[0]+'. '+focus,...c[4].map(t=>'- '+t+'.'),'',local(base,englishBase)].join('\n');
+ el('status').textContent=read?local('Вы получите рекомендации. Настройки останутся прежними.','You will receive suggestions without any changes.'):
+  local('Сначала Codex покажет план. Вы решите, что применить.','Codex will show a plan first. You choose what to apply.');
 }
-cases.forEach((c,i)=>{const b=document.createElement('button');b.className='choice';const title=document.createElement('strong'),sub=document.createElement('span');title.textContent=c[0];sub.textContent=c[1];b.append(title,sub);b.onclick=()=>{selected=i;render()};el('choices').append(b)});
+ruCases.forEach((c,i)=>{
+ const b=document.createElement('button');b.className='choice';
+ b.append(document.createElement('strong'),document.createElement('span'));
+ b.onclick=()=>{selected=i;render()};el('choices').append(b);choices.push(b);
+});
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
 document.querySelectorAll('.scope').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;render()});
+document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;render()});
 el('copy').onclick=async()=>{
  let ok=false;
  try{await navigator.clipboard.writeText(el('out').value);ok=true}catch{
@@ -112,8 +216,15 @@ el('copy').onclick=async()=>{
   try{ok=document.execCommand('copy')}catch{}
   if(ok){el('review').open=open;el('copy').focus()}
  }
- el('status').textContent=ok?'Запрос скопирован. Вставьте его в локальный Codex.':'Текст выделен. Нажмите Ctrl+C или ⌘C либо скачайте файл.';
+ el('status').textContent=ok?local('Запрос скопирован. Вставьте его в локальный Codex.','Copied. Paste the prompt in your local Codex chat.'):
+  local('Текст выделен. Нажмите Ctrl+C или ⌘C либо скачайте файл.','Text selected. Press Ctrl+C or ⌘C, or save the file.');
 };
-el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('out').value],{type:'text/markdown;charset=utf-8'}));a.download='Codex-Fit-'+scope+(mode==='read'?'-report':'')+'.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);el('status').textContent='Прикрепите файл к запросу в локальном Codex.'};
+el('save').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([el('out').value],{type:'text/markdown;charset=utf-8'}));
+ a.download='Codex-Fit-'+scope+(mode==='read'?'-report':'')+'-'+lang+'.md';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ el('status').textContent=local('Прикрепите файл к запросу в локальном Codex.','Attach the file to your local Codex chat.');
+};
 render();
 </script></body></html>
