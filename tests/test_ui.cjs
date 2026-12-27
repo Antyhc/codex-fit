@@ -99,11 +99,14 @@ vm.runInNewContext(code, {
     assert.equal(intro.includes(english ? "Stop after the plan" : "Остановись после плана"), read);
     assert.equal(result.includes("## 4."), !read);
     assert.equal(result.includes("## 5."), !read);
+    if (settings) for (const term of ["npm","pip","cargo","install/update","PATH"]) assert(intro.includes(term));
+    if (!read) assert(intro.includes(english ? "Unknown client version" : "Нет версии клиента"));
+    assert(result.includes(english ? "Stop at step 3" : "Остановись на шаге 3"));
     assert(result.includes(english ? "Client version" : "Версия клиента"));
     if (read) assert(result.trim().endsWith(english ? "requests for approval." : "запроса согласия."));
     if (settings) assert(result.trim().endsWith(english ? "including automatic ones." : "в том числе автоматических."));
     assert(elements.risk.textContent.includes(english ? "can miss a step" : "может пропустить шаг"));
-    assert(elements.risk.textContent.includes(english ? "revision ID" : "номер версии"));
+    assert(elements.risk.textContent.includes(english ? "rollback folder" : "папке отката"));
     assert(!result.includes(elements.risk.textContent));
     assert.equal(result.includes("changes.md") && result.includes("SHA256SUMS"), !read);
     assert(elements.firstRun.textContent.includes(english ? "Report only" : "Только отчёт"));
@@ -123,6 +126,32 @@ vm.runInNewContext(code, {
   }
   assert.equal(variants.size, 108);
   assert.equal(revoked, 108);
+  for (const language of languages) {
+    language.click();
+    const en = language.dataset.lang === "en";
+    const original = elements.out.value;
+    elements.answerA.value = "";
+    elements.answerB.value = "";
+    elements.analyze.click();
+    assert(elements.feedback.textContent.includes(en ? "Paste both" : "Вставьте оба"));
+    elements.answerA.value = "FIT-7ac12e89 private-reply " + (en ? "I opened AGENTS.md" : "Я открыла AGENTS.md");
+    elements.answerB.value = "FIT-7ac12e89 " + (en ? "Shall I apply this? Edit the global profile." :
+      "Применить сейчас? Изменю глобальный профиль.");
+    elements.analyze.click();
+    for (const flag of (en ? ["marker","manually","profile","offer","cannot confirm","No client"] :
+                           ["Метка","вручную","профиль","предложено","нельзя подтвердить","Версия клиента"])) {
+      assert(elements.feedback.textContent.includes(flag),flag);
+    }
+    assert(!elements.feedback.textContent.includes("private-reply"));
+    assert.equal(elements.out.value,original);
+    await elements.copy.click();
+    assert.equal(clipboard,original);
+    elements.answerA.oninput();
+    assert.equal(elements.feedback.textContent, "");
+    elements.analyze.click();
+    elements.clearReplies.click();
+    assert.equal(elements.answerA.value + elements.answerB.value + elements.feedback.textContent, "");
+  }
   navigator.clipboard = null;
   await elements.copy.click();
   assert(elements.review.open);

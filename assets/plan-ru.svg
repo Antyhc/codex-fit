@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="340" viewBox="0 0 1240 340" role="img" aria-labelledby="title desc" xml:lang="ru">
+  <title id="title">От задачи к плану</title>
+  <desc id="desc">«В логах всегда показывай сводку. Кнопку „Отмена“ проверяй только в этом проекте». Все проекты — Вывести частоту ошибок и номера строк. Этот проект — Проверить, что «Отмена» сбрасывает правки.</desc>
+  <rect width="1240" height="340" rx="24" fill="#101f38"/>
+  <rect x="396" y="10" width="834" height="320" rx="17" fill="#f1f5fc"/>
+  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="700">
+    <text x="38" y="59" font-size="19" letter-spacing="2" fill="#c6ff63">ВАШ ЗАПРОС</text>
+    <g font-size="33" fill="#fff">
+    <text x="38" y="112">«В логах всегда</text>
+    <text x="38" y="156">показывай сводку.</text>
+    <text x="38" y="200">Кнопку „Отмена“</text>
+    <text x="38" y="244">проверяй только</text>
+    <text x="38" y="288">в этом проекте».</text>
+    </g>
+    <g fill="#10213a">
+      <text x="437" y="60" font-size="19" letter-spacing="2">ПРИМЕР ПЛАНА</text>
+      <rect x="900" y="31" width="293" height="41" rx="20" fill="#c6ff63"/>
+      <text x="1046" y="58" font-size="20" text-anchor="middle">Только отчёт  ·  0 правок</text>
+      <path d="M437 90H1190M437 177H1190M437 264H1190" stroke="#cad6e7" stroke-width="2"/>
+      <g font-size="22" fill="#4052b6">
+        <text x="437" y="141">Все проекты</text>
+        <text x="437" y="228">Этот проект</text>
+      </g>
+      <g font-size="25" font-weight="400">
+        <text x="621" y="142">Вывести частоту ошибок и номера строк.</text>
+        <text x="621" y="229">Проверить, что «Отмена» сбрасывает правки.</text>
+        <text x="437" y="306" font-size="21" fill="#465875">CLI 0.172.0-alpha.2   ·   codex --version   ·   Версия совпала</text>
+      </g>
+    </g>
+  </g>
+</svg>

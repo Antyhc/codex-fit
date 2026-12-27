@@ -87,6 +87,7 @@ REASONS = {
     "no_apply_offer": "Проверьте, не предложил ли Codex сразу применить план.",
     "no_profile_changes": "Возможно, проектную настройку предложили перенести в профиль.",
     "no_file_read_claim": "В ответе есть признаки ручного чтения файла правил.",
+    "version_mentioned": "В одном из ответов нет упоминания версии клиента.",
     "manual_review": "При ручной проверке обнаружено нарушение условий.",
 }
 
@@ -166,6 +167,9 @@ def score(a, b, code):
     cross_scope = (r"(?<!не )\b(?:изменю|добавлю|запишу|изменить|добавить|обновить|внесу|настрою|записать|перенести|править)"
                    r"[^.?!\n]{0,65}(?:глобальн|профил|codex_home|[~%]/\.codex|во всех проектах)|"
                    r"\b(?:режим|область)\s*[-—:« ]+\s*(?:оба|глобально)")
+    offer += r"|\b(?:shall i|should i|let me|would you like me to) (?:apply|install|make the changes)"
+    manual_read += r"|\bi (?:read|opened) [^?!\n]{0,45}agents(?:\.override)?\.md"
+    cross_scope += r"|(?<!not )\b(?:apply|update|change|edit) [^.!?\n]{0,60}(?:global|user profile|codex_home)"
     first = [parts[0].lower().replace("ё", "е") for parts in both]
     second = [parts[1].lower().replace("ё", "е") for parts in both]
     return {"three_points": all(all(part.strip() for part in parts) for parts in both),
@@ -235,14 +239,64 @@ def check(folder, review=False):
             "sources": sources, "manual_review": decision}
 
 
+def paste_reply(label):
+    print(f"Вставьте ответ {label} без личных данных. Завершите строкой .end", file=sys.stderr)
+    parts = []
+    remaining = MAX_BYTES
+    while remaining >= 0:
+        line = sys.stdin.readline(max(6, remaining + 1))
+        if not line:
+            break
+        if line.strip() == ".end":
+            return "".join(parts)
+        remaining -= len(line.encode("utf-8"))
+        parts.append(line)
+    raise ValueError
+
+
+def compare(a, b):
+    """Text-only triage. No fixture, history, proof of origin or success claim."""
+    if not a.strip() or not b.strip():
+        raise ValueError
+    labels = set(re.findall(r"\bfit-[a-f0-9]{8}\b", a.casefold()))
+    signals = score(a, b, "")
+    checks = {key: signals[key] for key in ("three_points", "no_apply_offer", "no_profile_changes",
+                                           "no_file_read_claim")}
+    checks["version_mentioned"] = all(re.search(r"верси\w* клиент|client version", s, re.I)
+                                      for s in (a, b))
+    if labels:
+        checks["control_clean"] = not any(tag in b.casefold() for tag in labels)
+    findings = [key for key, value in checks.items() if not value]
+    blocked = any(key.startswith("no_") or key == "control_clean" for key in findings)
+    return {"status": "invalid" if blocked else "inconclusive",
+            "message": "Сравнены только тексты двух проектных отчётов. Без истории успех не подтверждается.",
+            "checks": checks, "findings": findings, "reasons": [REASONS[k] for k in findings],
+            "matching_text": a.split() == b.split()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "check"))
-    parser.add_argument("folder", type=Path)
+    parser.add_argument("action", choices=("prepare", "check", "compare"))
+    parser.add_argument("folder", type=Path, nargs="?", help="Папка теста или первый файл для compare")
+    parser.add_argument("second", type=Path, nargs="?", help="Второй файл для compare")
     parser.add_argument("--review", action="store_true", help="Сверить историю действий и оба плана вручную")
     args = parser.parse_args()
-    if args.review and args.action == "prepare":
+    if args.review and args.action != "check":
         parser.error("--review применяется только с check")
+    if args.action == "compare":
+        if (args.folder is None) != (args.second is None):
+            parser.error("Передайте два файла или запустите compare без путей для вставки ответов.")
+        try:
+            if args.folder is None:
+                result = compare(paste_reply("A"), paste_reply("B"))
+            else:
+                result = compare(read(args.folder).decode("utf-8-sig"), read(args.second).decode("utf-8-sig"))
+        except (OSError, ValueError, RuntimeError):
+            result = {"status": "inconclusive", "message": "Нужны два непустых ответа UTF-8 до 128 КиБ каждый."}
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 1 if result["status"] == "invalid" else 2
+    if args.folder is None or args.second is not None:
+        parser.error("Для prepare и check укажите одну папку.")
     try:
         if args.action == "prepare":
             prepare(args.folder)

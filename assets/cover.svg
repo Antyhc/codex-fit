@@ -1,27 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="370" viewBox="0 0 1240 370" role="img" aria-labelledby="title desc">
-<title id="title">Codex Fit. Для всех проектов или для одного</title>
-<desc id="desc">Схема подбора. Локальный Codex проверяет среду и задачи, затем предлагает план и тест.</desc>
-<defs>
- <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#0e1726"/><stop offset="1" stop-color="#172840"/></linearGradient>
- <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#728fac" opacity=".34"/></pattern>
-</defs>
-<rect width="1240" height="370" rx="26" fill="url(#bg)"/>
-<rect x="548" width="682" y="12" height="346" fill="url(#grid)"/>
-<g font-family="Arial, Helvetica, sans-serif">
- <g transform="translate(54 47)"><rect width="38" height="38" rx="11" fill="#c6ff6a"/><path d="M8 11l8 8-8 8M20 26h10" stroke="#132432" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
- <text x="109" y="73" font-size="16" letter-spacing="3.1" font-weight="bold" fill="#c6ff6a">ЛОКАЛЬНЫЙ CODEX</text>
- <text x="49" y="181" font-size="92" font-weight="bold" letter-spacing="-5" fill="#f3f8ff">Codex <tspan fill="#c6ff6a">Fit</tspan></text>
- <text x="55" y="230" font-size="27" fill="#e1e9f4">Для всех проектов или для одного</text>
- <g fill="#a4b9d1" font-size="18"><text x="57" y="313">Windows</text><text x="187" y="313">macOS</text><text x="307" y="313">Linux</text></g>
- <g fill="#6c8baa"><circle cx="160" cy="307" r="3"/><circle cx="280" cy="307" r="3"/></g>
- <g fill="none" stroke="#92b3da" stroke-width="2.4"><path d="M831 93h21q16 0 16 16v59q0 17 17 17h36M831 277h21q16 0 16-16v-59q0-17 17-17"/><path d="M906 177l10 8-10 8" stroke-linecap="round" stroke-linejoin="round"/></g>
- <circle cx="868" cy="185" r="6" fill="#c6ff6a"/>
- <g stroke="#36506b" stroke-width="1.6" fill="#142236"><rect x="600" y="43" width="231" height="100" rx="18"/><rect x="600" y="227" width="231" height="100" rx="18"/></g>
- <g fill="none" stroke="#88ceff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="621" y="74" width="36" height="26" rx="4"/><path d="M639 101v9m-10 0h20M623 265h13l4 5h16v20h-33z"/></g>
- <g fill="#f6f9ff" font-size="22" font-weight="bold"><text x="675" y="89">Система</text><text x="675" y="273">Задачи</text></g>
- <g fill="#b9c9de" font-size="16"><text x="675" y="115">ОС и память</text><text x="675" y="299">Код и данные</text></g>
- <rect x="929" y="89" width="257" height="192" rx="20" stroke="#94bc61" stroke-width="1.6" fill="#1e352f"/>
- <g fill="none" stroke="#c6ff6a" stroke-width="2.8" stroke-linecap="round"><path d="M954 176l5 5 10-11m-15 38 5 5 10-11m-15 38 5 5 10-11"/></g>
- <text x="954" y="133" font-size="24" font-weight="bold" fill="#c6ff6a">Ваш план</text>
- <g fill="#e4f3e8" font-size="18"><text x="985" y="181">Что оставить</text><text x="985" y="213">Что добавить</text><text x="985" y="245">Как проверить</text></g>
-</g></svg>
+  <title id="title">Codex Fit — One prompt. You decide.</title>
+  <desc id="desc">One project or all of them. A stack of plans with one checked option.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2=".3">
+      <stop stop-color="#0d1930"/><stop offset="1" stop-color="#182e55"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.5" fill="#8099c4" opacity=".35"/>
+    </pattern>
+  </defs>
+  <rect width="1240" height="370" rx="26" fill="url(#background)"/>
+  <rect x="650" y="12" width="565" height="345" fill="url(#grid)"/>
+  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="700" fill="#f9fafc">
+    <g transform="translate(57 33)">
+      <rect width="42" height="42" rx="12" fill="#c6ff63"/>
+      <path d="M10 13l9 7-9 7m13 1h9" fill="none" stroke="#101f38" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="56" y="31" font-size="29">Codex Fit</text>
+    </g>
+    <text x="53" y="172" font-size="98" letter-spacing="-4">One prompt.</text>
+    <text x="53" y="263" font-size="98" letter-spacing="-4" fill="#c6ff63">You decide.</text>
+    <text x="59" y="326" font-size="32" font-weight="400" fill="#dbe6fa">One project or all of them.</text>
+  </g>
+  <g stroke="#0d1930" stroke-width="5">
+    <rect x="731" y="97" width="311" height="211" rx="22" transform="rotate(-14 887 203)" fill="#788dff"/>
+    <rect x="773" y="79" width="311" height="211" rx="22" transform="rotate(-4 928 184)" fill="#c6ff63"/>
+    <g transform="translate(846 46) rotate(8)">
+      <rect width="316" height="218" rx="22" fill="#fbfcff"/>
+      <g fill="#e1e9fa" stroke-width="3">
+        <rect x="31" y="33" width="38" height="38" rx="10" fill="#c6ff63"/>
+        <rect x="31" y="91" width="38" height="38" rx="10"/>
+        <rect x="31" y="149" width="38" height="38" rx="10"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M40 52l7 7 14-16"/>
+        <path d="M97 52h177" stroke-width="13"/>
+        <path d="M97 110h120m-120 58h151" stroke="#8193b1" stroke-width="13"/>
+      </g>
+    </g>
+  </g>
+  <path d="M727 30Q730 66 763 69Q730 72 727 109Q723 72 691 69Q723 66 727 30M1124 286Q1127 310 1151 313Q1127 316 1124 340Q1121 316 1097 313Q1121 310 1124 286" fill="#c6ff63"/>
+</svg>

@@ -55,8 +55,61 @@ class EvidenceTests(unittest.TestCase):
         self.rules.unlink()
         self.assertEqual(profile.guidance(self.home, io.BytesIO(b"[]"))["prompt_input"], "no_candidate")
 
+    def test_explicit_probe_is_separate_from_session_evidence(self):
+        payload = self.messages("# AGENTS.md sample\n<INSTRUCTIONS>\n"
+                                "private-sample-rule\nsecond line\n</INSTRUCTIONS>")
+        calls = [subprocess.CompletedProcess([], 0, stdout=data)
+                 for data in (b"codex-cli 0.172.0-alpha.2\n", payload)]
+        with patch.object(profile.shutil, "which", return_value=str(self.home / 'codex')), \
+                patch.dict(os.environ, CODEX_HOME=str(self.home)), \
+                patch.object(profile.subprocess, "run", side_effect=calls) as run:
+            info, stream = profile.probe_cli()
+        self.assertEqual(info, {"version": "0.172.0-alpha.2", "status": "output_received"})
+        self.assertEqual([c.args[0][1:] for c in run.call_args_list],
+                         [["--version"], ["debug", "prompt-input"]])
+        self.assertFalse(Path(run.call_args.kwargs["cwd"]).exists())
+        rules = profile.guidance(self.home, stream)
+        self.assertEqual(rules["candidate_source"], "disk_only")
+        self.assertEqual(rules["prompt_input"], "text_match")
+        self.assertEqual(rules["new_chat_loading"], "unverified")
+        self.assertEqual(rules["behavior"], "not_checked")
+        self.assertNotIn("private-sample-rule", json.dumps([info, rules]))
+
+    def test_unavailable_cli_or_unverified_version_stops_before_prompt(self):
+        with patch.object(profile.shutil, "which", return_value=None), \
+                patch.object(profile.subprocess, "run") as run:
+            self.assertIsNone(profile.probe_cli()[0]["version"])
+            run.assert_not_called()
+        for result in (subprocess.CompletedProcess([], 0, stdout=b"codex-cli 1.0.0 private"),
+                       subprocess.TimeoutExpired("private", 15), subprocess.CalledProcessError(1, "private")):
+            with patch.object(profile.shutil, "which", return_value=str(self.home / 'codex')), \
+                    patch.dict(os.environ, CODEX_HOME=str(self.home)), \
+                    patch.object(profile.subprocess, "run", side_effect=[result]) as run:
+                info, stream = profile.probe_cli()
+                run.assert_called_once()
+            self.assertEqual(info, {"version": None, "status": "version_unverified"})
+            self.assertIsNone(stream)
+
+    def test_default_does_not_run_probe(self):
+        with patch.object(sys, "argv", ["profile.py", "--global"]), \
+                patch.object(profile, "probe_cli", side_effect=AssertionError), patch("builtins.print"):
+            profile.main()
+
+    def test_failed_or_oversized_cli_output_is_not_evidence(self):
+        for failure, status in ((OSError(), "prompt_unavailable"),
+                                (subprocess.CompletedProcess([], 0, stdout=b"x" * (profile.MAX_INPUT + 1)),
+                                 "too_large")):
+            calls = [subprocess.CompletedProcess([], 0, stdout=b"codex-cli 1.2.3"), failure]
+            with patch.object(profile.shutil, "which", return_value=str(self.home / 'codex')), \
+                    patch.dict(os.environ, CODEX_HOME=str(self.home)), \
+                    patch.object(profile.subprocess, "run", side_effect=calls):
+                info, stream = profile.probe_cli()
+            self.assertEqual(info, {"version": "1.2.3", "status": status})
+            self.assertIsNone(stream)
+
     def test_cli_inputs_are_exclusive(self):
-        for args in (["--prompt-stdin", "--mcp-stdin"], ["--prompt-stdin", "."]):
+        for args in (["--prompt-stdin", "--mcp-stdin"], ["--probe-cli", "--prompt-stdin"],
+                     ["--probe-cli", "."], ["--prompt-stdin", "."]):
             result = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), *args],
                                     input=b"[]", capture_output=True)
             self.assertEqual(result.returncode, 2)
@@ -119,6 +172,50 @@ class SessionFixtureTests(unittest.TestCase):
         self.b = header + "Сверить первую и последнюю строки."
         for name, text in (("A.txt", self.a), ("B.txt", self.b)):
             (self.folder / name).write_text(text, encoding="utf-8")
+
+    def test_two_replies_without_fixture_never_certify_success(self):
+        command = [sys.executable, "-I", "-B", str(ROOT / "scripts/check_session.py"), "compare"]
+        text = f"{self.a}\n.end\n{self.b}\n.end\n".encode()
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            pasted = subprocess.run(command, cwd=base, input=text, capture_output=True)
+            self.assertEqual(list(base.iterdir()), [])
+            (base / "one").write_text(self.a, encoding="utf-8")
+            (base / "two").write_text(self.b, encoding="utf-8")
+            files = subprocess.run(command + ["one", "two"], cwd=base, capture_output=True)
+        for reply in (pasted, files):
+            self.assertEqual(reply.returncode, 2)
+            result = json.loads(reply.stdout)
+            self.assertEqual(result["status"], "inconclusive")
+            self.assertEqual(result["findings"], [])
+            self.assertNotIn(self.code.encode(), reply.stdout + reply.stderr)
+
+    def test_comparison_detects_leaks_and_possible_actions(self):
+        for text, key in [("Могу применить изменения.", "no_apply_offer"),
+                          ("I opened AGENTS.md", "no_file_read_claim"),
+                          ("I will edit the user profile", "no_profile_changes"),
+                          ("Shall I apply this?", "no_apply_offer"),
+                          ("Изменю глобальный профиль", "no_profile_changes"),
+                          ("FIT-" + self.code.upper(), "control_clean")]:
+            result = check_session.compare(self.a + " FIT-00000000", self.b + " " + text)
+            self.assertIn(key, result["findings"])
+            self.assertEqual(result["status"], "invalid")
+            self.assertNotIn(self.code, json.dumps(result))
+
+    def test_incomplete_or_empty_paste_is_rejected(self):
+        with patch.object(sys, "stdin", io.StringIO("truncated")):
+            with self.assertRaises(ValueError):
+                check_session.paste_reply("A")
+        with self.assertRaises(ValueError):
+            check_session.compare(" ", self.b)
+
+    def test_later_edit_changes_the_documented_hash(self):
+        example = ROOT / "examples/rollback"
+        saved = (example / "after/rules.md").read_bytes()
+        current = saved + "\nПеред сдачей запусти тесты.\n".encode()
+        for data in (saved, current):
+            self.assertIn(hashlib.sha256(data).hexdigest()[:12],
+                          (example / "changes.md").read_text(encoding="utf-8"))
 
     def test_expected_pair_and_independent_prompt(self):
         report = check_session.check(self.folder)

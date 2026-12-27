@@ -1,155 +1,106 @@
-**Русский** · **[English →](README.en.md)**　 | 　[Демо с логами](docs/check.md#demo) · [Apache-2.0](LICENSE)
-
-![Codex Fit — настройка для всех проектов или для одного](assets/cover.svg)
-
 # Codex Fit
 
-Часто просите Codex сначала разобраться в ошибках, а потом уже править код? Или каждый раз напоминаете, какой тест запустить после правки формы?
+**[Читать на русском →](README.ru.md)**　·　[Copy a prompt](#start)　·　[Offline builder](#builder)
 
-Сохраните то, что повторяется. Codex Fit поможет выбрать общие правила для всех проектов и оставить детали конкретного приложения в его папке. Заодно Codex проверит, каких инструментов вам действительно не хватает.
+Tell Codex what you do often. It checks the tools and rules you already have, then suggests what belongs in your personal profile and what belongs in just one project. You can review the plan before changing a file.
 
-**Скачивать репозиторий не нужно.** Откройте локальный Codex и отправьте [один из трёх запросов](#start). Сначала вы увидите план. Что из него применить, решаете вы.
-
-[Запросы](#start) · [Выбрать кнопками](#builder) · [Пример диалога](#dialogue) · [Совместимость](#compatibility) · [Инструменты](docs/tools.md) · [Откат](docs/check.md#undo)
-
-**Инструкция [v0.5.0](START.md)** · [Что изменилось](CHANGELOG.md) · [Проверить профиль без модели](docs/check.md#profile)
-
-<a id="builder"></a>
-## Как выглядит запрос
-
-Скачайте один файл [Codex-Fit.html](https://raw.githubusercontent.com/Antyhc/codex-fit/main/Codex-Fit.html). Если открылся исходный текст, сохраните его как HTML или нажмите **Download raw file** [на странице файла](Codex-Fit.html).
-
-Откройте файл в браузере и выберите задачу, область и подходящий режим. Для первого раза оставьте **«Только отчёт»**.
-
-| Режим | Что попадёт в запрос |
-|---|---|
-| Только отчёт | Первые три шага и остановка после плана. Шаги применения и отката исключены. |
-| Без установок | После согласования можно править настройки. Скачивания, установки и обновления запрещены. |
-| С установками | Codex должен обосновать каждую установку и дождаться отдельного согласия. |
-
-Проверьте ограничения в тёмной карточке и раскройте текст под кнопками. Нажмите **«Скопировать запрос»** и вставьте его в локальный Codex. Если переписка уже длинная, откройте новый чат. Кнопки меняют текст запроса. Права самого Codex по-прежнему задаются в клиенте.
-
-![Помощник Codex Fit в режиме «Только отчёт» для всех проектов](assets/builder-ru.webp)
-
-Помощник работает без сети. Обе инструкции уже внутри. Страница не сканирует компьютер и ничего не устанавливает. Когда вы отправите текст в Codex, запрос будет расходовать лимит вашего тарифа.
+![Codex Fit. One prompt. You decide. One project or all of them.](assets/cover.svg)
 
 <a id="start"></a>
-## Где нужны настройки?
+## Try it in a new local chat
 
-### Во всех проектах на этом компьютере
-
-Начать можно даже в пустой папке. Добавьте к запросу пару слов о своей работе. Например, «Пишу на Python, иногда правлю C# и часто разбираю большие логи».
+**No install or repository download required.** Copy this into Codex and add one task you do often. Start in an empty folder for a profile check.
 
 ```text
-Хочу настроить Codex для всех моих проектов. Режим «Глобально».
-Прочитай https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.md
-Проверь, что у меня уже работает. Папки проектов не трогай.
-Покажи, что стоит изменить в моём профиле и как это отменить.
-Дождись моего выбора, примени одобренное и проверь результат.
-В плане укажи версию клиента, источник и отличия от проверенной версии.
-Если откат не подтверждён, покажи только безопасный diff в чате. Файлы не трогай.
-После правок дай путь к записи или номер версии для восстановления.
-Не запускай код по ссылке. Если она не открывается, попроси START.md.
+Global mode. Report only. Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
+Check my Codex profile and available tools. Stay out of my projects.
+Show the client version, what works and one useful change, if any.
+If you cannot read the guide, ask me to paste it. Stop at the plan. No writes or installs.
 ```
 
-Общие правила будут доступны в новых чатах с тем же профилем, в том числе в будущих проектах. У отдельного проекта могут быть свои уточнения.
-
-### Только в одном проекте
-
-Откройте основную папку проекта. Этот вариант пригодится, если в команде принят свой порядок сборки и тестирования.
+<details>
+<summary><strong>Set up only the project I have open</strong></summary>
 
 ```text
-Настрой Codex в режиме «Только этот проект».
-Прочитай https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.md
-Оставь мой профиль и другие проекты как есть.
-Объясни каждую правку и способ её отмены. Примени только то,
-что я одобрю. Проверь, что настройки остались в этом проекте.
-В плане укажи версию клиента, источник и отличия от проверенной версии.
-Если откат не подтверждён, покажи только безопасный diff в чате. Файлы не трогай.
-После правок дай путь к записи или номер версии для восстановления.
-Не запускай код по ссылке. Если она не открывается, попроси START.md.
+Project only mode. Report only. Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
+Check this project. Leave my profile and other projects alone.
+Show the client version, existing rules and a plan with verification and rollback.
+If you cannot read the guide, ask me to paste it. Stop at the plan. No writes or installs.
 ```
 
-### И в профиле, и в проекте
+</details>
 
-Откройте проект, для которого нужны свои правила.
+<details>
+<summary><strong>Separate my shared preferences from this project's rules</strong></summary>
 
 ```text
-Настрой Codex в режиме «Оба». Прочитай инструкцию
-https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.md
-Что пригодится во всех проектах? Что нужно только здесь?
-Покажи два списка и объясни, как отменить каждую часть отдельно.
-Дождись моего выбора, примени одобренное и проверь обе папки.
-В плане укажи версию клиента, источник и отличия от проверенной версии.
-Если откат не подтверждён, покажи только безопасный diff в чате. Файлы не трогай.
-После правок дай путь к записи или номер версии для восстановления.
-Не запускай код по ссылке. Если она не открывается, попроси START.md.
+Both mode. Report only. Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
+Give me separate plans for my profile and this project. Avoid duplicates.
+Show the client version and how to verify and undo each change independently.
+If you cannot read the guide, ask me to paste it. Stop at the plan. No writes or installs.
 ```
 
-> **Хотите сначала просто посмотреть?** Добавьте к любому запросу «Только отчёт». Если Codex не открывает ссылки, приложите [START.md](START.md) или вставьте его текст в чат. Для повторения той же проверки позднее сохраните копию файла. Версия по ссылке в запросе со временем меняется.
+</details>
+
+If Codex cannot open the link, paste [the guide](START.en.md) with your request or use the builder below.
 
 <a id="dialogue"></a>
-## Как понять, что правило работает
+## What comes back?
 
-Надпись `present` говорит, что файл найден. Проверьте, какой файл выбран, не перекрыл ли его `AGENTS.override.md` и совпадает ли `CODEX_HOME` в терминале и приложении. [Проверить существующее правило](docs/check.md#prefix) можно без изменения профиля.
+![Example plan. Share log summaries across projects and check Cancel only in this app. No edits.](assets/plan-en.svg)
 
-Из обсуждения Codex Fit, в сокращённом пересказе. Обе версии диагностики запускали на одном тестовом профиле Linux.
+This example shows why scope matters. Put the log rule in your profile and it follows you between projects. Keep the button check in the app's `AGENTS.md` so it stays with that app. The version shown is illustrative.
 
-> **Вопрос** · Вижу `AGENTS.md`. Как понять, что Codex его прочитал и следует правилу?
->
-> **До, v0.3.0** · Файл найден, проверка сессии не проводилась.
->
-> **После, v0.4.0** · Файл найден. При чтении инструкций песочница CLI вернула ошибку `NETLINK_ROUTE`. Скрипт не получил JSON. Загрузка не подтверждена, поведение модели не проверено.
+<a id="builder"></a>
+## Build a prompt for your work
 
-Это реальный сбой проверки, который легко принять за отсутствие правил. В [тесте двух чатов](docs/session.md) вы увидите `passed`, `invalid` или `inconclusive`. Если история действий не проверена, тест не засчитает успех.
+**[Get the offline builder](Codex-Fit.html)** → **Download raw file** → open the saved HTML in a browser and select **EN**. The page includes the full guide. It works offline and lets you read the exact prompt before copying it.
 
-### Как может пройти настройка
+![Offline builder with both scopes selected, log analysis and no installs](assets/builder-en.webp)
 
-Допустим, у вас есть сайт и небольшая утилита на Python. Вот пример разговора в режиме «Оба».
+- **Report only** stops at the plan. When in doubt, keep this mode and copy the plan yourself.
+- **No installs** allows approved settings edits. It forbids package managers, updates, downloads and PATH changes.
+- **Allow installs** asks for approval for each installation. Check what any MCP server can read, run or send before approving it.
 
-> **Вы** · Часто ищу ошибки в логах. А когда меняю форму на сайте, забываю проверить, что кнопка отмены работает.
->
-> **Codex** · 1. Работаю с вашим профилем и сайтом. Другие проекты оставлю в покое.
->
-> 2. Версия клиента — Codex CLI 0.172.0-alpha.2 по `codex --version`. Отличий по номеру версии нет. Для логов уже есть локальный парсер. На сайте есть тест формы.
->
-> 3. Могу добавить в профиль правило показывать коды ошибок и номера записей, а на сайте — напоминание запускать тест формы. Проверю на пробном журнале и тестовой форме. Сохраню обе правки отдельно в `~/.codex-fit/undo/`, чтобы каждую можно было отменить.
->
-> **Вы** · Пока добавь только правило про логи.
->
-> **Codex** · Меняю только профиль. Парсер уже есть, вы выбрали правило про логи. Файлы сайта оставляю как есть.
->
-> **Codex после проверки** · Нашёл все три ошибки. Запись об изменении и суммы лежат в `~/.codex-fit/undo/demo/global/`. Чтобы убрать правило, укажите эту папку и попросите отменить правку профиля.
+These are instructions for Codex. The builder cannot enforce them. Check the actions Codex requests. An unverified client version means **report only**. Without verified rollback, ask for a redacted diff in chat and leave files untouched.
 
-Путь в примере условный. Вот [как выглядит запись для отката](examples/rollback/changes.md). Если Codex не может подтвердить восстановление каждого файла, он должен показать только безопасный diff в чате. [Что делать при несовпадении сумм](docs/check.md#undo).
+<a id="profile"></a>
+## Did the rule work?
 
-### Что вы увидите вместо 10 000 строк
+Open a fresh chat inside the project and another outside it with the same profile. Give both the same task without mentioning the rule. A project rule should affect only the first chat.
 
-![В тестовом журнале нашли все три ошибки, включая последнюю строку](assets/logs.svg)
+Paste two project-only reports into **Compare without files** in the builder. It flags possible mistakes such as a proposal to edit your global profile. Inspect both action histories to see whether Codex opened the rules manually.
+
+[Check your profile](docs/english.md) · [Run the two-chat test](docs/session.md#english) · [Review rollback](docs/english.md#rollback)
+
+<a id="demo"></a>
+<details>
+<summary><strong>Example · Find three errors in 10,000 log entries</strong></summary>
+
+Run `python3 -I -B examples/log_demo.py` from a local copy. On Windows use `py -3` instead of `python3`.
 
 ```json
 {"counts":{"E_IO":2,"E_Карта":1},"ids":[1,5000,10000]}
 ```
 
-[Повторить пример без вызова модели](docs/check.md#demo) · [Исходный код](examples/log_demo.py)
+The [demo](examples/log_demo.py) generates 316,779 bytes in memory. The 59-byte summary retains the error counts and IDs, including the final entry. Token use and cost were not measured.
 
-Исходный журнал занимает 316 779 байт. Ответ со всеми нужными числами — 59 байт. Журнал остаётся на месте, если понадобится контекст ошибки. Это сравнение размеров текста. Расход токенов и стоимость здесь не измерялись.
+</details>
 
 <a id="compatibility"></a>
-## Где это работает
+<details>
+<summary><strong>Compatibility and verification · v0.6.0</strong></summary>
 
-Инструкция рассчитана на локальный Codex CLI и локальные чаты приложения Codex в Windows, macOS и Linux. В WSL, по SSH и в облаке сначала выясните, какой компьютер доступен агенту. Удалённая сессия может видеть только свою среду.
+For local Codex CLI and local sessions in the Codex app. Check `codex --version` and the app version separately. If they differ from the reference, use Report only and verify the relevant options in local help and the official docs. If you use both Windows and WSL, check each profile separately.
 
-21 декабря 2026 года мы проверили диагностику для v0.5.0 на Linux с **Codex CLI 0.172.0-alpha.2**. В двух тестовых проектах сверили отчёт скрипта с выводом CLI для каждого режима и после отката. Серверы оставались выключенными. Это версия для сравнения. Специально устанавливать её не нужно. Проверку загрузки правил остановила ошибка песочницы. Полный цикл с моделью, Windows, WSL, macOS и приложение пока не проверены.
+On December 27, 2026, we checked disabled MCP registrations and rollback in two temporary Linux repositories with CLI 0.172.0-alpha.2. The sandbox blocked `debug prompt-input`. Live model behavior, Windows, WSL, macOS and the desktop app remain unverified.
 
-- [Как проверить правила в двух папках](docs/check.md#scope) · [Как отменить правки](docs/check.md#undo)
-- [Как выбрать инструмент и проверить права MCP](docs/tools.md#permissions)
-- Справка OpenAI · [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [config.toml](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://developers.openai.com/codex/mcp/) · [Изменения](https://learn.chatgpt.com/docs/changelog)
+[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://developers.openai.com/codex/mcp/) · [OpenAI changelog](https://learn.chatgpt.com/docs/changelog)
 
-**После обновления Codex** проверьте версию командой `codex --version`. Если версия или клиент отличаются, начните с «Только отчёт». Сверьте нужные функции с локальной справкой и документацией OpenAI. Не меняйте версию ради совпадения. [Как обновить обе инструкции и HTML](CONTRIBUTING.md#update).
+</details>
 
-## Помочь проекту
+---
 
-[Сообщить об ошибке или предложить инструмент](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Как внести правку](CONTRIBUTING.md) · [Проверки](docs/check.md)
+[Changes](CHANGELOG.md#english) · [Contributing](CONTRIBUTING.md#english) · [Issues](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
 
-Codex Fit — независимый проект сообщества. Код, инструкции и иллюстрации распространяются по [Apache License 2.0](LICENSE). У сторонних программ свои лицензии.
+Independent community project. Third-party tools keep their own licenses.

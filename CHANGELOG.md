@@ -1,6 +1,12 @@
 # История инструкции Codex Fit
 
-[English](#english) · [На главную](README.md)
+[English](#english) · [На главную](README.ru.md)
+
+## v0.6.0 · 27 декабря 2026
+
+- Для первого запуска достаточно одного запроса. В README показан пример плана для профиля и проекта. Английская версия открывается первой, русская доступна по ссылке вверху.
+- Неизвестная версия клиента ограничивает работу отчётом. В режиме «Без установок» запрещены вызовы пакетных менеджеров. Без проверенной записи для отката допустим только обезличенный diff в чате.
+- В HTML и команде `check_session.py compare` можно сопоставить два готовых ответа. Для проверки входных данных CLI появился флаг `profile.py --probe-cli`. Наличие файла, входные данные и поведение в чате проверяются отдельно.
 
 ## v0.5.0 · 21 декабря 2026
 
@@ -26,6 +32,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v0.6.0 · December 27, 2026
+
+- English and Russian quick starts show an example plan for both scopes. English is now the default.
+- Unverified versions limit the request to a report. No installs excludes package managers. Without a verified rollback record, edits stop at a redacted diff.
+- Compare existing replies in the offline builder or with `check_session.py compare`. The optional `profile.py --probe-cli` checks CLI input separately from files on disk and observed behavior.
+
 ## v0.5.0 · December 21, 2026
 
 - Report only sends the first three steps. No installs allows approved settings changes without downloads or updates.

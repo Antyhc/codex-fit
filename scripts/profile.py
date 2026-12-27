@@ -1,7 +1,10 @@
 """Codex Fit: read-only local hints. Python 3.10+, optional Tomli on 3.10."""
 import argparse
 import ctypes
+import io
 import json
+import re
+import tempfile
 import sys
 import os
 from pathlib import Path
@@ -165,6 +168,43 @@ def prompt_evidence(stream, candidate):
     return "no_exact_match" if recognized else "unrecognized"
 
 
+def probe_cli():
+    """Only for an explicitly requested check of the user's trusted local CLI."""
+    status = {"version": None, "status": "unavailable"}
+    exe = shutil.which("codex")
+    if not exe or not Path(exe).is_absolute():
+        return status, None
+    home = os.environ.get("CODEX_HOME")
+    if home and not Path(home).is_absolute():
+        status["status"] = "relative_home"
+        return status, None
+    try:
+        # Keep the working directory independent of the selected project.
+        with tempfile.TemporaryDirectory() as cwd:
+            if any((p / ".git").exists() for p in Path(cwd).resolve().parents):
+                status["status"] = "temporary_directory_in_project"
+                return status, None
+            opts = dict(cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                        stderr=subprocess.DEVNULL, timeout=15, check=True)
+            status["status"] = "version_unverified"
+            raw = subprocess.run([exe, "--version"], **opts).stdout
+            match = re.fullmatch(rb"codex(?:-cli)? (\d{1,5}\.\d{1,5}\.\d{1,5}(?:-[a-z]+\.\d{1,5})?)", raw.strip())
+            if not match:
+                return status, None
+            status["version"] = match[1].decode("ascii")
+            status["status"] = "prompt_unavailable"
+            raw = subprocess.run([exe, "debug", "prompt-input"], **opts).stdout
+            if len(raw) > MAX_INPUT:
+                status["status"] = "too_large"
+                return status, None
+            status["status"] = "output_received"
+            return status, io.BytesIO(raw)
+    except (OSError, subprocess.SubprocessError):
+        if status["status"] == "output_received":
+            status["status"] = "cleanup_failed"
+        return status, None
+
+
 def guidance(root, prompt_stream=None):
     states = {}
     texts = {}
@@ -179,6 +219,7 @@ def guidance(root, prompt_stream=None):
             break
     shadowed = candidate == RULES[0] and states[RULES[1]] == "present"
     return {"files": states, "candidate": candidate,
+            "candidate_source": "disk_only", "new_chat_loading": "unverified",
             "shadowed": RULES[1] if shadowed else None,
             "prompt_input": prompt_evidence(prompt_stream, texts.get(candidate)),
             "behavior": "not_checked"}
@@ -398,6 +439,8 @@ def main():
                         help="Сводка по JSON из codex mcp list --json для текущего каталога")
     inputs.add_argument("--prompt-stdin", action="store_true",
                         help="Сверить текст правил профиля с JSON от codex debug prompt-input")
+    inputs.add_argument("--probe-cli", action="store_true",
+                        help="Запустить доверенный codex --version и debug prompt-input во временной папке")
     inputs.add_argument("--check-prefix", action="store_true",
                         help="Вручную проверить одно существующее правило о начале ответа в новом чате")
     parser.add_argument("--check-mcp", metavar="NAME",
@@ -405,7 +448,7 @@ def main():
     parser.add_argument("project", nargs="?", help="Папка одного проекта")
     args = parser.parse_args()
     if args.project is not None and (args.global_only or args.mcp_stdin or args.prompt_stdin
-                                     or args.check_prefix or args.check_mcp is not None):
+                                     or args.probe_cli or args.check_prefix or args.check_mcp is not None):
         parser.error("Папка проекта несовместима с параметрами проверки профиля.")
     if args.check_mcp == "":
         parser.error("Укажите имя сервера.")
@@ -440,9 +483,19 @@ def main():
               "commands_on_path_not_tested": tools, **project,
               "ideas": hints(project["signals"], tools, available)}
     if global_only:
+        prompt_stream = sys.stdin.buffer if args.prompt_stdin else None
+        if args.probe_cli:
+            probe, prompt_stream = probe_cli()
         inventory = codex_inventory(root, sys.stdin.buffer if args.mcp_stdin else None,
-                                    args.check_mcp, sys.stdin.buffer if args.prompt_stdin else None)
+                                    args.check_mcp, prompt_stream)
         rules = inventory["guidance"]
+        if args.probe_cli:
+            inventory["cli_probe"] = probe
+            if probe["version"] is None:
+                warnings.append("Версия CLI не подтверждена. Остановитесь на отчёте без правок.")
+        if rules["prompt_input"] == "text_match":
+            warnings.append("Совпадение текста во входных данных CLI не подтверждает загрузку "
+                            "в новом чате или в приложении Codex.")
         if args.check_prefix:
             custom = os.environ.get("CODEX_HOME")
             rules["behavior"] = check_prefix(Path(custom) if custom else root / ".codex", rules)
@@ -458,14 +511,14 @@ def main():
         elif rules["behavior"] == "not_observed":
             warnings.append("Ожидаемое начало ответа не встретилось. Сверьте условия правила и профиль.")
         else:
-            warnings.append("Срабатывание правил не подтверждено. present означает только наличие файла. "
+            warnings.append("Срабатывание правил не подтверждено. present и candidate описывают только файлы на диске. "
                             "Для проверки используйте --check-prefix или сценарий из docs/session.md.")
         result["codex"] = inventory
         if inventory["config"]["status"] == "requires_python_3_11":
             warnings.append("config.toml не разобран. Используйте Python 3.11+ или Python 3.10 "
                             "с уже установленным tomli в изолированном режиме (-I). "
                             "Для отдельной сверки MCP можно передать --mcp-stdin.")
-        if args.prompt_stdin and inventory["guidance"]["prompt_input"] != "text_match":
+        if (args.probe_cli or args.prompt_stdin) and inventory["guidance"]["prompt_input"] != "text_match":
             warnings.append("Совпадение текста правил не подтверждено. Проверьте версию CLI, "
                             "статус команды и выбранный профиль.")
         warnings.append("Файлы и записи MCP не гарантируют доступ в текущем чате. "

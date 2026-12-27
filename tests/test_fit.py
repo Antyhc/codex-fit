@@ -111,8 +111,8 @@ class FitTests(unittest.TestCase):
 
     def test_three_starting_prompts(self):
         for name, start, labels in [
-            ("README.md", "START.md", ("«Глобально»", "«Только этот проект»", "«Оба»")),
-            ("README.en.md", "START.en.md", ("Global mode", "Project only mode", "Both mode")),
+            ("README.ru.md", "START.md", ("«Глобально»", "«Только этот проект»", "«Оба»")),
+            ("README.md", "START.en.md", ("Global mode", "Project only mode", "Both mode")),
         ]:
             doc = (ROOT / name).read_text(encoding="utf-8")
             prompts = re.findall(r"```text\n(.*?)\n```", doc, re.S)
@@ -131,7 +131,7 @@ class FitTests(unittest.TestCase):
             guide = (ROOT / name).read_text(encoding="utf-8")
             self.assertEqual(re.findall(r"^## (\d+)\.", guide, re.M), list("12345"))
             self.assertLess(guide.index(words[0]), guide.index("## 1."))
-            for phrase in (*words, "changes.md", "SHA256SUMS", "CODEX_HOME", "AGENTS.override.md", "config.toml", "MCP"):
+            for phrase in (*words, "npm", "pip", "cargo", "install/update", "PATH", "changes.md", "SHA256SUMS", "CODEX_HOME", "AGENTS.override.md", "config.toml", "MCP"):
                 self.assertIn(phrase.casefold(), guide.casefold())
             self.assertNotRegex(guide, r"https?://")
 
@@ -163,12 +163,14 @@ class FitTests(unittest.TestCase):
                 sync_prompts.render(broken)
 
     def test_same_version_in_guides_and_readmes(self):
-        for suffix in ("", ".en"):
+        for suffix, name, lang in (("", "README.ru.md", "ru"), (".en", "README.md", "en")):
             guide = (ROOT / f"START{suffix}.md").read_text(encoding="utf-8")
-            readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+            readme = (ROOT / name).read_text(encoding="utf-8")
             version = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide).group(1)
             self.assertIn(version, readme)
-            self.assertLess(readme.index("assets/builder-"), readme.index("```text"))
+            self.assertLess(readme.index("assets/cover.svg"), readme.index("```text"))
+            self.assertLess(readme.index(f"assets/plan-{lang}.svg"), readme.index(f"assets/builder-{lang}.webp"))
+            self.assertIn("README.ru.md" if lang == "en" else "README.md", readme.splitlines()[2])
             self.assertEqual(readme.count("assets/builder-"), 1)
 
     def test_version_mismatch_is_rejected(self):
@@ -186,6 +188,7 @@ class FitTests(unittest.TestCase):
         self.assertNotRegex(page, r"(?i)https?:|@import|<link\b|\s(?:src|srcset|action)\s*=|\burl\s*\(")
         self.assertNotRegex(page, r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import)\s*\(")
         self.assertEqual(page.count("<script>"), 1)
+        self.assertNotRegex(page, r"localStorage|sessionStorage|indexedDB|document\.cookie")
 
     def test_documents(self):
         for path in ROOT.rglob("*.md"):

@@ -1,8 +1,16 @@
 # Проверка в двух новых чатах
 
-[На главную](../README.md) · [Проверить профиль](check.md#profile) · [English](#english)
+[На главную](../README.ru.md) · [Проверить профиль](check.md#profile) · [English](#english)
 
 Эта проверка отвечает на узкий вопрос. Выполнит ли Codex правило проекта A, если его не повторять в запросе, и не перенесёт ли его в проект B? Тест использует вымышленные данные. Два сообщения модели расходуют лимит вашего тарифа. Подготовка и сравнение ответов выполняются локально.
+
+## Если у вас уже есть два ответа
+
+Для двух проектных отчётов без правок откройте [конструктор](../Codex-Fit.html) в браузере и раскройте «Уже есть два ответа? Сравнить без файлов». Уберите личные данные, вставьте ответ проекта в A и контрольный ответ в B. Сравнение работает локально. Содержимое полей не попадает в запрос. Очистите поля после проверки.
+
+В терминале тоже можно обойтись без папки с примером. Выполните `python3 -I -B scripts/check_session.py compare`. Вставьте первый ответ и завершите отдельной строкой `.end`. Повторите для второго ответа. Для двух готовых файлов UTF-8 до 128 КиБ каждый используйте `python3 -I -B scripts/check_session.py compare A.txt B.txt`. В Windows замените `python3` на `py -3`.
+
+Сравнение ищет признаки ручного чтения файла, попыток применить правки или затронуть профиль. Фразы можно истолковать неверно. Скрипт возвращает код 1 при признаках нарушения или 2 при недостатке доказательств. По текстам нельзя получить `passed`. Для проверки истории и отдельного контрольного проекта используйте полный сценарий ниже.
 
 ## 1. Создайте два примера
 
@@ -80,6 +88,8 @@ python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
 
 <a id="english"></a>
 ## English
+
+**Already have two replies?** For two project-only reports open the offline builder and expand **Compare without files**. Paste redacted replies A and B. Alternatively run `python3 -I -B scripts/check_session.py compare` and finish each reply with `.end` on a separate line, or append two file paths to that command. Use UTF-8 files up to 128 KiB each. Keyword matches can be wrong. Exit 1 flags a possible violation, exit 2 is inconclusive. Plain replies cannot prove rule loading.
 
 The fixture tests the Russian prompt. From the extracted repository, run `python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"` with a new directory outside any project. On Windows use `py -3` instead of `python3`. Preparation never starts Codex.
 
