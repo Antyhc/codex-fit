@@ -1,100 +1,115 @@
 # Codex Fit
 
-**[Читать на русском →](README.ru.md)**　·　[Copy a prompt](#start)　·　[Offline builder](#builder)
+**[Читать на русском →](README.ru.md)**　·　[Set up Codex](#start)　·　[Compare usage](#usage)
 
-Does Codex miss a rule, take too long or read the same file over and over? Pick a problem. Codex Fit helps you check the tools you already have and choose one useful next step. Review the plan before changing anything. If your setup works, keep it.
+Does Codex miss a rule or use too many tokens on a familiar task? Start with one prompt. You get a plan for your machine and decide whether anything needs to change.
 
-![Codex Fit. One prompt. You decide. One project or all of them.](assets/cover.svg)
+![Codex Fit. One prompt. One project or all of them. You decide.](assets/cover.svg)
 
 <a id="start"></a>
-## Try it in a new local chat
+## Set up Codex
 
-**No install or repository download required.** Copy this into Codex and add one task you do often. Start in an empty folder for a profile check.
+**Already have Codex? There’s nothing to download.** Sending a prompt uses your plan allowance. To explore without a model call, [try the comparison example](#usage).
+
+1. Open a new local Codex chat in an empty folder.
+2. Paste the prompt below into the chat. Replace the log example with a task you do often and send it.
+3. Look for your Codex version, what already works and how to check one change. **Report only** asks Codex to stop at the plan.
 
 ```text
 Global mode. Report only. Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
-Check my Codex profile and available tools. Stay out of my projects.
-Show the client version, what works and one useful change, if any.
-If you cannot read the guide, ask me to paste it. Stop at the plan. No writes or installs.
+I often look for errors in large logs. Check my profile and available tools. Stay out of my projects.
+Give the client version and one step with a check and an undo plan. Tell me if my setup is fine.
+If the guide is unavailable, ask me to paste it. Stop at the plan. No writes or installs.
 ```
 
 <details>
-<summary><strong>Set up only the project I have open</strong></summary>
+<summary><strong>Set up only one project</strong></summary>
+
+Open the project root in Codex and use this prompt.
 
 ```text
 Project only mode. Report only. Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
 Check this project. Leave my profile and other projects alone.
-Show the client version, existing rules and a plan with verification and rollback.
-If you cannot read the guide, ask me to paste it. Stop at the plan. No writes or installs.
+Give the client version, existing rules and one step with a check and an undo plan.
+If the guide is unavailable, ask me to paste it. Stop at the plan. No writes or installs.
 ```
 
 </details>
 
 <details>
-<summary><strong>Separate my shared preferences from this project's rules</strong></summary>
+<summary><strong>Separate my shared preferences from project rules</strong></summary>
+
+Open the project. Shared preferences belong in your profile. Checks specific to this application belong in its own folder.
 
 ```text
 Both mode. Report only. Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
-Give me separate plans for my profile and this project. Avoid duplicates.
-Show the client version and how to verify and undo each change independently.
-If you cannot read the guide, ask me to paste it. Stop at the plan. No writes or installs.
+Give the client version and separate plans for my profile and this project. Avoid duplicates.
+Explain how to check and undo each step independently.
+If the guide is unavailable, ask me to paste it. Stop at the plan. No writes or installs.
 ```
 
 </details>
 
-If Codex cannot open the link, paste [the guide](START.en.md) with your request or use the builder below.
+If Codex cannot follow the link, paste [the guide](START.en.md) into the same chat.
 
 <a id="dialogue"></a>
-## What comes back?
-
-![Example plan. Share log summaries across projects and check Cancel only in this app. No edits.](assets/plan-en.svg)
-
-This example shows why scope matters. Put the log rule in your profile and it follows you between projects. Keep the button check in the app's `AGENTS.md` so it stays with that app. The version shown is illustrative.
-
-<a id="builder"></a>
-## Build a prompt for your work
-
-**[Get the offline builder](Codex-Fit.html)** → **Download raw file** → open the saved HTML in a browser and select **EN**. The page works offline. Your prompt keeps the selected sections and shared safeguards. Expand it to see the exact text before copying.
-
-![Offline builder with both scopes selected, log analysis and no installs](assets/builder-en.webp)
-
-Choose **By problem** if you're hitting usage limits or Codex seems to ignore your rules. Choose **By task** for a specific check. A server may need two sample API requests. A form may need a submit and cancel test.
-
-- **Report only** stops at the plan. When in doubt, keep this mode and copy the plan yourself.
-- **No installs** allows approved settings edits. It forbids package managers, updates, downloads and PATH changes.
-- **Allow installs** asks for approval for each installation. Check what any MCP server can read, run or send before approving it.
-
-These are instructions for Codex. The builder cannot enforce them. Check the actions Codex requests. An unverified client version means **report only**. Without verified rollback, ask for a redacted diff in chat and leave files untouched.
-
-<a id="profile"></a>
-## Did the rule work?
-
-Open a fresh chat inside the project and another outside it with the same profile. Give both the same task without mentioning the rule. A project rule should affect only the first chat.
-
-Paste two project-only reports into **Compare without files** in the builder. It flags possible mistakes such as a proposal to edit your global profile. Inspect both action histories to see whether Codex opened the rules manually.
-
-[Check your profile](docs/english.md) · [Check a project](docs/english.md#project) · [Run the two-chat test](docs/session.md#english) · [Review rollback](docs/english.md#rollback)
-
 <details>
-<summary><strong>Get a first suggestion without a model call</strong></summary>
+<summary><strong>What will Codex suggest?</strong></summary>
 
-From a downloaded copy, run `python3 -I -B scripts/profile.py --global` with Python 3.10+. On Windows use `py -3` instead of `python3`. Look for the source, reason and suggested test in `next_check`. The explanations are in Russian.
+For example, you might want a short error summary in every project and a test for the Cancel button in just one application. The plan shows where to keep each rule.
 
-For [one project](docs/english.md#project), replace `--global` with its path. This scans names and metadata by default. On Node projects, `--package-json` allows a local read of the root manifest. No package scripts run. You can describe the finding to Codex in your own words.
+![Example plan for both scopes before any edits.](assets/plan-en.svg)
 
 </details>
+
+<a id="usage"></a>
+## Compare usage before and after a change
+
+**Try the example without a model call.** [Download the ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip), extract it and open **Codex-Fit.html** in a browser. Select **EN → Compare usage → Try an example**.
+
+![Fictional example. Token usage fell by 16.67% but rose by 4.55% without task four.](assets/usage-en.webp)
+
+In this example usage drops from 60,000 to 50,000 tokens. One task accounts for the entire reduction, and the expected tool call is missing from that task. That’s too little evidence to recommend an install.
+
+Select **Back to my data**. Enter input and output tokens for two runs of the same task or choose two files. The page works offline. Keep logs private as they can contain sensitive data.
+
+[Find your numbers and read the report →](docs/usage.md#english)
+
+<a id="builder"></a>
+## Build a prompt for your task
+
+Select **Build a prompt** in the same file. For just the HTML, open [the file on GitHub](Codex-Fit.html), click **Download raw file**, open the saved copy and choose **EN**.
+
+1. Choose where the settings should apply — all projects, one project or both.
+2. Select **By problem** or **By task**. Try “Ignored rules” or “Server and API”.
+3. Keep **Report only**, click **Copy prompt** and paste it into your local Codex chat.
+
+<details>
+<summary><strong>See the builder and options for making changes</strong></summary>
+
+![The builder with both scopes, log analysis and no installs selected.](assets/builder-en.webp)
+
+- **No installs** allows approved settings edits. It forbids package managers, updates, downloads and PATH changes.
+- **Allow installs** requires separate approval for each install. Check which files, commands and network resources an MCP server can access.
+
+The builder prepares a prompt. Codex controls permissions. Review actions as they come up. If the client version is unknown, stop at the plan. Without verified rollback, ask for a redacted diff in chat and leave files untouched.
+
+</details>
+
+<a id="profile"></a>
+## Verify or undo a change
+
+Open two fresh chats with the same profile, one inside the project and one outside. Give them the same task without mentioning the rule. A project rule should affect only the first chat.
+
+[Check your profile](docs/english.md) · [Check a project](docs/english.md#project) · [Compare replies](docs/session.md#english) · [Undo a change](docs/english.md#rollback)
 
 <a id="demo"></a>
 <details>
-<summary><strong>Example · Find three errors in 10,000 log entries</strong></summary>
+<summary><strong>Try a 10,000-line log</strong></summary>
 
-Run `python3 -I -B examples/log_demo.py` from a local copy. On Windows use `py -3` instead of `python3`.
+From an extracted copy run `python3 -I -B examples/log_demo.py` with Python 3.10+. On Windows use `py -3` instead of `python3`.
 
-```json
-{"counts":{"E_IO":2,"E_Карта":1},"ids":[1,5000,10000]}
-```
-
-The [demo](examples/log_demo.py) generates 316,779 bytes in memory. The 59-byte summary retains the error counts and IDs, including the final entry. Token use and cost were not measured.
+The [demo](examples/log_demo.py) generates a log in memory. A 59-byte summary retains the error counts and IDs, including the final entry. This example measures bytes. Token usage was not measured.
 
 </details>
 
@@ -102,18 +117,16 @@ The [demo](examples/log_demo.py) generates 316,779 bytes in memory. The 59-byte 
 <details>
 <summary><strong>Compatibility and verification · v0.8.0</strong></summary>
 
-For local Codex CLI and local sessions in the Codex app. Check `codex --version` and the app version separately. If they differ from the reference, use Report only and verify the relevant options in local help and the official docs. If you use both Windows and WSL, check each profile separately.
+For local Codex CLI and local sessions in the Codex app. Check `codex --version` and the app version separately. If you use both Windows and WSL, check each profile separately.
 
-On December 27, 2026, we checked disabled MCP registrations and rollback in two temporary Linux repositories with CLI 0.172.0-alpha.2. We tested 216 builder combinations at widths from 320 to 1120 pixels and used synthetic replies to check warnings.
+On December 27, 2026, we tested 216 builder combinations, synthetic imports, calculations and export on Linux. We checked disabled MCP registrations and rollback in two temporary repositories with CLI 0.172.0-alpha.2. The `debug prompt-input` check was unavailable. Fresh chat rule loading, live model behavior, Windows, WSL, macOS and the desktop app remain unverified.
 
-In the test profile, `--probe-cli` identified the version and reported `prompt_unavailable` for `debug prompt-input`. Fresh chat rule loading, live model behavior, Windows, WSL, macOS and the desktop app remain unverified.
-
-[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://developers.openai.com/codex/mcp/) · [OpenAI changelog](https://learn.chatgpt.com/docs/changelog)
+[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://developers.openai.com/codex/mcp/) · [Changelog](https://learn.chatgpt.com/docs/changelog)
 
 </details>
 
 ---
 
-[Roadmap](docs/roadmap.md#english) · [Changes](CHANGELOG.md#english) · [Contributing](CONTRIBUTING.md#english) · [Issues](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
+[Roadmap](docs/roadmap.md#english) · [Changes](CHANGELOG.md#english) · [Contributing](CONTRIBUTING.md#english) · [Report an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
 
 Independent community project. Third-party tools keep their own licenses.

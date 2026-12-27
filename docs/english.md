@@ -2,6 +2,8 @@
 
 [Quick start](../README.md) · [Standalone guide](../START.en.md) · [Offline builder](../Codex-Fit.html) · [Русский](check.md)
 
+Already have two runs? [Compare their usage offline](usage.md#english). You can start with the input and output token counts for each run.
+
 ## Which rule did Codex see?
 
 Start with `next_check`. Its `source` points to a field in the report, `why` explains the suggestion and `check` describes a single next step. The script prints advice in Russian and uses stable English IDs. Review `warnings` for other findings.

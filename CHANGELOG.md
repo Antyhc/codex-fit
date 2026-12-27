@@ -2,6 +2,13 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v0.8.0 · 27 декабря 2026
+
+- В [Codex-Fit.html](Codex-Fit.html) появилась вкладка «Сравнить расход». Можно открыть вымышленный пример, ввести числа или выбрать два сохранённых файла. Всё работает локально без запуска модели.
+- [Отчёт](docs/usage.md) показывает общий расход, ввод без кеша, разброс и влияние каждой задачи. Он отмечает пропуски, разные условия, ошибки и отсутствие ожидаемого вызова. Для терминала есть `node scripts/compare.cjs --demo`.
+- В выгрузку входят показатели, статусы и номера задач. Тексты команд, имена файлов и содержимое журналов остаются за её пределами.
+- На [главной](README.ru.md) теперь два коротких пути и один запрос для первого запуска. Остальные варианты можно раскрыть. Добавили [проверку понятности текста](docs/roadmap.md#clarity) перед каждым выпуском.
+
 ## v0.7.0 · 27 декабря 2026
 
 - В автономном конструкторе можно начать с проблемы или задачи. Всего 12 сценариев. В запрос входят выбранные разделы инструкции и общие ограничения. Первый запуск по умолчанию заканчивается планом.
@@ -40,6 +47,13 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v0.8.0 · December 27, 2026
+
+- Open **Compare usage** in [Codex-Fit.html](Codex-Fit.html). Try a fictional example, enter counts or select two saved files. The comparison works offline without model calls.
+- The [report](docs/usage.md#english) shows totals, uncached input, spread and the effect of removing each task. It flags gaps, different conditions, failed checks and missing tool calls. For the terminal try `node scripts/compare.cjs --demo`.
+- Export includes metrics, statuses and numbered tasks. It excludes commands, file names and raw logs.
+- The [home page](README.md) offers two starting points and a single first prompt. Other options expand on demand. [Clarity checks](docs/roadmap.md#english) now apply to every release.
+
 ## v0.7.0 · December 27, 2026
 
 - Choose from 12 problems and tasks in the offline builder. Prompts keep the selected sections and shared safeguards. The default first run stops at a plan.

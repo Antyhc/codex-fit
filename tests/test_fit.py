@@ -184,6 +184,24 @@ class FitTests(unittest.TestCase):
             self.assertIn("README.ru.md" if lang == "en" else "README.md", readme.splitlines()[2])
             self.assertEqual(readme.count("assets/builder-"), 1)
 
+    def test_first_visit_and_comparison(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        for name, lang, action, demo in (
+            ("README.ru.md", "ru", "Сравнить расход", "Посмотреть пример"),
+            ("README.md", "en", "Compare usage", "Try an example"),
+        ):
+            readme = (ROOT / name).read_text(encoding="utf-8")
+            navigation = readme.splitlines()[2]
+            self.assertIn("](#start)", navigation)
+            self.assertIn(f"[{action}](#usage)", navigation)
+            self.assertIn("```text", readme.split("<details>", 1)[0])
+            self.assertIn("archive/refs/heads/main.zip", readme)
+            self.assertIn(f"assets/usage-{lang}.webp", readme)
+            self.assertIn("docs/usage.md", readme)
+            self.assertIn(f"{action} → {demo}", readme)
+            for label in (action, demo):
+                self.assertIn(label, page)
+
     def test_version_mismatch_is_rejected(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         for heading in ("# Codex Fit", "# Codex Fit v1.2.4 · Demo"):

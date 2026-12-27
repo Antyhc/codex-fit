@@ -11,7 +11,7 @@
 
 1. Сверьте `codex --version` и локальную справку с [журналом обновлений](https://learn.chatgpt.com/docs/changelog) и нужным разделом документации — [правила](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [настройки](https://learn.chatgpt.com/docs/config-file/config-basic), [навыки](https://learn.chatgpt.com/docs/build-skills) или [MCP](https://developers.openai.com/codex/mcp/).
 2. Исправьте [START.md](START.md) и [START.en.md](START.en.md) вместе. Оставьте пять шагов, выбор области, возможность отказаться и откат. Подробности об отдельных программах лучше хранить в [каталоге](docs/tools.md). Оба запроса должны работать без него.
-3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md). После правок подсказок выполните команды ниже. Скрипт обновляет только встроенные копии инструкций.
+3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md). После изменения START или `scripts/usage.cjs` обновите встроенные копии в HTML первой командой ниже.
 4. Проверьте результат в двух временных проектах с отдельным тестовым профилем. Сравните [ожидаемую область](docs/check.md#scope) с фактической. В режиме «Только отчёт» не должно быть записей. В режиме «Оба» отмените одну часть и проверьте, что вторая сохранилась.
 5. В запросе на изменение укажите версию, ОС, результаты и ограничения. Меняйте дату проверки в README только после реального прогона. Если изменили страницу, обновите оба снимка без адресной строки и личных данных.
 
@@ -24,10 +24,17 @@ python3 -B scripts/sync_prompts.py
 python3 -B scripts/sync_prompts.py --check
 python3 -B -m unittest discover -s tests -v
 node tests/test_ui.cjs
+node --test tests/test_usage.cjs
 git diff --check
 ```
 
-Первая команда нужна после правок инструкций. Для проверки чужой работы начните со второй, чтобы увидеть расхождение. Тест Node.js проверяет 216 сочетаний и заменяет страницу и буфер обмена тестовыми объектами. Ещё откройте HTML с отключённой сетью. Переключите язык, область, режим и оба способа выбора сценария. Проверьте, что в копии остались все общие ограничения и только выбранные варианты. Примеры для обеих проверок ответов хранятся в `tests/reply_cases.json`. Сравните текст под кнопками, скопированный запрос и скачанный файл. В режиме «Только отчёт» проверьте отсутствие шагов 4 и 5. В режиме «Без установок» проверьте запрет автоматической установки. Проверьте узкое окно и отсутствие внешних запросов.
+Для проверки чужой работы начните со второй команды, чтобы увидеть расхождение. Тест Node.js проверяет 216 сочетаний и заменяет страницу и буфер обмена тестовыми объектами. Примеры для обеих проверок ответов хранятся в `tests/reply_cases.json`.
+
+Откройте HTML без сети, проверьте оба языка, узкое окно и отсутствие внешних запросов.
+
+1. **Собрать запрос.** Проверьте обе группы сценариев, области и режимы. Сравните текст под кнопками, скопированный запрос и скачанный файл. Должны сохраниться общие ограничения и только выбранные варианты. В режиме «Только отчёт» нет шагов 4 и 5. В режиме «Без установок» запрещена автоматическая установка.
+2. **Сравнить расход.** Откройте [пример](docs/usage.md). Проверьте −16,67% по всем задачам и +4,55% без четвёртой. В выгрузке не должно быть исходных текстов, путей и частных имён. Очистите данные и убедитесь, что сравнение не изменило запрос.
+3. **Текст на GitHub.** Пройдите [три проверки понятности](docs/roadmap.md#clarity) по обеим версиям README.
 
 При изменении поведения пройдите [сценарий с двумя чатами](docs/session.md) в отдельном тестовом окружении, если доступна модель. Укажите версию инструкции и CLI, результат, неожиданные действия и непроверенные шаги. Проверка на образцах ответов не заменяет живой прогон. Не включайте ответы из частных профилей в репозиторий.
 
@@ -39,6 +46,8 @@ git diff --check
 [Open an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) in English or Russian. Give a small synthetic example, what you tried, the expected result and when to skip the tool. Include source, license, OS, file and network access, cost, scope and rollback. Never post credentials or raw logs.
 
 If Codex changes, compare `codex --version` and local help with the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both root START files together. Keep them self-contained. For prompt changes, bump the same `vX.Y.Z` in both titles, README.md and README.ru.md and update [the history](CHANGELOG.md#english). Run the command block above with Python 3.10+ and Node.js 20+. Skip the first command for a read-only check. Exercise all 216 combinations offline. Compare preview, clipboard and download. The shared reply fixtures live in `tests/reply_cases.json`. Check two disposable projects with one test profile. Report-only mode must leave settings untouched. Verify independent rollback for combined mode. Report the client, OS, version and what you could not verify. Keep byte counts separate from token use. When a model is available, run the [two-chat scenario](docs/session.md#english). Distinguish tests of the scoring code from live results.
+
+After editing either START file or `scripts/usage.cjs`, sync the embedded copies with the first command above. Open **Compare usage → Try an example**. Check −16.67% overall and +4.55% without task four. Check that exported data excludes raw text, paths and private names. Clear the data and verify the prompt stayed the same. Apply the [clarity checks](docs/roadmap.md#english) to both READMEs.
 
 ## Apache-2.0
 
