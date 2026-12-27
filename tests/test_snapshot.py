@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 import sys
@@ -135,6 +136,32 @@ env = { KEY = "private-token" }
         (self.project / ".codex/config.toml").write_text(text)
         self.assertEqual(snapshot.capture(self.project, project=True)["mcp"]["duplicates"], [[1, 4]])
         self.assertIsNone(snapshot.capture(self.profile)["mcp"])
+
+    @unittest.skipUnless(shutil.which("node"), "Requires Node.js for the offline consumer")
+    def test_python_snapshots_round_trip_through_browser_engine(self):
+        examples = ROOT / "examples/rollback"
+        target = self.project / "AGENTS.md"
+        paths = []
+        for label in ("before", "after", "later"):
+            if label == "later":
+                target.write_bytes(target.read_bytes() + b"\nKeep this later edit.\n")
+            else:
+                target.write_bytes((examples / label / "rules.md").read_bytes())
+            expected = target.read_bytes()
+            paths.append(self.home / (label + ".local.json"))
+            self.assertEqual(self.cli(paths[-1], "--project", self.project).returncode, 0)
+            self.assertEqual(target.read_bytes(), expected)
+        code = """
+        const fit = require('./scripts/maintenance.cjs'), fs = require('node:fs');
+        const [a,b,c] = process.argv.slice(1).map(p=>fit.readSnapshot(fs.readFileSync(p,'utf8')));
+        const record = fit.readRecord(fs.readFileSync('examples/rollback/SHA256SUMS','utf8'));
+        const proof = s=>fit.compare(a,s,record).files.find(f=>f.name==='AGENTS.md').proof;
+        console.log(JSON.stringify([proof(b),proof(c)]));
+        """
+        run = subprocess.run(["node", "-e", code, *paths], cwd=ROOT, capture_output=True,
+                             timeout=10, check=True)
+        self.assertEqual(json.loads(run.stdout), ["match", "drift"])
+        self.assertEqual(target.read_bytes(), expected)
 
     def test_refuse_links(self):
         src = self.home / "source"

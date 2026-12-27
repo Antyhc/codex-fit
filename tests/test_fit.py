@@ -160,6 +160,8 @@ class FitTests(unittest.TestCase):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         for broken in (page.replace("const base = ", "const missing = "),
                        page.replace("// END FIT USAGE", "// END MISSING"),
+                       page.replace("// END FIT MAINTENANCE", "// END MISSING"),
+                       page + '\n// BEGIN FIT MAINTENANCE\n',
                        page + '\nconst englishBase = "";\n'):
             with self.assertRaises(ValueError):
                 sync_prompts.render(broken)
@@ -201,6 +203,26 @@ class FitTests(unittest.TestCase):
             self.assertIn(f"{action} → {demo}", readme)
             for label in (action, demo):
                 self.assertIn(label, page)
+
+    def test_portable_and_private_formats_are_separate(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        engine = (ROOT / "scripts/maintenance.cjs").read_text(encoding="utf-8")
+        self.assertIn(engine, page)
+        self.assertEqual(sync_prompts.render(page.replace(engine, "stale\n")), page)
+        for key in ("goSettings", "goShare", "fileBefore", "fileAfter", "filePrefs", "prefOut"):
+            self.assertIn(f'id="{key}"', page)
+        self.assertIn("*.local.json", (ROOT / ".gitignore").read_text())
+
+    def test_site_contains_only_exact_builder_and_never_overwrites(self):
+        folder = self.root / "sample"
+        args = [sys.executable, "-I", "-B", ROOT / "scripts/build_site.py", folder]
+        subprocess.run(args, cwd=self.root, capture_output=True, check=True)
+        page = folder / "index.html"
+        self.assertEqual(list(folder.iterdir()), [page])
+        self.assertEqual(page.read_bytes(), (ROOT / "Codex-Fit.html").read_bytes())
+        page.write_text("keep")
+        self.assertNotEqual(subprocess.run(args, cwd=self.root, capture_output=True).returncode, 0)
+        self.assertEqual(page.read_text(), "keep")
 
     def test_version_mismatch_is_rejected(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")

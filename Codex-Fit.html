@@ -143,6 +143,68 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
  #usage .tasks td:first-child{font-weight:730}
  #usage .tasks td:last-child{border:0}
 }
+.tabs{max-width:920px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{padding:11px 6px}
+.manage .intro{font-size:16px;max-width:830px;color:#425875;margin:12px 0 16px}
+.manage .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.manage h2{line-height:1.28;font-size:22px}
+.manage h3{margin-top:16px;font-size:16px}
+.manage .bar{display:flex;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.manage .bar button{margin:0 10px 8px 0}
+.manage .note,.manage .instructions p{color:#485f78;font-size:15px;margin-top:10px}
+.manage .note:empty{margin:0}
+.manage .instructions{margin-top:14px}
+.manage .instructions summary{margin-bottom:0}
+.manage .instructions code{display:block;color:#1c3659;padding:12px 16px;background:#edf3fa;border-radius:10px;margin:6px 0 12px;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.manage .full{margin-top:16px}
+.manage .exampleTag,.manage .alert{background:#e5efff;border:1px solid #c5d9fa;color:#233f60;padding:13px 15px;border-radius:12px;font-size:15px;margin-top:12px}
+.manage .alert{background:#fff2d6;color:#6b400b;border-color:#efdaa8}
+.manage .summaryCard{background:#11243c;color:white;border:0}
+.manage .summaryCard .eyebrow{color:#c6ff6a}
+.manage .summaryCard h2{font-size:27px}
+.manage .summaryCard .note,.manage .summaryCard label{color:#c9d7e8}
+.manage .summaryCard .stat{display:flex;justify-content:space-between;font-size:15px;margin-top:13px;border-top:1px solid #34465c;padding-top:10px;color:#c9d7e8}
+.manage .summaryCard .stat strong{color:white;text-align:right;margin-left:10px}
+.manage .current{margin:16px 0 6px}
+.manage .current span{display:block;color:#c9d7e8;font-size:14px}
+.manage .current strong{display:block;font-size:20px;margin-top:3px}
+.manage .accent{background:#c6ff6a;color:#142339;border-color:#c6ff6a}
+.manage .accent:hover{background:#b4ed64}
+.manage .ghost{background:#213b57;color:#e5efff;border-color:#456182}
+.manage .ghost:hover{background:#2f4d70}
+.manage .bullets{padding:0 0 0 18px;font-size:15px;color:#354b65;margin:10px 0 0}
+.manage .bullets li{margin-top:9px}
+.manage .bullets li::marker{color:#207555}
+.manage .rows{margin:12px 0 4px;line-height:1.4;font-size:15px}
+.manage .rows>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:10px;border-bottom:1px solid #e1e9f2;padding:12px 0}
+.manage .rows .wide{grid-column:span 2}
+.manage .rows span{color:#39556f}
+.manage .rows .warn{color:#8e4a0f;font-weight:650}
+.manage .rows .good{color:#186348;font-weight:650}
+.manage label{display:block;font-size:15px;font-weight:650;color:#354e6d;margin:16px 0 5px}
+.manage select{font:inherit;width:100%;height:44px;background:white;border-radius:11px;border:1px solid #b6c8dc;padding:8px 12px;color:#1b3653}
+.manage select:focus-visible{outline:2px solid #2577cd;outline-offset:1px}
+.manage .card{overflow-wrap:anywhere}
+#sharePage #transferHelp{margin-top:5px}
+#settingsPage #diffTitle{font-size:26px}
+@media(max-width:800px){
+ .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .manage .duo{grid-template-columns:minmax(0,1fr)}
+ .manage .card{padding:19px 17px}
+ .manage .rows>div{grid-template-columns:minmax(0,1fr);gap:4px}
+ .manage .rows .wide{grid-column:auto}
+ .manage .duo h3{margin-top:0}
+}
+@media(max-width:400px){
+ .tabs button{font-size:13px;padding:10px 3px}
+ .manage .smallButton{padding:10px;font-size:14px}
+ .manage .card{padding:17px 14px}
+ .manage .summaryCard h2,#settingsPage #diffTitle{font-size:22px}
+ .manage .summaryCard .stat{flex-direction:column}
+ .manage .summaryCard .stat strong{margin:2px 0 0;text-align:left}
+}
+#discardPrefs{margin-top:12px}
+@media(max-width:350px){.tabs button{padding:9px 7px;line-height:1.28}}
 </style></head>
 <body><main>
 <header>
@@ -156,6 +218,8 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
 <nav class="tabs" aria-label="Codex Fit">
  <button id="goSetup" aria-pressed="true" aria-controls="setup" data-en="Build a prompt">Собрать запрос</button>
  <button id="goUsage" aria-pressed="false" aria-controls="usage" data-en="Compare usage">Сравнить расход</button>
+ <button id="goSettings" aria-pressed="false" aria-controls="settingsPage" data-en="Compare settings">Сравнить настройки</button>
+ <button id="goShare" aria-pressed="false" aria-controls="sharePage" data-en="Share preferences">Перенести выбор</button>
 </nav>
 <section id="setup">
 <h1 id="pageTitle"></h1><p id="lead"></p>
@@ -326,6 +390,127 @@ ID        1, 5000, 10000</pre></section>
   <p data-en="Only select local files you trust. Keep journals private. Reports contain numbers, status codes and task numbers. Clear the page when done.">Выбирайте только доверенные локальные файлы. Не публикуйте журналы. В отчёт попадут числа, статусы и номера задач. Закончив, очистите данные.</p>
  </details>
 </section>
+<section class="manage" id="settingsPage" hidden>
+ <h1 data-en="What changed in Codex?">Что изменилось в Codex?</h1>
+ <p class="intro" data-en="Compare two snapshots of the same profile or project. Select a snapshot from before an update and one from after. Your files stay on this device.">Сделайте два снимка одного профиля или проекта — до и после обновления. Выберите их ниже. Файлы останутся на этом устройстве.</p>
+ <div class="bar">
+  <button class="smallButton primary" id="demoSettings"></button>
+  <button class="smallButton" id="resetSettings" data-en="Clear data">Очистить данные</button>
+ </div>
+ <div id="snapEntry">
+  <details class="instructions">
+   <summary data-en="How to take a snapshot">Как сделать снимок</summary>
+   <p data-en="Open a terminal in the extracted ZIP folder. Use Python 3.11+ for MCP checks. Only include --check-version if you trust the installed Codex CLI. It runs codex --version.">Откройте терминал в распакованной папке. Для проверки MCP подойдёт Python 3.11+. Параметр --check-version запускает codex --version. Уберите его, если не доверяете установленному CLI.</p>
+   <h3 data-en="Windows · PowerShell">Windows · PowerShell</h3>
+   <code>py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version</code>
+   <h3>Linux · macOS · WSL</h3>
+   <code>python3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version</code>
+   <p data-en="After the update, run the same command with after.local.json. To check a single project, replace --check-version in both commands with --project and the quoted project folder. Use the same environment each time.">После обновления повторите команду с именем after.local.json. Для одного проекта в обеих командах замените --check-version на --project и путь к папке проекта в кавычках. Оба раза используйте одну среду.</p>
+   <p data-en="Keep snapshots private. They contain file and location fingerprints. If you have no earlier snapshot, save one now for next time.">Снимки содержат контрольные суммы файлов и отпечаток папки. Не пересылайте их. Если старого снимка нет, сохраните первый сейчас для следующего сравнения.</p>
+  </details>
+  <div class="duo">
+   <section class="card">
+    <h2 data-en="A · Before">A · До</h2>
+    <input type="file" id="fileBefore" accept=".json" hidden>
+    <div class="bar"><button class="smallButton" id="chooseBefore" data-en="Choose first snapshot">Выбрать первый снимок</button></div>
+    <p class="note" role="status" id="statusBefore"></p>
+   </section>
+   <section class="card">
+    <h2 data-en="B · After">B · После</h2>
+    <input type="file" id="fileAfter" accept=".json" hidden>
+    <div class="bar"><button class="smallButton" id="chooseAfter" data-en="Choose second snapshot">Выбрать второй снимок</button></div>
+    <p class="note" role="status" id="statusAfter"></p>
+   </section>
+  </div>
+  <details class="instructions" id="recordBox">
+   <summary data-en="Optional · Match a change record">Дополнительно · Сверить с записью об изменениях</summary>
+   <p data-en="Use the SHA256SUMS file for this change and this scope. Matching checksums confirm file contents only. No backups are opened.">Выберите SHA256SUMS для этой правки и области. Совпадение сумм подтверждает только содержимое файлов. Резервные копии не открываются.</p>
+   <input type="file" id="fileRecord" hidden>
+   <div class="bar"><button class="smallButton" id="chooseRecord" data-en="Choose SHA256SUMS">Выбрать SHA256SUMS</button>
+    <button class="smallButton" id="clearRecord" data-en="Remove record" hidden>Убрать запись</button></div>
+   <p class="note" id="statusRecord" role="status"></p>
+  </details>
+ </div>
+ <p class="exampleTag" id="settingsExample" data-en="Example · Fictional profile after an update. One rule edit matches the record. Check the two identical MCP entries separately." hidden>Пример · Вымышленный профиль после обновления. Одна правка совпала с записью. Две одинаковые записи MCP нужно проверить отдельно.</p>
+ <p class="alert" role="alert" id="settingsError" hidden></p>
+ <div id="diffView" hidden>
+  <div class="duo">
+   <section class="card summaryCard">
+    <div class="eyebrow" id="diffScope"></div>
+    <h2 id="diffTitle" aria-live="polite"></h2>
+    <div id="diffStats"></div>
+   </section>
+   <section class="card"><h2 data-en="What to check first">Что проверить сначала</h2>
+    <ul class="bullets" id="diffHints"></ul>
+   </section>
+  </div>
+  <section class="card full">
+   <h2 data-en="Files and checksums">Файлы и контрольные суммы</h2>
+   <div id="fileDiff" class="rows"></div>
+   <p class="note" data-en="A match means both file versions agree with the record. The snapshots cannot identify who made a change. No file is restored or removed.">При совпадении обе версии файла соответствуют записи. По снимкам нельзя установить автора правки. Страница ничего не восстанавливает и не удаляет.</p>
+  </section>
+  <section class="card full">
+   <h2 data-en="Commands and skills">Команды и навыки</h2>
+   <div id="toolsDiff" class="rows"></div>
+   <p class="note" data-en="Command visibility can change with PATH. Skill counts cover complete scans of the listed folders. Verify actual use in a fresh chat.">Команда может исчезнуть из-за смены PATH. Число навыков показано только для полностью проверенных папок. Применение в чате проверяйте отдельно.</p>
+  </section>
+ </div>
+</section>
+<section class="manage" id="sharePage" hidden>
+ <h1 data-en="Share a task with a teammate">Передайте задачу коллеге</h1>
+ <p class="intro" data-en="Share a small file with a task and the kind of reply you want. The recipient checks their own computer and decides what to change.">В файле будут только задача и формат ответа. На другом компьютере Codex заново проверит настройки и предложит план.</p>
+ <div class="duo">
+  <section class="card summaryCard">
+   <div class="eyebrow" data-en="On your computer">На вашем компьютере</div>
+   <h2 data-en="Save my choice">Сохранить мой выбор</h2>
+   <div class="current"><span data-en="From the builder">Из конструктора</span><strong id="myChoice"></strong></div>
+   <label for="answerStyle" data-en="Reply format">Формат ответа</label>
+   <select id="answerStyle"><option value="short" data-en="Short plan">Короткий план</option><option value="steps" data-en="Steps with explanations">Шаги с пояснениями</option></select>
+   <div class="bar">
+    <button id="savePrefs" class="smallButton accent" data-en="Save choice · JSON">Скачать файл · JSON</button>
+    <button id="changeChoice" class="smallButton ghost" data-en="Change task">Сменить задачу</button>
+   </div>
+   <p class="note" data-en="No snapshots, paths, commands, permissions, keys or free text are included.">В файл не попадут снимки, пути, команды, разрешения, ключи и текст из полей.</p>
+  </section>
+  <section class="card">
+   <div class="eyebrow" data-en="On the receiving computer">На другом компьютере</div>
+   <h2 data-en="Open a shared choice">Открыть файл от коллеги</h2>
+   <p class="note" data-en="Choose a Codex Fit preferences file. You will see the difference before copying anything. Your builder stays as you left it.">Выберите полученный файл или откройте пример. Сравните задачи, прежде чем копировать запрос. Ваш выбор в конструкторе сохранится.</p>
+   <input id="filePrefs" type="file" accept=".json" hidden>
+   <div class="bar">
+    <button class="smallButton primary" id="choosePrefs" data-en="Choose preferences">Выбрать файл</button>
+    <button class="smallButton" id="demoPrefs" data-en="Try an example">Посмотреть пример</button>
+   </div>
+   <p id="statusPrefs" role="status" class="note"></p>
+   <button id="discardPrefs" class="smallButton" data-en="Close preview" hidden>Закрыть просмотр</button>
+  </section>
+ </div>
+ <div class="alert" id="prefsError" role="alert" hidden></div>
+ <section class="card full" id="prefsPreview" hidden>
+  <h2 id="previewHeading"></h2>
+  <div id="prefDiff" class="rows"></div>
+  <div class="duo">
+   <div>
+    <label for="localScope" data-en="Where do you want to check?">Что проверить на этом компьютере?</label>
+    <select id="localScope">
+     <option value="global" data-en="My profile only">Только мой профиль</option>
+     <option value="project" data-en="This project only">Только этот проект</option>
+     <option value="both" data-en="Profile and project separately">Профиль и проект отдельно</option>
+    </select>
+   </div>
+   <div><h3 data-en="Report only">Только отчёт</h3>
+    <p class="note" id="transferHelp"></p></div>
+  </div>
+  <div class="bar"><button id="copyPrefs" class="smallButton primary" data-en="Copy check prompt">Скопировать запрос для проверки</button>
+   <button id="keepLocal" class="smallButton" data-en="Keep my choice">Оставить мой выбор</button>
+  </div>
+  <p id="transferStatus" class="note" role="status"></p>
+  <details id="prefReview" class="instructions">
+   <summary id="prefReviewTitle" data-en="Review the full prompt">Посмотреть весь запрос</summary>
+   <textarea id="prefOut" readonly rows="10" aria-labelledby="prefReviewTitle" spellcheck="false"></textarea>
+  </details>
+ </section>
+</section>
 <footer id="privacy"></footer>
 </main><script>
 const base = "# Codex Fit v0.9.0 · настройка локального Codex\n\nВ длинном чате или после сжатия повтори цель, границы и одобренные пункты. Если потерял инструкцию, решение или запись отката, приостанови правки и уточни недостающее. Отвечай на языке пользователя. Не сохраняй запрос в правилах. Без указанного режима дай только отчёт.\n\n- **Только отчёт.** Стоп после плана. Никаких записей, установок, тестов или предложений применить правки.\n- **Без установок.** Только одобренные правки настроек. Запрещены пакетные менеджеры (npm, pip, cargo и аналоги), install/update даже для имеющихся пакетов, автоустановка, загрузчики, скачивания и изменения PATH. Не предлагай делать это вручную.\n- **С установками.** Каждую согласуй отдельно.\n\n## 1. Область\n\nЕсли область или папка неясна, уточни. Не создавай AGENTS.override.md без крайней необходимости и явного согласия. Объясни, какие правила он перекроет.\n\n- **Глобально.** Только профиль CODEX_HOME (обычно ~/.codex). Проверь личный config.toml и первый непустой файл из AGENTS.override.md и AGENTS.md. Если оба пусты или отсутствуют, предложи AGENTS.md при необходимости. Проекты не открывай.\n- **Только этот проект.** Сверь правила от корня до рабочей папки, включая override и запасные имена. Общие правила проекта пиши в активный файл корня. Учитывай .codex/config.toml только в доверенном проекте. Не меняй доверие, профиль, PATH, общие пакеты и другие проекты. В выбранном проекте смотри имена манифестов и расширения. Содержимое манифестов — только с отдельного разрешения. Пропускай ссылки, зависимости и сборки. Не запускай код при осмотре. По .ts нельзя отличить сервер от интерфейса. Если данных мало, уточни задачу.\n- **Оба.** Примени каждый пункт выше к своей области. Раздели планы, согласие и откат. Исключи повторы и пункты с неодобренными зависимостями.\n\n## 2. Что уже есть\n\nЕсли разрешено, выполни `codex --version` в выбранной среде. Версию приложения уточни отдельно. Если команды запрещены, CLI недоступен, команда не удалась или версия нужного клиента неизвестна, объясни причину и пропусти зависящие от версии советы. Остановись на шаге 3 без правок и установок в любом из этих случаев.\n\nОриентир — CLI 0.172.0-alpha.2 на Linux, 2026-12-21. При отличиях сверь функции со справкой и документацией OpenAI. Неподтверждённое пропусти. Не подгоняй версию.\n\nПроверь среду (хост, WSL, контейнер, SSH, облако), ОС, архитектуру, оболочку, CPU, память, диск и команды. Для правил, навыков и MCP различай наличие, видимость в чате и успешное применение. Настройки читай точечно. Если дан отчёт profile.py, сверь область и источник подсказки next_check.\n\nНе раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам. Не повышай права, не ослабляй песочницу и подтверждения. Не подключай платные API. Не запускай другие сеансы модели без согласия.\n\n## 3. Покажи план\n\n1. Область, режим и что останется без изменений.\n2. «Версия клиента — … · Отличия от проверенной — …». Укажи источник и проверенные факты. При нехватке данных напиши «не проверено» и почему. Не выдавай ориентир за установленную версию.\n3. Один первый шаг для задачи. Объясни причину, проверку и отмену. Если имеющихся средств хватает, оставь настройки как есть.\n\nПри повторной настройке сверь, что уже есть и что изменилось. Сохрани местные правки. Совпадение назначений само по себе не повод удалять инструмент.\n\nСначала оцени доступный поиск, парсеры и тесты. При нехватке памяти предпочитай разовые команды. Для установки обоснуй пользу, нагрузку, права и сеть. Для MCP выясни, что запускается, какие файлы доступны и куда уходят данные. При сомнениях отложи подключение.\n\nОстановись, если правки не нужны, выбран «Только отчёт» или версия неизвестна. Согласие не снимает ограничений.\n\n## 4. Примени только выбранное\n\n**Нет проверенного отката — оставь настройки как есть.** Покажи только обезличенный diff в чате без записи на диск. Если и он раскрывает данные, опиши разницу словами. Не выбирай историю версий за пользователя. Не применяй git stash, reset, clean и восстановление поверх файла.\n\nПредложи способ отката и дождись выбора. До правок зафиксируй исходный результат. Для каждой области проверь, что можно вернуть все затронутые файлы с незакоммиченными изменениями и отменить установки.\n\nВ приватной папке вне проекта сохрани changes.md с версией инструкции, областью, выбором, путями без личных данных, версиями программ и шагами отмены. В SHA256SUMS внеси исходные суммы SHA-256. Для правил и config.toml используй строки вида `\u003csha256>  before/AGENTS.md` и `\u003csha256>  after/AGENTS.md` с точным именем файла. Для отсутствующей версии вместо суммы укажи `missing`. Сохрани обратимые фрагменты без секретов и полных конфигураций. Если создать и проверить запись нельзя, остановись на diff. Не придумывай исходные суммы.\n\nСохрани прежние правила и механизм обновления. В режиме с установками проверь источник, подлинность, версию, совместимость и лицензию. Не запускай скрипты по ссылкам. Не меняй глобальные Git-хуки. Не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. Общие настройки проверь в двух пустых папках одного профиля, местные — в проекте и вне него. При сбое отмени только свою проблемную правку, если суммы совпали.\n\nЕсли согласован новый чат, проверь правило без подсказки. Укажи пробелы. Сравни точность, время, вызовы и размер ответа. Токены сравнивай по счётчикам на одинаковых задачах, моделях и настройках без двойного учёта кеша и рассуждений. Сверь факт применения инструмента и результат отдельно. Без счётчиков напиши «Токены не измерялись».\n\nПосле каждой правки или отмены обнови запись. Сверь исходные и итоговые суммы всех файлов. В конце укажи по каждой области путь к папке отката через ~ или %USERPROFILE%, способ проверки и отмены. Если правок не было, так и скажи.\n\n## Откат по просьбе пользователя\n\nСверь запуск, область, запись, суммы и зависимости. Если хеш копии или текущего файла не совпал, остановись. Покажи безопасные различия и согласуй новый план. Не перезаписывай файл. После согласования отмени только свои правки. Сохрани последующие изменения, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй. Проверь обе папки и обнови запись.\n\n**Перед применением подтверди в чате** — 1. Область. 2. Что работает. 3. Что выбрано. Не спрашивай дважды. Нужны и согласие, и проверенный способ отката. После правок дай путь к папке отката.\n";
@@ -465,7 +650,7 @@ let view='issue',mode='read',scope='global',lang='ru';
 const selectedByView={issue:0,task:0};
 const choices=[];
 const local=(ru,en)=>lang==='en'?en:ru;
-function selectedGuide(){
+function selectedGuide(scope,mode){
  const full=local(base,englishBase);
  const guide=mode==='read'?full.split('\n## 4.')[0].trimEnd():full;
  // Only omit named alternatives. All shared safety checks stay verbatim.
@@ -481,13 +666,38 @@ function selectedGuide(){
  }
  return guide.split('\n').filter(line=>!omit.some(label=>line.startsWith('- **'+label+'.** '))).join('\n');
 }
+function makePlan(scope,mode,c,extra=[]){
+ const area=local(ruScopes,enScopes)[scope], read=mode==='read';
+ const task=read?local('Только отчёт. Ничего не меняй. Остановись после плана. Не предлагай применить его.',
+  'Report only. Make no changes. Stop after the plan. Do not offer to apply it.'):
+  mode==='settings'?local('Без установок. Только одобренные настройки. Не запускай npm, pip, cargo и другие пакетные менеджеры. Никаких install/update, скачиваний или изменений PATH.',
+  'No installs. Approved settings only. Do not run npm, pip, cargo or other package managers. No install/update commands, downloads or PATH changes.'):
+  local('Сначала покажи план. После моего согласия примени только выбранные пункты. Каждую установку согласуй отдельно.',
+        'Show a plan first. Apply only the items I approve. Get separate approval for each install.');
+ const record=read?local('Не создавай файлы, резервные копии или папки для отката.',
+  'Do not create files, backups or rollback folders.'):
+  local('Нет версии клиента — только отчёт. Нет проверенного отката — только безопасный diff в чате. Файлы не трогай.',
+   'Unknown client version? Stop at the report. No verified rollback? Show only a redacted diff in chat. Leave files untouched.');
+ const focus=read?local('Включи в отчёт план этих проверок, без их запуска.','Describe these checks without running them.'):
+  local('После согласования проверь на безопасном примере. ','After approval, use a safe sample. ')+area.check;
+ const guide=selectedGuide(scope,mode);
+ const stop=local('Стоп после плана. Никаких правок, установок, тестов или запроса согласия.',
+   'Stop after the plan. No edits, installs, tests or requests for approval.');
+ const ending=read?stop:mode==='settings'?local('Без установок, скачиваний и обновлений, в том числе автоматических.',
+   'No installs, downloads or updates, including automatic ones.'):'';
+
+ const version=guide.split(' ')[3];
+ const output=[local('Помоги мне настроить Codex. Режим «'+area.title+'». ','Help me set up Codex. Scope — '+area.title+'. ')+task,
+  area.request,record,...extra,local('Задача — ','Task — ')+c[0]+'. '+focus,...c[4].map(t=>'- '+t+(t.endsWith('?')?'':'.')),'',guide,...(ending?['',ending]:[])].join('\n');
+ return {output,version,task,record};
+}
 function render(){
  const cases=view==='issue'?local(ruIssues,enIssues):local(ruCases,enCases);
- const selected=selectedByView[view], c=cases[selected], read=mode==='read', area=local(ruScopes,enScopes)[scope];
+ const selected=selectedByView[view], c=cases[selected], area=local(ruScopes,enScopes)[scope];
  document.documentElement.lang=lang;
  el('feedback').textContent='';
  document.title=local('Codex Fit · Подбор инструментов','Codex Fit · Setup guide');
- usagePage.translate();
+ translatePage();
  Object.entries(labels[lang]).forEach(([id,value])=>{el(id).textContent=value});
  choices.forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(selected===i));
@@ -505,30 +715,10 @@ function render(){
   const line=document.createElement('div'),mark=document.createElement('span');
   mark.className='check';mark.textContent='→';line.append(mark,t);preview.append(line);
  });
- const task=read?local('Только отчёт. Ничего не меняй. Остановись после плана. Не предлагай применить его.',
-  'Report only. Make no changes. Stop after the plan. Do not offer to apply it.'):
-  mode==='settings'?local('Без установок. Только одобренные настройки. Не запускай npm, pip, cargo и другие пакетные менеджеры. Никаких install/update, скачиваний или изменений PATH.',
-  'No installs. Approved settings only. Do not run npm, pip, cargo or other package managers. No install/update commands, downloads or PATH changes.'):
-  local('Сначала покажи план. После моего согласия примени только выбранные пункты. Каждую установку согласуй отдельно.',
-        'Show a plan first. Apply only the items I approve. Get separate approval for each install.');
- const record=read?local('Не создавай файлы, резервные копии или папки для отката.',
-  'Do not create files, backups or rollback folders.'):
-  local('Нет версии клиента — только отчёт. Нет проверенного отката — только безопасный diff в чате. Файлы не трогай.',
-   'Unknown client version? Stop at the report. No verified rollback? Show only a redacted diff in chat. Leave files untouched.');
+ const {output,version,record,task}=makePlan(scope,mode,c);
  el('scopeGuard').textContent=area.request;
  el('scopeHint').textContent=task;
  el('recordHint').textContent=record;
- const focus=read?local('Включи в отчёт план этих проверок, без их запуска.','Describe these checks without running them.'):
-  local('После согласования проверь на безопасном примере. ','After approval, use a safe sample. ')+area.check;
- const guide=selectedGuide();
- const stop=local('Стоп после плана. Никаких правок, установок, тестов или запроса согласия.',
-   'Stop after the plan. No edits, installs, tests or requests for approval.');
- const ending=read?stop:mode==='settings'?local('Без установок, скачиваний и обновлений, в том числе автоматических.',
-   'No installs, downloads or updates, including automatic ones.'):'';
-
- const version=guide.split(' ')[3];
- const output=[local('Помоги мне настроить Codex. Режим «'+area.title+'». ','Help me set up Codex. Scope — '+area.title+'. ')+task,
-  area.request,record,local('Задача — ','Task — ')+c[0]+'. '+focus,...c[4].map(t=>'- '+t+(t.endsWith('?')?'':'.')),'',guide,...(ending?['',ending]:[])].join('\n');
  el('out').value=output;
  const size=Array.from(output).length.toLocaleString(lang);
  el('meta').textContent='Codex Fit '+version+' · '+size+local(' символов · Только выбранные разделы',' characters · Selected sections only');
@@ -543,13 +733,17 @@ document.querySelectorAll('.view').forEach(b=>b.onclick=()=>{view=b.dataset.view
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
 document.querySelectorAll('.scope').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;render()});
 document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;render()});
-el('copy').onclick=async()=>{
+async function copyText(field,review,button){
  let ok=false;
- try{await navigator.clipboard.writeText(el('out').value);ok=true}catch{
-  const open=el('review').open;el('review').open=true;el('out').focus();el('out').select();
+ try{await navigator.clipboard.writeText(el(field).value);ok=true}catch{
+  const open=el(review).open;el(review).open=true;el(field).focus();el(field).select();
   try{ok=document.execCommand('copy')}catch{}
-  if(ok){el('review').open=open;el('copy').focus()}
+  if(ok){el(review).open=open;el(button).focus()}
  }
+ return ok;
+}
+el('copy').onclick=async()=>{
+ const ok=await copyText('out','review','copy');
  el('status').textContent=ok?local('Запрос скопирован. Вставьте его в локальный Codex.','Copied. Paste the prompt in your local Codex chat.'):
   local('Текст выделен. Нажмите Ctrl+C или ⌘C либо скачайте файл.','Text selected. Press Ctrl+C or ⌘C, or save the file.');
 };
@@ -1006,10 +1200,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = FitMainten
 // END FIT MAINTENANCE
 // The comparison never contributes file data or metadata to the setup prompt.
 const usagePage = (() => {
- const words = Array.from(document.querySelectorAll('[data-en]'), n => [n,n.textContent,n.dataset.en]);
  const sides = ['A','B'];
  const picked = {A:null,B:null};
- let preview=false, report=null, active=false;
+ let preview=false, report=null;
  const metricNames=[
   ['total','Ввод + вывод','Input + output'],['input','Ввод','Input'],
   ['cached','Из него кеш','Of it cached'],['uncached','Ввод без кеша','Uncached input'],
@@ -1216,19 +1409,6 @@ const usagePage = (() => {
   }
   update();
  }
- function translate(){
-  el('goSetup').setAttribute('aria-pressed',String(!active));
-  el('goUsage').setAttribute('aria-pressed',String(active));
-  el('setup').hidden=active;
-  el('usage').hidden=!active;
-  for(const [n,ru,en] of words)n.textContent=local(ru,en);
-  if(active){
-   document.title=local('Codex Fit · Сравнить расход','Codex Fit · Compare usage');
-   update();
-  }
- }
- el('goSetup').onclick=()=>{active=false;render()};
- el('goUsage').onclick=()=>{active=true;translate()};
  el('tryDemo').onclick=()=>{preview=!preview;update()};
  for(const s of sides){
   el('pick'+s).onclick=()=>el('file'+s).click();
@@ -1246,13 +1426,230 @@ const usagePage = (() => {
  };
  el('saveUsage').onclick=()=>{
   if(!report)return;
-  const data=JSON.stringify({demo:preview,...report},null,2);
-  const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([data],{type:'application/json;charset=utf-8'}));
-  link.download=preview?'Codex-Fit-example.json':'Codex-Fit-report.json';
-  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  downloadJSON(preview?'Codex-Fit-example.json':'Codex-Fit-report.json',{demo:preview,...report});
  };
- return {translate};
+ return {update};
 })();
+function downloadJSON(name,data){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
+ link.download=name;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+// Files are decoded locally. A new selection or reset invalidates every pending read for that slot.
+const maintenancePage = (() => {
+ const fit=FitMaintenance;
+ const picked={};
+ let sample=false;
+ const limits={Before:65536,After:65536,Record:16384,Prefs:1024};
+ const errors={
+  size:['Слишком большой файл. Выберите файл нужного типа.','File too large. Check the file type.'],
+  snapshot:['Нужен снимок *.local.json, созданный scripts/snapshot.py.','Choose a *.local.json snapshot created by scripts/snapshot.py.'],
+  scope:['Профиль и проект сравниваются отдельно. Выберите два снимка одной области.','Compare two snapshots of the same scope. A profile and a project are separate.'],
+  location:['Папки или системы различаются. Проверьте профиль, проект и среду Windows или WSL.','Different folders or systems. Check your profile, project and Windows or WSL environment.'],
+  order:['Первый снимок новее второго. Поменяйте файлы местами.','The first snapshot is newer. Swap the files.'],
+  record:['Нужны пары сумм before и after для AGENTS.md, AGENTS.override.md или config.toml. Проверьте запись или уберите её.','Use before and after pairs for AGENTS.md, AGENTS.override.md or config.toml. Check or remove the record.'],
+  preference:['Выберите файл Codex-Fit-preferences.json без дополнительных полей.','Choose a Codex-Fit-preferences.json file without extra fields.'],
+  format:['Не удалось прочитать файл. Проверьте формат и кодировку UTF-8.','Could not read the file. Check the format and UTF-8 encoding.']
+ };
+ const errorText=key=>local(...(Object.prototype.hasOwnProperty.call(errors,key)?errors[key]:errors.format));
+ const yes=(id,visible)=>{el(id).hidden=!visible};
+ const text=(id,value)=>{el(id).textContent=value};
+ const showError=(id,key)=>{yes(id,!!key);text(id,key?errorText(key):'')};
+ function part(tag,value,cls=''){
+  const item=document.createElement(tag);item.textContent=value;item.className=cls;return item;
+ }
+ function row(id,label,value,note,cls=''){
+  const line=document.createElement('div');
+  line.append(part('strong',label),part('span',value,note===undefined?'wide':''));
+  if(note!==undefined)line.append(part('span',note,cls));
+  el(id).append(line);
+ }
+ function stat(label,detail){
+  const block=document.createElement('div');block.className='stat';
+  block.append(part('span',label),part('strong',detail));el('diffStats').append(block);
+ }
+ function renderDiff(a,b,receipt){
+  const r=fit.compare(a,b,receipt);
+  const unknown=local('Не проверено','Unchecked');
+  const scopeText=a.scope==='global'?local('Профиль','Profile'):local('Проект','Project');
+  const system=a.system==='Darwin'?'macOS':a.system==='other'?local('Другая ОС','Other OS'):a.system;
+  text('diffScope',scopeText+' · '+system+' · '+a.time.slice(0,10)+' → '+b.time.slice(0,10));
+  text('diffTitle',r.mismatch?local('Суммы не подтверждены','Check the file hashes'):
+   r.changed?local('Настройки изменились','Changes detected'):
+   local('В доступных данных изменений нет','No change in comparable data'));
+  const pair=(x,y)=>(x==null?'—':x)+' → '+(y==null?'—':y);
+  const rule=s=>s.candidate==='unknown'?unknown:s.candidate||local('Нет','None');
+  const hint=(ru,en)=>el('diffHints').append(part('li',local(ru,en)));
+  for(const id of ['diffStats','diffHints','fileDiff','toolsDiff'])text(id,'');
+  if(a.scope==='global')stat(local('Версия CLI','CLI version'),pair(a.version,b.version));
+  stat(local('Изменено файлов','Files changed'),String(r.changes));
+  stat(local('MCP включены','MCP enabled'),pair(a.mcp&&a.mcp.enabled,b.mcp&&b.mcp.enabled));
+  stat(local('MCP выключены','MCP disabled'),pair(a.mcp&&a.mcp.disabled,b.mcp&&b.mcp.disabled));
+  if(r.mismatch)hint('Остановите откат. Сверьте обе суммы и сохраните последующие правки.','Pause rollback. Check both hashes and preserve later edits.');
+  if(r.incomplete)hint('Часть данных недоступна. Прочерк означает, что сравнить значение не удалось.','Some checks are incomplete. A dash means the value was unavailable.');
+  if(r.duplicates.length){
+   const list=r.duplicates.slice(0,4).map(group=>group.slice(0,8).join(', ')+(group.length>8?' …':'')).join(' / ')+(r.duplicates.length>4?' …':'');
+   hint('В config.toml одинаково настроены записи MCP под номерами '+list+'. Проверьте, для чего нужна каждая.',
+    'Enabled MCP definitions match at positions '+list+' in config.toml. Check what each one does before disabling it.');
+  }
+  if(a.candidate!==b.candidate)hint('Изменился выбор файла правил. Проверьте, какой текст доходит до нового чата.',
+    'A different rules file may be selected. Check which instructions reach a new chat.');
+  if(r.lost.length)hint('Проверьте PATH в том же терминале. Исчезновение команды не доказывает удаление программы.',
+   'Check PATH in the same terminal. A missing command does not prove that the program was removed.');
+  if(r.updated)hint('Версия CLI изменилась. Повторите привычную задачу в новом чате и сравните результат.',
+   'The CLI version changed. Repeat a familiar task in a new chat and compare the result.');
+  else if(a.scope==='global'&&(!a.version||!b.version))hint('Версии CLI не сопоставлены. Их можно записать с --check-version.',
+   'CLI versions could not be compared. Capture them with --check-version.');
+  if(!el('diffHints').children.length)hint('Проверьте, работает ли привычная задача в новом чате. По снимку видно только состояние на диске.',
+    'Try a familiar task in a new chat. A snapshot only shows the state on disk.');
+  if(a.scope==='project')hint('Проверена одна папка. Загрузка настроек проекта зависит от доверия и текущего каталога.',
+   'This checks one folder. Project settings also depend on trust and the working directory.');
+  const states={added:['Появился','Added'],removed:['Исчез','Missing now'],edited:['Изменён','Edited'],
+    same:['Без изменений','Unchanged'],unknown:['Не проверен','Unchecked']};
+  const notes={match:['Обе суммы совпали','Both versions match'],none:['Нет записи о правке','No change record'],
+    baseline:['До правки другая сумма','Original differs'],drift:['Итог отличается от записи','Result differs from record'],
+    unknown:['Сверка невозможна','Cannot verify']};
+  for(const f of r.files){
+   const name=f.name==='config.toml'&&a.scope==='project'?'.codex/config.toml':f.name;
+   const same=f.state==='same',missing=same&&a.files[f.name]==='missing';
+   row('fileDiff',name,missing?local('Нет в обоих','Absent in both'):local(...states[f.state]),
+     same&&f.proof==='none'?'—':local(...notes[f.proof]),f.proof==='match'?'good':f.proof==='none'?'':'warn');
+  }
+  row('fileDiff',local('Файл правил на диске','Rules candidate on disk'),pair(rule(a),rule(b)));
+  const list=items=>items.length?items.join(', '):local('Нет','None');
+  row('toolsDiff',local('Видны в обоих снимках','Visible in both'),list(r.kept));
+  row('toolsDiff',local('Стали видны','Newly visible'),list(r.added));
+  row('toolsDiff',local('Больше не видны','No longer visible'),list(r.lost));
+  const places={project:['Навыки проекта','Project skills'],user:['Личные навыки','User skills'],profile:['Навыки профиля','Profile skills']};
+  for(const key of Object.keys(a.skills))row('toolsDiff',local(...places[key]),pair(a.skills[key],b.skills[key]));
+  yes('diffView',true);
+ }
+ function diff(){
+  yes('snapEntry',!sample);yes('settingsExample',sample);yes('resetSettings',!sample);
+  text('demoSettings',sample?local('К своим снимкам','Back to my snapshots'):local('Посмотреть пример','Try an example'));
+  yes('diffView',false);yes('clearRecord',!!picked.Record);showError('settingsError',null);
+  if(sample){renderDiff(...fit.demo());return}
+  let blocked=false;
+  for(const side of ['Before','After','Record']){
+   const slot=picked[side];
+   const snap=slot&&slot.data;
+   const hint=side==='Record'?'SHA256SUMS':'*.local.json';
+   const label=!slot?hint:slot.error?errorText(slot.error):!snap?local('Чтение…','Reading…'):
+     side==='Record'?local('Пар в записи · ','Recorded pairs · ')+snap.size:
+     (snap.scope==='global'?local('Профиль','Profile'):local('Проект','Project'))+' · '+snap.time.slice(0,16).replace('T',' ')+' UTC';
+   text('status'+side,label);
+   if(!snap&&(slot||side!=='Record'))blocked=true;
+  }
+  if(blocked)return;
+  try {renderDiff(picked.Before.data,picked.After.data,picked.Record&&picked.Record.data)}
+  catch(e){showError('settingsError',e.message)}
+ }
+ const scenario=()=>fit.choices[view][selectedByView[view]];
+ function item(id){
+  const pos=fit.choices.issue.indexOf(id);
+  return pos===-1?local(ruCases,enCases)[fit.choices.task.indexOf(id)]:local(ruIssues,enIssues)[pos];
+ }
+ const styleName=k=>k==='short'?local('Короткий план','Short plan'):local('Шаги с пояснениями','Steps with explanations');
+ function share(){
+  const slot=picked.Prefs, data=slot&&slot.data;
+  text('myChoice',item(scenario())[0]);
+  showError('prefsError',slot&&slot.error);
+  yes('prefsPreview',!!data);yes('discardPrefs',!!slot);
+  text('transferStatus','');el('prefOut').value='';text('prefDiff','');
+  text('statusPrefs',!slot?'Codex-Fit-preferences.json':slot.error?'':!data?local('Чтение…','Reading…'):
+   slot.demo?local('Пример · Журналы и данные','Example · Logs and data'):local('Выбор загружен для просмотра','Choice loaded for preview'));
+  if(!data)return;
+  const localStyle=el('answerStyle').value;
+  const same=scenario()===data.scenario && localStyle===data.detail;
+  text('previewHeading',same?local('Выбор совпадает','The choices match'):local('Сравните два варианта','Compare both choices'));
+  row('prefDiff',local('У вас','Yours'),item(scenario())[0],styleName(localStyle));
+  const c=item(data.scenario);
+  row('prefDiff',local('В файле','Shared'),c[0],styleName(data.detail),'good');
+  const where=el('localScope').value;
+  const extra=[
+   local('Получен только выбор задачи. Заново проверь этот компьютер в указанной области. Сравни с тем, что уже есть. Отметь совпадения и отличия. Не дублируй инструменты и сохрани местные правки.',
+    'Only a task preference was shared. Recheck this computer within the selected scope. Compare with the existing setup. Show matches and differences, avoid duplicates and preserve local edits.'),
+   data.detail==='short'?local('Дай короткий план с одной проверкой.','Give a short plan with one check.'):
+    local('Объясни каждый шаг плана и способ проверки.','Explain each step and how to verify it.')
+  ];
+  el('prefOut').value=makePlan(where,'read',c,extra).output;
+  text('transferHelp',(where==='global'?local('Откройте пустую папку. ','Open an empty folder. '):
+    local('Откройте свой проект. ','Open your project. '))+
+    local('Вставьте запрос в локальный чат Codex. После отправки Codex проверит настройки без правок. Запрос расходует лимит.',
+          'Paste into a local Codex chat. Sending it uses your allowance and requests a fresh check without edits.'));
+ }
+ function reset(key){delete picked[key];el('file'+key).value=''}
+ async function choose(key){
+  const input=el('file'+key),file=input.files[0];
+  if(!file)return;
+  input.value='';
+  const slot={};
+  picked[key]=slot;
+  const paint=key==='Prefs'?share:diff;
+  paint();
+  try{
+   if(file.size>limits[key])throw new Error('size');
+   const raw=await file.arrayBuffer();
+   if(picked[key]!==slot)return;
+   const content=new TextDecoder('utf-8',{fatal:true}).decode(raw);
+   slot.data=key==='Prefs'?fit.readPreferences(content):key==='Record'?fit.readRecord(content):fit.readSnapshot(content);
+  }catch(e){
+   if(picked[key]!==slot)return;
+   slot.error=e.message==='size'?'size':key==='Prefs'?'preference':key==='Record'?'record':'snapshot';
+  }
+  paint();
+ }
+ for(const key of Object.keys(limits)){
+  el('choose'+key).onclick=()=>el('file'+key).click();
+  el('file'+key).onchange=()=>choose(key);
+ }
+ el('demoSettings').onclick=()=>{sample=!sample;diff()};
+ el('resetSettings').onclick=()=>{
+  ['Before','After','Record'].forEach(reset);el('recordBox').open=false;
+  for(const id of ['diffStats','diffHints','diffScope','diffTitle','fileDiff','toolsDiff'])text(id,'');
+  diff();
+ };
+ el('clearRecord').onclick=()=>{reset('Record');diff()};
+ el('answerStyle').value='short';el('localScope').value='global';
+ el('answerStyle').onchange=share;el('localScope').onchange=share;
+ el('savePrefs').onclick=()=>{
+  const data=fit.preferences(scenario(),el('answerStyle').value);
+  downloadJSON('Codex-Fit-preferences.json',data);
+ };
+ el('changeChoice').onclick=()=>navigate('setup');
+ el('demoPrefs').onclick=()=>{picked.Prefs={demo:true,data:fit.preferences('logs','steps')};share()};
+ el('discardPrefs').onclick=()=>{reset('Prefs');el('prefReview').open=false;share()};
+ el('keepLocal').onclick=()=>{el('discardPrefs').click();navigate('setup')};
+ el('copyPrefs').onclick=async()=>{
+  if(!picked.Prefs||!picked.Prefs.data||!el('prefOut').value)return;
+  const previous=el('prefOut').value;
+  const ok=await copyText('prefOut','prefReview','copyPrefs');
+  if(previous===el('prefOut').value)text('transferStatus',ok?
+   local('Скопировано. Вставьте в новый чат Codex.','Copied. Paste into a fresh Codex chat.'):
+   local('Текст выделен. Нажмите Ctrl+C или ⌘C.','Text selected. Press Ctrl+C or ⌘C.'));
+ };
+ return {diff,share};
+})();
+const words = Array.from(document.querySelectorAll('[data-en]'), n => [n,n.textContent,n.dataset.en]);
+const pages={setup:'goSetup',usage:'goUsage',settingsPage:'goSettings',sharePage:'goShare'};
+let activePage='setup';
+function translatePage(){
+ for(const [id,button] of Object.entries(pages)){
+  el(id).hidden=id!==activePage;
+  el(button).setAttribute('aria-pressed',String(id===activePage));
+ }
+ for(const [n,ru,en] of words)n.textContent=local(ru,en);
+ if(activePage==='setup')return;
+ document.title='Codex Fit · '+el(pages[activePage]).textContent;
+ if(activePage==='usage')usagePage.update();
+ if(activePage==='settingsPage')maintenancePage.diff();
+ if(activePage==='sharePage')maintenancePage.share();
+}
+function navigate(id){
+ activePage=id;
+ if(id==='setup')render();else translatePage();
+}
+for(const [id,button] of Object.entries(pages))el(button).onclick=()=>navigate(id);
 render();
 </script></body></html>
