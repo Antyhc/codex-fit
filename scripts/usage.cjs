@@ -1,0 +1,276 @@
+// Shared by the offline page and the optional Node CLI. No file or network access.
+const FitUsage = (() => {
+  "use strict";
+  const maxBytes = 16 * 1024 * 1024;
+  const limit = 1e12;
+  const measures = ["input", "cached", "uncached", "output", "reasoning", "total",
+                    "duration_ms", "calls", "reads", "repeats"];
+  const fields = ["version", "model", "effort", "conditions"];
+  const actions = new Set(["command_execution", "file_change", "mcp_tool_call", "tool_call",
+                           "collab_tool_call", "web_search", "dynamic_tool_call"]);
+  const passive = new Set(["agent_message", "reasoning", "function_call_output", "todo_list",
+                           "hook_prompt", "sub_agent_activity"]);
+  const object = x => x !== null && typeof x === "object" && !Array.isArray(x);
+  const number = x => Number.isSafeInteger(x) && x >= 0 && x <= limit;
+  const fail = code => { throw new Error(code); };
+  function parseJSON(text) {
+    try { return JSON.parse(text); } catch { fail("format"); }
+  }
+  function count(x) {
+    if (x == null) return null;
+    return number(x) ? x : fail("counter");
+  }
+  function label(x) {
+    if (x == null || x === "") return null;
+    if (typeof x !== "string" || !x.trim() || x.length > 120) fail("format");
+    return x.trim();
+  }
+  function choice(x, allowed, fallback = "unknown") {
+    return x == null ? fallback : allowed.includes(x) ? x : fail("format");
+  }
+  // Missing values are never inferred from zero, total_tokens or another run.
+  function counters(usage) {
+    if (usage == null) usage = {};
+    if (!object(usage)) fail("counter");
+    const input = count(usage.input_tokens), cached = count(usage.cached_input_tokens);
+    const output = count(usage.output_tokens), reasoning = count(usage.reasoning_output_tokens);
+    if ((input !== null && cached > input) || (output !== null && reasoning > output)) fail("counter");
+    const uncached = input === null || cached === null ? null : input - cached;
+    const total = input === null || output === null ? null : input + output;
+    return {input, cached, uncached, output, reasoning, total};
+  }
+  function sum(values) {
+    if (!values.length || values.some(x => x == null)) return null;
+    const n = values.reduce((a,b) => a+b, 0);
+    return Number.isSafeInteger(n) ? n : fail("counter");
+  }
+  function metrics(rows, keys = measures) {
+    return Object.fromEntries(keys.map(k => [k, sum(rows.map(r => r[k]))]));
+  }
+  function metadata(data) {
+    const meta = Object.fromEntries(fields.map(k => [k, label(data[k])]));
+    meta.quality = choice(data.quality, ["pass","fail","unknown"]);
+    meta.activation = choice(data.activation, ["seen","not_seen","failed","unknown"]);
+    meta.expected = choice(data.expected, ["on","off","unknown"]);
+    meta.duration_ms = count(data.duration_ms);
+    return meta;
+  }
+  function summary(data) {
+    if (!object(data) || !label(data.task) || !number(data.trial) || !data.trial) fail("format");
+    const status = choice(data.status, ["ok","partial","failed","missing"], "ok");
+    const reads = count(data.reads), repeats = count(data.repeats);
+    if (repeats !== null && (reads === null || repeats > Math.max(0, reads-1))) fail("counter");
+    const usage = counters(data.usage);
+    if (status === "missing" && (data.usage != null || data.calls != null)) fail("format");
+    return {task:data.task.trim(), trial:data.trial, source:"summary", ...metadata(data), status,
+            values:{...usage, reads, repeats, calls:count(data.calls)}};
+  }
+  function manual(usage, data = {}) {
+    return {...summary({...data, usage, task:"one", trial:1}), source:"manual"};
+  }
+
+  // A hint only. Recognize standalone, successful, simple reads. Match the exact
+  // command AND output in memory. An intervening write or unknown command clears it.
+  function readLike(item) {
+    if (item.exit_code !== 0 || item.status !== "completed" ||
+        typeof item.command !== "string" || typeof item.aggregated_output !== "string" ||
+        !item.aggregated_output || item.command.length > 2048) return false;
+    let cmd = item.command.trim();
+    const wrapped = cmd.match(/^(?:\S*[\\/])?(?:ba|z)?sh -lc (['"])(.*)\1$/);
+    if (wrapped) cmd = wrapped[2];
+    const ps = cmd.match(/^(?:\S*[\\/])?(?:pwsh|powershell)(?:\.exe)? (?:-NoProfile )?-Command "([^"]+)"$/i);
+    if (ps) cmd = ps[1];
+    if (/[\n\r;&|<>$*?()[\]{}!]/.test(cmd) || cmd.includes(String.fromCharCode(96))) return false;
+    return /^(?:cat(?: --)?|(?:head|tail) -n \d+|sed -n ['"]?\d+(?:,\d+)?p['"]?|Get-Content(?: -LiteralPath| -Path)?) +(?:[^\s'"]+|'[^']+'|"[^"]+")$/i.test(cmd);
+  }
+  function trace(text) {
+    let thread = null, open = false, failed = false, complete = true, known = true;
+    const turns = [], tools = new Map(), pending = new Map(), done = new Set(), seen = new Map();
+    let calls = 0, reads = 0, repeats = 0, lines = 0;
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      if (++lines > 100000) fail("size");
+      const e = parseJSON(line);
+      if (!object(e)) fail("format");
+      if (e.type === "thread.started") {
+        if (thread || lines !== 1 || !label(e.thread_id)) fail("stream");
+        thread = e.thread_id;
+      } else if (!thread) {
+        fail("stream");
+      } else if (e.type === "turn.started") {
+        if (open || failed) fail("stream");
+        open = true;
+        done.clear();
+      } else if (e.type === "turn.completed") {
+        if (!open || failed) fail("stream");
+        open = false;
+        turns.push(counters(e.usage));
+        if (pending.size) known = false;
+        pending.clear();
+      } else if (e.type === "error" || e.type === "turn.failed") {
+        failed = true;
+        open = false;
+      } else if (open && ["item.started","item.updated","item.completed"].includes(e.type) && object(e.item)) {
+        const item = e.item, kind = item.type, id = item.id;
+        if (passive.has(kind)) continue;
+        if (!actions.has(kind) || typeof id !== "string" || !id || done.has(id)) {
+          known = false;
+          continue;
+        }
+        if (pending.has(id) && (pending.get(id) !== kind || e.type === "item.started")) known = false;
+        if (e.type !== "item.completed") {
+          pending.set(id,kind);
+          continue;
+        }
+        pending.delete(id);
+        done.add(id);
+        calls++;
+        if (kind === "mcp_tool_call") {
+          if (![item.server,item.tool].every(v => typeof v === "string" && v && !v.includes("/"))) {
+            known = false;
+          } else {
+            const key = item.server + "/" + item.tool;
+            const toolError = object(item.result) && (item.result.isError === true || item.result.is_error === true);
+            const state = item.status === "failed" || item.error || toolError ? "failed" :
+                          item.status === "completed" ? "seen" : "unknown";
+            if (tools.get(key) !== "failed") tools.set(key,state);
+          }
+        }
+        if (kind === "command_execution" && readLike(item)) {
+          reads++;
+          if (seen.get(item.command) === item.aggregated_output) repeats++;
+          seen.set(item.command,item.aggregated_output);
+        } else {
+          seen.clear();
+        }
+      } else {
+        complete = false;
+      }
+    }
+    if (!thread) fail("stream");
+    const status = failed ? "failed" : open || !turns.length || !complete ? "partial" : "ok";
+    const usage = metrics(turns, ["input","cached","uncached","output","reasoning","total"]);
+    if (Object.values(usage).some(x => x !== null && x > 2*limit)) fail("counter");
+    const counted = known && status === "ok";
+    return {source:"cli", task:"one", trial:1, ...metadata({}), status, thread, tools,
+            turns:turns.length, values:{...usage, calls:counted ? calls : null,
+            reads:counted && reads ? reads : null, repeats:counted && reads ? repeats : null}};
+  }
+  function parse(text) {
+    if (typeof text !== "string" || text.length > maxBytes) fail("size");
+    text = text.replace(/^\uFEFF/,"").trim();
+    if (!text) fail("format");
+    // A summary is an explicit document. Never search arbitrary session logs for usage.
+    let doc;
+    try { doc = JSON.parse(text); } catch { /* JSONL is checked line by line below. */ }
+    if (object(doc) && doc.format === "codex-fit/1") {
+      if (!Array.isArray(doc.runs) || !doc.runs.length || doc.runs.length > 500) fail("format");
+      return doc.runs.map(summary);
+    }
+    return [trace(text)];
+  }
+  function delta(a,b) {
+    if (a == null || b == null || !a) return null;
+    return 100 * (b-a) / a;
+  }
+  function spread(nums) {
+    const sorted = nums.filter(Number.isFinite).sort((a,b) => a-b);
+    const n = sorted.length;
+    return n ? {min:sorted[0], median:(sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2,
+                max:sorted[n-1], n} : null;
+  }
+  // Explicit allowlist for the report. Never include chat text, paths, command
+  // strings, task keys, thread IDs, tool names or user-supplied metadata values.
+  function reportRow(run, target) {
+    if (!run) return {status:"missing", quality:"unknown", activation:"unknown", values:{}};
+    const values = {...run.values, duration_ms:run.duration_ms};
+    let activation = run.activation;
+    if (target && run.source === "cli") {
+      activation = run.tools.get(target) || (values.calls == null ? "unknown" : "not_seen");
+    }
+    return {status:run.status, quality:run.quality, source:run.source, activation, values, turns:run.turns};
+  }
+  function compare(a, b, target = "") {
+    if (target && !/^[^/\s]{1,120}\/[^/\s]{1,120}$/.test(target)) fail("target");
+    if (target && ![...a,...b].some(r=>r.source==="cli")) fail("target");
+    const groups = new Map(), tasks = new Map();
+    for (const [side, runs] of [["a",a],["b",b]]) {
+      for (const run of runs) {
+        const key = JSON.stringify([run.task,run.trial]);
+        if (!tasks.has(run.task)) tasks.set(run.task,tasks.size+1);
+        if (!groups.has(key)) groups.set(key,{task:tasks.get(run.task), trial:run.trial});
+        const entry = groups.get(key);
+        if (entry[side]) fail("duplicate");
+        entry[side] = run;
+      }
+    }
+    if (!groups.size) fail("format");
+    const rows = [], all = new Set();
+    for (const {task,trial,a:left,b:right} of groups.values()) {
+      const flags = new Set(), x = reportRow(left,target), y = reportRow(right,target);
+      const expected = right ? right.expected : "unknown";
+      for (const run of [x,y]) {
+        if (run.status !== "ok") flags.add(run.status);
+        else if (run.values.total == null) flags.add("usage");
+        if (run.quality === "fail") flags.add("quality");
+        if (run.quality === "unknown" && run.status === "ok") flags.add("ungraded");
+      }
+      if (left && right) {
+        if (left.thread && left.thread === right.thread) flags.add("same_thread");
+        if (left.source !== right.source) flags.add("source");
+        for (const key of fields) {
+          if (!left[key] || !right[key]) flags.add("unverified");
+          else if (left[key] !== right[key]) flags.add(key);
+        }
+        if (left.expected !== "unknown" && left.expected !== expected) flags.add("expectation");
+        if (x.activation === "failed" || y.activation === "failed") flags.add("tool_failed");
+        if (x.activation === "seen") flags.add("baseline_active");
+        if (expected === "on" && y.activation === "not_seen") flags.add("not_used");
+        if (expected === "off" && y.activation === "seen") flags.add("unexpected");
+        if (expected === "unknown" || x.activation === "unknown" || y.activation === "unknown") flags.add("unknown_tool");
+      }
+      for (const flag of flags) all.add(flag);
+      const usable = [x,y].every(r => r.status === "ok" && r.values.total != null);
+      if (usable && !x.values.total) flags.add("zero_base");
+      const change = usable ? delta(x.values.total,y.values.total) : null;
+      rows.push({task, trial, a:x, b:y, expected, flags:[...flags], change});
+    }
+    const totals = {};
+    for (const side of ["a","b"]) {
+      const runs = rows.map(r => r[side]);
+      totals[side] = metrics(runs.map(run => run.status === "ok" ? run.values : {}));
+    }
+    const change = delta(totals.a.total,totals.b.total);
+    if (totals.a.total === 0) all.add("zero_base");
+    if (change < 0 && totals.a.uncached != null && totals.b.uncached > totals.a.uncached) all.add("cache");
+    const influence = [];
+    if (change != null && tasks.size > 1) {
+      for (const task of tasks.values()) {
+        const subset = rows.filter(r => r.task !== task);
+        const ratio = delta(sum(subset.map(r=>r.a.values.total)),sum(subset.map(r=>r.b.values.total)));
+        const flip = ratio != null && change !== 0 && change*ratio <= 0;
+        if (flip) all.add("sensitive");
+        influence.push({task, change:ratio, flip});
+      }
+    }
+    const matched = rows.filter(r => !r.flags.length).length;
+    return {pairs:rows.length, matched, totals, change, spread:spread(rows.map(r=>r.change)),
+            flags:[...all], influence, rows};
+  }
+  // Four synthetic tasks. The fourth accounts for the entire reduction, yet
+  // there is no evidence that the candidate ran on that task.
+  function demo() {
+    const data = [
+      [[9600,7200,400,15,7,3,1],[14600,12000,400,19,8,2,0],[7000,5200,1000,9,5,2,0],[26000,22500,1000,41,12,6,3]],
+      [[10500,7100,500,17,7,3,1],[14600,10800,400,17,7,2,0],[7500,6000,1000,10,5,1,0],[14500,10700,1000,23,6,4,0]]
+    ];
+    return data.map((side,s) => side.map(([input,cached,output,time,calls,reads,repeats],i) =>
+      summary({task:"demo"+i, trial:1, version:"sample", model:"sample", effort:"medium",
+        conditions:"same", quality:"pass", activation:s && i<2 ? "seen":"not_seen",
+        expected:i===2 ? "off":"on", duration_ms:time*1000, calls, reads, repeats,
+        usage:{input_tokens:input, cached_input_tokens:cached, output_tokens:output,
+               reasoning_output_tokens:output/2}})));
+  }
+  return {parse, compare, manual, metadata, maxBytes, delta, demo};
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = FitUsage;

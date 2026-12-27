@@ -1,0 +1,174 @@
+"use strict";
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const {spawnSync} = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const fit = require("../scripts/usage.cjs");
+
+const usage = {input_tokens:1000, cached_input_tokens:800, output_tokens:150,
+               reasoning_output_tokens:100, cache_write_input_tokens:25};
+const record = {task:"private-task", trial:1, version:"private-cli", model:"private-model", effort:"medium",
+                conditions:"private-test", quality:"pass", activation:"not_seen", expected:"on",usage};
+const summary = (...rows) => fit.parse(JSON.stringify({format:"codex-fit/1", runs:rows}));
+const run = (changes={}) => summary({...record,...changes});
+const candidate = (changes={}) => run({activation:"seen", ...changes});
+const jsonl = rows => rows.map(e=>JSON.stringify(e)).join("\r\n");
+const start = {type:"thread.started", thread_id:"private-chat"};
+const turn = {type:"turn.started"};
+const end = {type:"turn.completed",usage};
+const event = (id,kind,fields={},state="completed") => ({type:"item."+state,item:{type:kind,id,...fields}});
+const cmd = (id,command="cat private-file",output="private-text",extra={}) =>
+  event(id,"command_execution",{command,aggregated_output:output,status:"completed",exit_code:0,...extra});
+const cli = (...commands) => fit.parse(jsonl([start,turn,...commands,end]));
+const mcp = {server:"private-server", tool:"private-tool", arguments:{input:"private-input"}};
+const name = mcp.server+"/"+mcp.tool;
+const target = (...args) => fit.compare([],cli(...args),name).rows[0].b.activation;
+
+test("usage belongs to a completed turn, nested counters are never added back",()=>{
+  const [row] = fit.parse("\uFEFF"+jsonl([start,turn,end,turn,end]));
+  assert.equal(row.turns,2);
+  assert.deepEqual(row.values,{input:2000,cached:1600,uncached:400,output:300,reasoning:200,total:2300,
+                               calls:0,reads:null,repeats:null});
+});
+test("no cache count means unknown, while zero is a measurement",()=>{
+  const a = fit.manual({input_tokens:0,output_tokens:0}), b=fit.manual({...usage,cached_input_tokens:0});
+  assert.equal(a.values.cached,null);
+  assert.equal(a.values.uncached,null);
+  assert.equal(b.values.uncached,1000);
+  assert.equal(fit.compare([a],[b]).change,null);
+  assert(fit.compare([a],[b]).flags.includes("zero_base"));
+});
+test("invalid metrics and contradictory counters are rejected",()=>{
+  for(const key of Object.keys(usage).filter(k=>k!=="cache_write_input_tokens")){
+    for(const n of ["1",false,1.1,-1,Number.MAX_SAFE_INTEGER]) assert.throws(()=>fit.manual({...usage,[key]:n}),/counter/);
+  }
+  assert.throws(()=>fit.manual({...usage,cached_input_tokens:1001}),/counter/);
+  assert.throws(()=>fit.manual({...usage,reasoning_output_tokens:151}),/counter/);
+  assert.throws(()=>run({reads:1,repeats:1}),/counter/);
+  assert.throws(()=>run({activation:"private"}),/format/);
+});
+test("missing and partial turns suppress full totals, with no silent dropping",()=>{
+  const a = fit.parse(jsonl([start,turn,end,turn,{type:"turn.completed",usage:{input_tokens:1}}]));
+  assert.equal(a[0].values.total,null);
+  assert.equal(a[0].values.input,1001);
+  assert.equal(a[0].values.cached,null);
+  assert(fit.compare(a,cli()).flags.includes("usage"));
+  for(const status of ["partial","failed"]){
+    const trace = [start,turn,end,turn];
+    if(status==="failed") trace.push({type:"turn.failed",error:{message:"private-error"}});
+    const report = fit.compare(fit.parse(jsonl(trace)),cli());
+    assert(report.flags.includes(status));
+    assert.equal(report.change,null);
+    assert.equal(report.totals.a.total,null);
+    assert.equal(report.matched,0);
+  }
+});
+test("unrelated rollouts, mixed threads and malformed streams are refused",()=>{
+  for(const text of ["", "not-json", "{", "[]", '{"type":"event_msg"}', jsonl([start,turn,start,end]),
+                     jsonl([start,end]),jsonl([start,turn,end,end]),jsonl([start,turn,end])+"\n{"])
+    assert.throws(()=>fit.parse(text));
+  assert.equal(fit.parse(jsonl([start,turn,{type:"new.unknown"},end]))[0].status,"partial");
+  assert(fit.compare(cli(),cli()).flags.includes("same_thread"));
+});
+test("completed calls counted once, function returns are not calls",()=>{
+  const a=cli(event("1","mcp_tool_call",mcp,"started"),event("1","mcp_tool_call",mcp,"updated"),
+              event("1","mcp_tool_call",{...mcp,status:"completed"}),cmd("2"),
+              event("3","function_call_output"),event("4","agent_message",{text:"private-message"}));
+  assert.equal(a[0].values.calls,2);
+  const report=fit.compare(a,run({task:"one"}),name);
+  assert(report.flags.includes("baseline_active"));
+  assert(report.flags.includes("source"));
+  assert(!JSON.stringify(report).includes("private-"));
+});
+test("MCP evidence uses the exact server and tool, failure is distinct",()=>{
+  const ok=event("1","mcp_tool_call",{...mcp,status:"completed"});
+  assert.equal(target(ok),"seen");
+  assert.equal(target(event("2","agent_message",{text:name})),"not_seen");
+  assert.equal(target(event("2","mcp_tool_call",{...mcp,tool:mcp.tool+"x",status:"completed"})),"not_seen");
+  assert.equal(target(event("2","mcp_tool_call",{...mcp,status:"failed"}),ok),"failed");
+  assert.equal(target(event("3","mcp_tool_call",{...mcp,status:"completed",result:{isError:true}})),"failed");
+  assert.equal(target(event("2","mcp_tool_call",mcp,"started")),"unknown");
+  assert.equal(target(event("2","future_kind")),"unknown");
+  assert.equal(cli(event("1","tool_call"),event("1","tool_call"))[0].values.calls,null);
+  assert.throws(()=>fit.compare([],cli(),"private-tool"),/target/);
+  assert.throws(()=>fit.compare(run(),candidate(),name),/target/);
+});
+test("repeated reads require the same command, range and output",()=>{
+  const sh="/bin/bash -lc 'cat private-file'";
+  const a=cli(cmd("1",sh),cmd("2",sh),cmd("3",sh,"different"),cmd("4","head -n 40 foo"),
+              cmd("5","head -n 60 foo"),cmd("6","Get-Content 'one file'"),cmd("7","Get-Content 'one file'"));
+  assert.equal(a[0].values.reads,7);
+  assert.equal(a[0].values.repeats,2);
+  assert.equal(cli(cmd("1"),event("2","file_change"),cmd("3"))[0].values.repeats,0);
+  assert.equal(cli(cmd("1"),cmd("2","other tool"),cmd("3"))[0].values.repeats,0);
+  for (const command of ["cat x && cat y","cat a b","cat file | sort","cat file > data","cat *.js"])
+    assert.equal(cli(cmd("1",command),cmd("2",command))[0].values.reads,null);
+  assert.equal(cli(cmd("1","cat data","text",{exit_code:1}))[0].values.reads,null);
+});
+test("pairs are matched by independent task and trial identifiers, order is irrelevant",()=>{
+  const second={...record,task:"two",expected:"off"}, first={...record,activation:"seen"};
+  const r=fit.compare(summary(record,second),summary(second,first));
+  assert.equal(r.matched,2);
+  assert.deepEqual(r.flags,[]);
+  assert.equal(r.change,0);
+  assert.throws(()=>fit.compare(summary(record,record),candidate()),/duplicate/);
+  const incomplete=fit.compare(summary(record,second),candidate());
+  assert.equal(incomplete.pairs,2);
+  assert.equal(incomplete.matched,1);
+  assert(incomplete.flags.includes("missing"));
+  assert.equal(incomplete.change,null);
+  assert.equal(fit.compare(run(),candidate({trial:2})).pairs,2);
+});
+test("no verdict from mismatched conditions or quality loss",()=>{
+  for(const key of ["model","version","effort","conditions"]) {
+    const report=fit.compare(run(),candidate({[key]:"other"}));
+    assert(report.flags.includes(key));
+    assert.equal(report.matched,0);
+    assert(fit.compare(run(),candidate({[key]:null})).flags.includes("unverified"));
+  }
+  for(const [changes,flag] of [[{quality:"fail"},"quality"],[{quality:"unknown"},"ungraded"],
+      [{activation:"unknown"},"unknown_tool"],[{activation:"failed"},"tool_failed"],
+      [{activation:"not_seen"},"not_used"],[{expected:"off"},"unexpected"]]){
+    const report=fit.compare(run(),candidate(changes));
+    assert(report.flags.includes(flag));
+    assert.equal(report.matched,0);
+  }
+});
+test("one task dominates the total, aggregate change and median have opposite signs",()=>{
+  const report=fit.compare(...fit.demo());
+  assert.equal(report.totals.a.total,60000);
+  assert.equal(report.totals.b.total,50000);
+  assert.equal(report.influence.length,4);
+  assert(report.change<0 && report.spread.median>0);
+  assert.deepEqual(report.influence.filter(t=>t.flip).map(t=>t.task),[4]);
+  for(const code of ["cache","sensitive","not_used"]) assert(report.flags.includes(code));
+});
+test("sensitivity removes every trial of a task and keeps other trials",()=>{
+  const rows=[record,{...record,trial:2},{...record,task:"second"}];
+  const r=fit.compare(summary(...rows),summary(...rows.map((x,i)=>({...x,activation:"seen",
+                  usage:{input_tokens:i===2?1150:900,output_tokens:150}}))));
+  assert.equal(r.influence.length,2);
+  assert.equal(r.influence[0].flip,true);
+  assert.equal(r.spread.n,3);
+  assert.equal(r.totals.b.uncached,null);
+});
+test("CLI exposes no raw input, target, private path or parsing exception text",()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"fit-"));
+  const file=path.join(dir,"private-path");
+  const invoke=()=>spawnSync(process.execPath,["scripts/compare.cjs",file,file,"--mcp",name],{encoding:"utf8"});
+  try {
+    fs.writeFileSync(file,jsonl([start,turn,cmd("1"),end]));
+    let r=invoke();
+    assert.equal(r.status,0);
+    assert(JSON.parse(r.stdout).flags.includes("same_thread"));
+    assert(!r.stdout.includes("private-"));
+    fs.writeFileSync(file,"{private-text");
+    r=invoke();
+    assert.equal(r.status,2);
+    assert(!r.stderr.includes("private-"));
+    fs.unlinkSync(file);
+    assert(!invoke().stderr.includes("private-"));
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
