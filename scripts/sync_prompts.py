@@ -1,4 +1,4 @@
-"""Update the standalone builder from both guides and the local usage engine."""
+"""Update the standalone builder from both guides and the offline comparison scripts."""
 import argparse
 import json
 from pathlib import Path
@@ -22,13 +22,17 @@ def render(text):
                               text, flags=re.MULTILINE)
         if count != 1:
             raise ValueError(f"Expected one embedded prompt for {name}, found {count}.")
-    engine = (ROOT / "scripts/usage.cjs").read_text(encoding="utf-8").rstrip()
-    if "</script" in engine.lower():
-        raise ValueError("Unsafe script delimiter in the usage engine.")
-    text, count = re.subn(r"(?ms)^// BEGIN FIT USAGE\n.*?^// END FIT USAGE$",
-                          lambda _: "// BEGIN FIT USAGE\n" + engine + "\n// END FIT USAGE", text)
-    if count != 1:
-        raise ValueError("Expected one embedded usage engine.")
+    for name in ("usage", "maintenance"):
+        engine = (ROOT / f"scripts/{name}.cjs").read_text(encoding="utf-8").rstrip()
+        start, end = f"// BEGIN FIT {name.upper()}", f"// END FIT {name.upper()}"
+        if "</script" in engine.lower() or start in engine or end in engine:
+            raise ValueError(f"Unsafe delimiter in {name}.")
+        if text.count(start) != 1 or text.count(end) != 1:
+            raise ValueError(f"Expected one embedded copy of {name}.")
+        text, count = re.subn(rf"(?ms)^{start}\n.*?^{end}$",
+                              lambda _: "\n".join((start, engine, end)), text)
+        if count != 1:
+            raise ValueError(f"Missing delimiters for {name}.")
     return text
 
 
@@ -39,12 +43,12 @@ def main():
     original = PAGE.read_text(encoding="utf-8")
     updated = render(original)
     if original == updated:
-        print("Both prompts and the usage engine match.")
+        print("Both prompts and both offline scripts match.")
     elif args.check:
         raise SystemExit("Embedded sources are stale. Run scripts/sync_prompts.py.")
     else:
         PAGE.write_text(updated, encoding="utf-8", newline="\n")
-        print("Updated both prompts and the embedded usage engine.")
+        print("Updated both prompts and both embedded scripts.")
 
 
 if __name__ == "__main__":

@@ -117,7 +117,7 @@ Codex забывает правила или тратит много токен�
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Где проверено · v0.8.0</strong></summary>
+<summary><strong>Где проверено · v0.9.0</strong></summary>
 
 Подходит для локального Codex CLI и локальных чатов приложения. Сверьте `codex --version` и версию приложения отдельно. Если пользуетесь Windows и WSL, проверьте оба профиля.
 

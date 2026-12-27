@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Пишите по-русски или по-английски. Уберите ключи, частные пути и данные проектов. Не прикладывайте полные журналы или конфигурации.
-        Russian or English is welcome. Remove secrets, personal paths and project data. Avoid raw logs and configuration files.
+        Russian or English is welcome. Remove secrets, personal paths and project data. Avoid raw logs, snapshots and configuration files.
   - type: input
     id: environment
     attributes:
@@ -19,7 +19,7 @@ body:
     attributes:
       label: Версия инструкции / Prompt version
       description: В начале START или под кнопками в HTML. / See the START title or the line below the buttons in the builder.
-      placeholder: "v0.8.0"
+      placeholder: "v0.9.0"
   - type: dropdown
     id: scope
     attributes:
@@ -29,6 +29,8 @@ body:
         - Только этот проект / Project only
         - Оба / Both
         - Сравнить расход / Compare usage
+        - Сравнить настройки / Compare settings
+        - Перенести выбор / Share a setup
         - Страница или документация / Page or documentation
         - Не знаю / Unknown
     validations:

@@ -115,7 +115,7 @@ The [demo](examples/log_demo.py) generates a log in memory. A 59-byte summary re
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v0.8.0</strong></summary>
+<summary><strong>Compatibility and verification · v0.9.0</strong></summary>
 
 For local Codex CLI and local sessions in the Codex app. Check `codex --version` and the app version separately. If you use both Windows and WSL, check each profile separately.
 

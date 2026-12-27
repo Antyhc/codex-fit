@@ -170,7 +170,7 @@ def prompt_evidence(stream, candidate):
     return "no_exact_match" if recognized else "unrecognized"
 
 
-def probe_cli():
+def probe_cli(*, version_only=False):
     """Only for an explicitly requested check of the user's trusted local CLI."""
     status = {"version": None, "status": "unavailable"}
     exe = shutil.which("codex")
@@ -194,6 +194,9 @@ def probe_cli():
             if not match:
                 return status, None
             status["version"] = match[1].decode("ascii")
+            if version_only:
+                status["status"] = "version_only"
+                return status, None
             status["status"] = "prompt_unavailable"
             raw = subprocess.run([exe, "debug", "prompt-input"], **opts).stdout
             if len(raw) > MAX_INPUT:

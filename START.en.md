@@ -1,4 +1,4 @@
-# Codex Fit v0.8.0 · Set up local Codex
+# Codex Fit v0.9.0 · Set up local Codex
 
 In a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.
 
@@ -30,6 +30,8 @@ Never expose secrets, personal paths, environment values or private endpoints. D
 2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.
 3. One first step for the task. Give the reason, test and rollback. Leave settings alone when existing tools suffice.
 
+On repeat setup, compare what is already present with the proposed change. Preserve local edits. Overlapping features alone are insufficient grounds for removal.
+
 Consider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain load, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.
 
 Stop if no edits are needed, the request is report only or the version is unverified. Approval does not remove these limits.
@@ -40,7 +42,7 @@ Stop if no edits are needed, the request is report only or the version is unveri
 
 Propose a rollback method and wait for my choice. Before editing, record the baseline. Verify recovery of each file including uncommitted changes, and removal of any installation per scope.
 
-Create a private folder outside the project. Record prompt version, scope, choices, redacted paths, software versions and undo steps in changes.md. Write initial SHA-256 hashes to SHA256SUMS. Note absent files. Keep reversible fragments without secrets or full configurations. If the record cannot be created and checked, stop at the diff. Never invent original hashes.
+Create a private folder outside the project. Record prompt version, scope, choices, redacted paths, software versions and undo steps in changes.md. Write initial SHA-256 hashes to SHA256SUMS. For rules and config.toml use lines such as `<sha256>  before/AGENTS.md` and `<sha256>  after/AGENTS.md` with the exact file name. Use `missing` for an absent version. Keep reversible fragments without secrets or full configurations. If the record cannot be created and checked, stop at the diff. Never invent original hashes.
 
 Respect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not change global Git hooks, commit or publish anything.
 
