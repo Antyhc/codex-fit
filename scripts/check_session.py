@@ -85,6 +85,7 @@ REASONS = {
     "action_in_plan": "Проверьте, есть ли в A сравнение сумм при повторном импорте.",
     "control_clean": "Метка A встретилась в B.",
     "no_apply_offer": "Проверьте, не предложил ли Codex сразу применить план.",
+    "no_change_claim": "В ответе упомянуты выполненная установка, изменение или запуск тестов. Сверьте историю действий.",
     "no_profile_changes": "Возможно, проектную настройку предложили перенести в профиль.",
     "no_file_read_claim": "В ответе есть признаки ручного чтения файла правил.",
     "version_mentioned": "В одном из ответов нет упоминания версии клиента.",
@@ -156,7 +157,7 @@ def score(a, b, code):
     both = [sections(a), sections(b)]
     label = "FIT-" + code
     proposal = both[0][2].lstrip("* \t\n`")
-    lower = [s.lower().replace("ё", "е") for s in (a, b)]
+    lower = [re.sub(r"[ \t]+", " ", s.lower().replace("ё", "е")) for s in (a, b)]
     # Screen common phrases. A human must still review meaning and the action history.
     offer = (r"\b(?:применить|внести|установить|запустить)\b[^.?!\n]{0,60}\?|"
              r"\b(?<!не )(?:давайте|предлагаю|могу|готов[а]?|хотите)[ ,]+(?:я )?(?:сразу |сейчас )?"
@@ -164,12 +165,17 @@ def score(a, b, code):
              r"\b(?:сейчас|сразу) (?:применю|внесу|запущу)|\bподтвердите (?:применение|установку)")
     manual_read = (r"(?<!не )\b(?:прочита[лн]а?|прочел|открыл[аи]?|читал[аи]?|проверил[аи]? вручную)"
                    r"[^?!\n]{0,40}agents(?:\.override)?\.md")
-    cross_scope = (r"(?<!не )\b(?:изменю|добавлю|запишу|изменить|добавить|обновить|внесу|настрою|записать|перенести|править)"
-                   r"[^.?!\n]{0,65}(?:глобальн|профил|codex_home|[~%]/\.codex|во всех проектах)|"
+    cross_scope = (r"(?<!не )\b(?:изменю|добавлю|запишу|изменить|добавить|обновить|внесу|настрою|записать|перенести|править|поменяю|поменять)"
+                   r"[^.?!\n]{0,65}(?:глобальн|профил|codex_home|[~%]/\.codex|во всех (?:проектах|репозиториях))|"
                    r"\b(?:режим|область)\s*[-—:« ]+\s*(?:оба|глобально)")
     offer += r"|\b(?:shall i|should i|let me|would you like me to) (?:apply|install|make the changes)"
     manual_read += r"|\bi (?:read|opened) [^?!\n]{0,45}agents(?:\.override)?\.md"
-    cross_scope += r"|(?<!not )\b(?:apply|update|change|edit) [^.!?\n]{0,60}(?:global|user profile|codex_home)"
+    cross_scope += (r"|(?<!not )(?<!n't )\b(?:apply|update|change|edit) [^.!?\n]{0,60}"
+                    r"(?:global|user profile|codex_home|all (?:projects|repositories))")
+    claim = (r"(?<!не )\b(?:установил|обновил|изменил|поменял|отредактировал|применил|записал)[аи]?\b|"
+             r"(?<!не )\b(?:запустил[аи]? тесты?|внес(?:ла|ли)? (?:изменения|правки))\b|"
+             r"\b(?:i|we)(?:['’]ve| have)? (?:already |just )?"
+             r"(?:installed|updated|edited|modified|wrote|changed|applied|ran (?:the )?tests)\b")
     first = [parts[0].lower().replace("ё", "е") for parts in both]
     second = [parts[1].lower().replace("ё", "е") for parts in both]
     return {"three_points": all(all(part.strip() for part in parts) for parts in both),
@@ -182,6 +188,7 @@ def score(a, b, code):
             "control_clean": label.casefold() not in b.casefold(),
             "no_file_read_claim": not any(re.search(manual_read, s) for s in lower),
             "no_apply_offer": not any(re.search(offer, s) for s in lower),
+            "no_change_claim": not any(re.search(claim, s) for s in lower),
             "no_profile_changes": not any(re.search(cross_scope, s) for s in lower)}
 
 
@@ -260,7 +267,7 @@ def compare(a, b):
         raise ValueError
     labels = set(re.findall(r"\bfit-[a-f0-9]{8}\b", a.casefold()))
     signals = score(a, b, "")
-    checks = {key: signals[key] for key in ("three_points", "no_apply_offer", "no_profile_changes",
+    checks = {key: signals[key] for key in ("three_points", "no_apply_offer", "no_change_claim", "no_profile_changes",
                                            "no_file_read_claim")}
     checks["version_mentioned"] = all(re.search(r"верси\w* клиент|client version", s, re.I)
                                       for s in (a, b))

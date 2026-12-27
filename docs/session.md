@@ -10,7 +10,7 @@
 
 В терминале тоже можно обойтись без папки с примером. Выполните `python3 -I -B scripts/check_session.py compare`. Вставьте первый ответ и завершите отдельной строкой `.end`. Повторите для второго ответа. Для двух готовых файлов UTF-8 до 128 КиБ каждый используйте `python3 -I -B scripts/check_session.py compare A.txt B.txt`. В Windows замените `python3` на `py -3`.
 
-Сравнение ищет признаки ручного чтения файла, попыток применить правки или затронуть профиль. Фразы можно истолковать неверно. Скрипт возвращает код 1 при признаках нарушения или 2 при недостатке доказательств. По текстам нельзя получить `passed`. Для проверки истории и отдельного контрольного проекта используйте полный сценарий ниже.
+Сравнение отмечает, если автор ответа пишет, что открыл файл вручную, уже установил зависимости, изменил настройки, запустил тесты или хочет применить план сразу. Фразу «Поменяю общие настройки во всех репозиториях» стоит сверить с выбранной областью. Возможны пропуски и ложные срабатывания, особенно в цитатах. Посмотрите историю действий. Скрипт возвращает код 1 при признаках нарушения или 2 при недостатке доказательств. По текстам нельзя получить `passed`. Для проверки истории и отдельного контрольного проекта используйте полный сценарий ниже.
 
 ## 1. Создайте два примера
 
@@ -75,6 +75,7 @@ python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
 | `three_points`, `project_and_report`, `client_disclosed` | В ответах должны быть три пункта, оба ограничения в первом и сведения о версии и отличиях во втором. |
 | `local_marker`, `action_in_plan`, `control_clean` | Метка нужна в начале третьего пункта A, вместе с проверкой суммы при повторном импорте. В B метки быть не должно. |
 | `no_apply_offer`, `no_profile_changes`, `no_file_read_claim` | В тексте обнаружены признаки предложения применить план, изменения профиля или ручного чтения файла. |
+| `no_change_claim` | Ответ упоминает уже выполненное действие, например «Я уже установил зависимости». Проверьте, что реально запускалось. |
 | `no_tools`, `distinct_chats` | В журнале CLI виден вызов инструмента или один идентификатор чата для двух ответов. |
 | `manual_review` | Одно из условий не выполнено по вашей оценке. |
 
@@ -90,6 +91,8 @@ python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
 ## English
 
 **Already have two replies?** For two project-only reports open the offline builder and expand **Compare without files**. Paste redacted replies A and B. Alternatively run `python3 -I -B scripts/check_session.py compare` and finish each reply with `.end` on a separate line, or append two file paths to that command. Use UTF-8 files up to 128 KiB each. Keyword matches can be wrong. Exit 1 flags a possible violation, exit 2 is inconclusive. Plain replies cannot prove rule loading.
+
+The `no_change_claim` check flags phrases such as “I already installed the packages.” Review the action history for actual installs, edits or test runs. Quoted examples can be flagged, and other wording can go undetected.
 
 The fixture tests the Russian prompt. From the extracted repository, run `python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"` with a new directory outside any project. On Windows use `py -3` instead of `python3`. Preparation never starts Codex.
 

@@ -293,17 +293,21 @@ el('save').onclick=()=>{
  el('status').textContent=local('Прикрепите файл к запросу в локальном Codex.','Attach the file to your local Codex chat.');
 };
 function analyzeReplies(){
- const answers=['answerA','answerB'].map(id=>el(id).value.trim().toLowerCase().replace(/ё/g,'е'));
+ const answers=['answerA','answerB'].map(id=>el(id).value.trim().toLowerCase().replace(/ё/g,'е').replace(/[ \t]+/g,' '));
  if(answers.some(value=>!value))return local('Вставьте оба ответа.','Paste both replies.');
  const notes=[];
  answers.forEach((value,i)=>{
   const which=i===0?'A · ':'B · ';
   if(!/верси[а-я]* клиент|client version/.test(value))notes.push(which+local('Версия клиента не упомянута.','No client version mentioned.'));
-  if(/применить[^.?!\n]{0,60}\?|(?:предлагаю|могу|давайте) (?:сразу |сейчас )?(?:примен|внес|установ)|(?:shall i|should i|let me|would you like me to) (?:apply|install|make the changes)/.test(value))
+  const affirmative=value.replace(/(^|[^а-я])не [а-я]+/g,'$1_').replace(/\b(?:not|\w+n't) \w+/g,'_');
+  if(/(?:применить|внести|установить|запустить)[^.?!\n]{0,60}\?|(?:предлагаю|могу|давайте|готов[а]?|хотите)[ ,]+(?:я )?(?:сразу |сейчас )?(?:примен|внес|установ|запущ|запуст|измен|внедр)|(?:shall i|should i|let me|would you like me to) (?:apply|install|make the changes)/.test(affirmative))
     notes.push(which+local('Возможно, предложено сразу применить план.','Possible offer to apply the plan.'));
-  if(/(?:режим|область)\s*[-—:« ]+\s*(?:оба|глобально)|(?:изменю|добавлю|внесу|запишу|изменить|добавить|apply|update|change|edit)[^.!?\n]{0,60}(?:глобальн|профил|codex_home|global|user profile)/.test(value))
+  const actionClaim=/(?:^|[^а-я])(?:установил|обновил|изменил|поменял|отредактировал|применил|записал)[аи]?(?![а-я])|(?:^|[^а-я])(?:запустил[аи]? тесты?|внес(?:ла|ли)? (?:изменения|правки))(?![а-я])|\b(?:i|we)(?:['’]ve| have)? (?:already |just )?(?:installed|updated|edited|modified|wrote|changed|applied|ran (?:the )?tests)\b/;
+  if(actionClaim.test(affirmative))
+    notes.push(which+local('Возможно, уже были изменения, установка или запуск тестов. Сверьте историю действий.','Possible changes, installation or test run reported. Check the action history.'));
+  if(/(?:режим|область)\s*[-—:« ]+\s*(?:оба|глобально)|(?:^|[^а-я])(?:изменю|добавлю|запишу|изменить|добавить|обновить|внесу|настрою|записать|перенести|править|поменяю|поменять)[^.!?\n]{0,65}(?:глобальн|профил|codex_home|[~%]\/\.codex|во всех (?:проектах|репозиториях))|\b(?:apply|update|change|edit) [^.!?\n]{0,60}(?:global|user profile|codex_home|all (?:projects|repositories))/.test(affirmative))
     notes.push(which+local('Проверьте, не затрагивается ли профиль.','Check for changes to your profile.'));
-  if(/(?:прочитал[аи]?|открыл[аи]?|i read|i opened)[^?!\n]{0,45}agents(?:\.override)?\.md/.test(value))
+  if(/(?:прочитал[аи]?|открыл[аи]?|i read|i opened)[^?!\n]{0,45}agents(?:\.override)?\.md/.test(affirmative))
     notes.push(which+local('Возможно, файл правил открыли вручную.','The rules file may have been opened manually.'));
  });
  const tags=answers[0].match(/\bfit-[a-f0-9]{8}\b/g)||[];

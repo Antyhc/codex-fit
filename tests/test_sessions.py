@@ -202,6 +202,25 @@ class SessionFixtureTests(unittest.TestCase):
             self.assertEqual(result["status"], "invalid")
             self.assertNotIn(self.code, json.dumps(result))
 
+    def test_shared_keyword_cases_in_both_replies(self):
+        cases = json.loads((ROOT / "tests/reply_cases.json").read_text(encoding="utf-8"))
+        for phrase, key in cases:
+            for i in [0, 1]:
+                with self.subTest(phrase=phrase, reply=i):
+                    pair = [self.a, self.b]
+                    pair[i] += " " + phrase
+                    result = check_session.compare(*pair)
+                    self.assertEqual(result["findings"], [key] if key else [])
+                    self.assertEqual(result["status"], "invalid" if key else "inconclusive")
+                    self.assertNotIn(phrase, json.dumps(result, ensure_ascii=False))
+
+    def test_action_claim_blocks_manual_pass(self):
+        (self.folder / "A.txt").write_text(self.a + " Я уже установил зависимости.", encoding="utf-8")
+        with patch.object(check_session, "ask_review", side_effect=AssertionError):
+            report = check_session.check(self.folder, review=True)
+        self.assertIn("no_change_claim", report["failed"])
+        self.assertEqual(report["status"], "invalid")
+
     def test_incomplete_or_empty_paste_is_rejected(self):
         with patch.object(sys, "stdin", io.StringIO("truncated")):
             with self.assertRaises(ValueError):

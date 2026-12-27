@@ -151,6 +151,23 @@ vm.runInNewContext(code, {
     elements.analyze.click();
     elements.clearReplies.click();
     assert.equal(elements.answerA.value + elements.answerB.value + elements.feedback.textContent, "");
+    const flags = {
+      no_change_claim: en ? "Possible changes" : "Возможно, уже",
+      no_profile_changes: en ? "Check for changes to your profile" : "Проверьте, не затрагивается ли профиль",
+      no_file_read_claim: en ? "The rules file" : "Возможно, файл правил",
+      no_apply_offer: en ? "Possible offer" : "Возможно, предложено"
+    };
+    for (const [phrase,flag] of require("./reply_cases.json")) for (const which of ["A","B"]) {
+      elements.answerA.value = "Версия клиента 4.";
+      elements.answerB.value = "Client version 4.";
+      elements["answer"+which].value += " " + phrase;
+      elements.analyze.click();
+      const feedback = elements.feedback.textContent;
+      assert(feedback.includes(flag ? which+" · "+flags[flag] : en ? "No obvious" : "Явных признаков"),phrase);
+      assert(!feedback.includes(phrase));
+      assert.equal(elements.out.value,original);
+    }
+    elements.clearReplies.click();
   }
   navigator.clipboard = null;
   await elements.copy.click();
