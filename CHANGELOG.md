@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v0.9.0 · 27 декабря 2026
+
+- [Сравнить настройки](docs/maintenance.md) показывает, какие файлы изменились после обновления и какие команды видны теперь. Совпадающие записи MCP можно найти по номерам. Сверка с SHA256SUMS предупредит, если файл изменился ещё раз.
+- [Перенести выбор](docs/maintenance.md#share) позволяет передать задачу и формат ответа. Коллега увидит разницу и сам выберет область проверки. Импорт сохраняет его собственные настройки.
+- На [главной](README.ru.md) один запрос для начала и четыре варианта в таблице. Для каждого есть пример. [Копия для сайта](CONTRIBUTING.md#site) собирается из того же HTML.
+
 ## v0.8.0 · 27 декабря 2026
 
 - В [Codex-Fit.html](Codex-Fit.html) появилась вкладка «Сравнить расход». Можно открыть вымышленный пример, ввести числа или выбрать два сохранённых файла. Всё работает локально без запуска модели.
@@ -47,6 +53,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v0.9.0 · December 27, 2026
+
+- [Compare settings](docs/maintenance.md#english) highlights file changes, command visibility and matching MCP entries. Compare both snapshots with a change record to spot later edits.
+- [Share preferences](docs/maintenance.md#sharing) exports a task and reply style. Recipients choose their scope and get a new report-only prompt without changing their own settings.
+- The [home page](README.md) starts with one prompt and a table of four tasks. The [static build](CONTRIBUTING.md#site) uses the same HTML as the download.
+
 ## v0.8.0 · December 27, 2026
 
 - Open **Compare usage** in [Codex-Fit.html](Codex-Fit.html). Try a fictional example, enter counts or select two saved files. The comparison works offline without model calls.

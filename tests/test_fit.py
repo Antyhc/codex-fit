@@ -204,6 +204,22 @@ class FitTests(unittest.TestCase):
             for label in (action, demo):
                 self.assertIn(label, page)
 
+    def test_maintenance_navigation_matches_builder(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        for name, lang, compare, share, download in (
+            ("README.ru.md", "ru", "Сравнить настройки", "Перенести выбор", "Скачать файл · JSON"),
+            ("README.md", "en", "Compare settings", "Share preferences", "Save choice · JSON"),
+        ):
+            doc = (ROOT / name).read_text(encoding="utf-8")
+            for label, anchor in ((compare, "settings"), (share, "share")):
+                self.assertIn(f"[{label}](#{anchor})", doc.splitlines()[2])
+            self.assertIn(f"{share} → {download}", doc)
+            for label in (compare, share, download):
+                self.assertIn(label, page)
+            self.assertIn(f"assets/maintenance-{lang}.webp", doc)
+            self.assertIn("Codex-Fit-preferences.json", doc)
+            self.assertIn("docs/maintenance.md", doc)
+
     def test_portable_and_private_formats_are_separate(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         engine = (ROOT / "scripts/maintenance.cjs").read_text(encoding="utf-8")

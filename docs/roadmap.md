@@ -29,22 +29,28 @@
 
 **Проверка.** Тесты на вымышленных данных охватывают пропущенный запуск, разные условия, ухудшение качества и выигрыш без активации. В каждом случае отчёт показывает, что нужно перепроверить.
 
+<a id="v09"></a>
+## 0.9 · Обслуживание и обмен
+
+Реализовано в v0.9.0. [Сравнить настройки](maintenance.md) · [Перенести выбор](maintenance.md#share)
+
+| Что сделали | Как проверить |
+|---|---|
+| Сравнение двух снимков | Один профиль или один проект. Снимки из разных папок, областей и систем не смешиваются. Команды, которые уже были доступны, показаны отдельно. |
+| Проверка повторов и правок | Совпадающие записи MCP отмечены по номерам. Две суммы из записи можно сверить со снимками. При последующей правке появляется предупреждение. Автоматического удаления и отката нет. |
+| Перенос задачи | Файл содержит только версию формата, задачу и вид ответа. Повторный импорт сохраняет локальный выбор. Отдельный запрос заново проверяет компьютер в режиме «Только отчёт». |
+| Страница для сайта | [Сборка](../CONTRIBUTING.md#site) копирует только проверенный HTML. Все 216 запросов из файла и через локальный веб-сервер совпали. |
+
 <a id="clarity"></a>
 ### Отдельная задача каждого выпуска · Понятный текст на GitHub
 
-В 0.8 на обеих главных страницах можно сразу выбрать настройку Codex или сравнение расхода. Для первого шага достаточно одного запроса. Для сравнения есть готовый пример. Технические подробности вынесены в отдельные инструкции.
+В 0.9 на обеих главных страницах один первый запрос и таблица из четырёх задач. Для сравнения и переноса есть готовые примеры. Команды и описание форматов вынесены в отдельные инструкции.
 
 Перед публикацией повторяем три проверки на обоих языках.
 
 1. Сразу ли видно, что открыть, куда вставить запрос и что получить в ответ?
 2. Можно ли попробовать сравнение без своих журналов и запуска модели? Ясно ли, когда действие может изменить файлы или израсходовать лимит?
 3. Совпадают ли подписи кнопок, снимки экрана и ссылки с текущей версией?
-
-## 0.9 · Обслуживание и обмен
-
-Сравнить две локальные описи. Отделить установленные ранее инструменты от изменений Fit. Делиться только выбором задач и предпочтениями. После импорта заново проверить компьютер, показать разницу и запросить выбор. Для сайта использовать ту же автономную страницу.
-
-**Готово, когда** повторный импорт не создаёт дубликатов, локальные изменения сохраняются, экспорт не содержит путей, команд, доверия, прав и секретов. Скачанная и размещённая версии дают один запрос.
 
 ## 1.0 · Проверяемая настройка и отмена
 
@@ -61,7 +67,7 @@
 
 Keep the first run free of setup and registration. For each new suggestion, test one task that benefits and one that should skip it.
 
-Versions 0.7 and 0.8 are available. [Try the comparison](../README.md#usage) or see [verification and limits](../README.md#compatibility).
+Version 0.9 is available. [Compare settings](maintenance.md#english), [share preferences](maintenance.md#sharing) or see [verification and limits](../README.md#compatibility).
 
 **Clear instructions on GitHub in every release.** Check both languages. Can a first-time visitor find the prompt, see where to paste it and understand the expected reply? Can they try the example without private logs or model calls? Explain when files can change or a run can use the plan allowance. Check the links, screenshots and button names against the current app.
 
@@ -69,7 +75,7 @@ Versions 0.7 and 0.8 are available. [Try the comparison](../README.md#usage) or 
 |---|---|---|
 | 0.7 · Advice | Start from a problem or a task. Explain one first step, its source and how to verify it. | A server and a UI get distinct checks with an optional manifest scan. Names alone can stay inconclusive. Keep project and profile separate. Flag MCP discrepancies and possible rule conflicts without disclosing private names. Test all languages, scopes and modes offline. Flag claims of edits in report-only replies and handle negations. Text alone never certifies a pass. |
 | 0.8 · Evidence | Compare local summaries of matched runs. Record activation, quality, elapsed time, calls, tokens, missing attempts and the effect of removing one task. No automatic model runs. | Fixtures cover missing usage, mismatched conditions, regression and a gain without activation. Preserve unknowns, avoid double counting and withhold blanket recommendations in these cases. |
-| 0.9 · Maintenance | Compare inventories and share task preferences. Recheck each receiving machine and show the proposed changes. | Repeating an import preserves local edits without duplicates. Exclude paths, commands, secrets, trust and permissions. Hosted and downloaded builders produce identical prompts. |
+| 0.9 · Maintenance | Compare snapshots, flag duplicate MCP entries and match checksums. Share a task and reply style. A separate prompt requests a fresh report on the receiving computer. | Repeated imports leave local choices untouched. Shared files exclude paths, commands, secrets, trust and permissions. All 216 prompts matched in a local web server and file test. |
 | 1.0 · Verification | Exercise setup and rollback across clients, starting with Windows, WSL and Linux. Publish the verified matrix. | Two independent projects retain unrelated edits after a single-scope undo. An unknown version or unverified rollback blocks writes. A hash mismatch stops recovery. |
 
 See the [two-chat test](session.md#english). Keep fixture results separate from live client runs.

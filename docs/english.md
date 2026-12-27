@@ -2,7 +2,7 @@
 
 [Quick start](../README.md) · [Standalone guide](../START.en.md) · [Offline builder](../Codex-Fit.html) · [Русский](check.md)
 
-Already have two runs? [Compare their usage offline](usage.md#english). You can start with the input and output token counts for each run.
+Updating Codex? [Take a snapshot first](maintenance.md#english). For a teammate use the [separate preferences file](maintenance.md#sharing). If you have two runs, [compare token usage](usage.md#english).
 
 ## Which rule did Codex see?
 
