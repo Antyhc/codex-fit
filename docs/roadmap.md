@@ -1,0 +1,56 @@
+# План развития Codex Fit
+
+[English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](../CHANGELOG.md)
+
+Сначала выясняем, какая задача отнимает время. Для каждого изменения нужен пример, на котором видно пользу, и второй пример, где оно лишнее. Основной сценарий должен работать без установки Codex Fit, регистрации и передачи проекта сторонним сервисам.
+
+<a id="v07"></a>
+## 0.7 · Помочь с конкретной проблемой
+
+| Этап | Что получит пользователь | Как принимаем работу |
+|---|---|---|
+| 1. Подбор | Причину совета и способ его проверить. Можно оставить текущие инструменты. | Для двух папок с TypeScript, сервера и формы, после разрешённого разбора манифеста подсказки различаются. При нехватке данных тип остаётся неизвестным. Просмотр имён не открывает файлы. |
+| 2. Диагностика | Видно, где искать конфликт правил или расхождение в настройках MCP. | Профиль и проект проверяются раздельно. При отсутствии данных сохраняется неопределённость. Названия частных серверов и команды не попадают в отчёт. |
+| 3. Конструктор | Можно выбрать проблему или привычную задачу и получить один первый шаг. | Проверить обе языковые версии, все области и режимы. Предпросмотр, копия и файл согласованы. Первый запуск останавливается на плане. Страница работает без сети. |
+| 4. Проверка ответов | Предупреждение, если ответ говорит о выполненной установке или переносе настроек за пределы проекта. | Проверить утверждения и отрицания на двух языках. Отсутствие совпадений по тексту не даёт статуса успешного прогона. |
+
+Для повторения см. [проверки](../CONTRIBUTING.md) и [два чата](session.md). Отдельно указывать, где проверены только примеры, а где запускался реальный клиент.
+
+<a id="v08"></a>
+## 0.8 · Помогло ли изменение?
+
+1. Начать с двух локальных сводок уже завершённых запусков. Включить результат задачи, факт применения инструмента, версию, модель, режим рассуждения, время, вызовы, счётчики токенов и пропущенные попытки. Не собирать историю чата.
+2. Сравнить пары с одинаковыми условиями и одной изменяемой настройкой. Проверить и случай, где инструмент должен остаться выключенным. Раздельно показать активацию и качество. Не прибавлять кеш или рассуждения второй раз.
+3. Показать суммы, разброс и влияние каждой задачи. Если без одной задачи преимущество исчезает, так и сказать. Отдельно отмечать сбои и неизвестные значения. Запуск модели только по запросу.
+
+**Готово, когда** на вымышленных данных видны пропущенный запуск, несовместимая пара, ухудшение качества и выигрыш без активации. Ни один из этих случаев не должен давать рекомендацию включить инструмент всем.
+
+## 0.9 · Обслуживание и обмен
+
+Сравнить две локальные описи. Отделить установленные ранее инструменты от изменений Fit. Делиться только выбором задач и предпочтениями. После импорта заново проверить компьютер, показать разницу и запросить выбор. Для сайта использовать ту же автономную страницу.
+
+**Готово, когда** повторный импорт не создаёт дубликатов, локальные изменения сохраняются, экспорт не содержит путей, команд, доверия, прав и секретов. Скачанная и размещённая версии дают один запрос.
+
+## 1.0 · Проверяемая настройка и отмена
+
+Проверить весь путь от первого отчёта до повторного запуска и точечной отмены на заявленных платформах. Начать с Windows, WSL и Linux. Для каждой комбинации клиента и ОС опубликовать фактический статус проверки.
+
+**Готово, когда** в двух независимых проектах отмена одной области сохраняет другую и все последующие правки. Ошибка проверки версии или отката останавливает запись. При расхождении хешей восстановление останавливается.
+
+---
+
+<a id="english"></a>
+## Roadmap
+
+[Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../CONTRIBUTING.md#english)
+
+Keep the first run free of setup and registration. For each new suggestion, test one task that benefits and one that should skip it.
+
+| Stage | What changes | Acceptance check |
+|---|---|---|
+| 0.7 · Advice | Start from a problem or a task. Explain one first step, its source and how to verify it. | A server and a UI get distinct checks with an optional manifest scan. Names alone can stay inconclusive. Keep project and profile separate. Flag MCP discrepancies and possible rule conflicts without disclosing private names. Test all languages, scopes and modes offline. Flag claims of edits in report-only replies and handle negations. Text alone never certifies a pass. |
+| 0.8 · Evidence | Compare local summaries of matched runs. Record activation, quality, elapsed time, calls, tokens, missing attempts and the effect of removing one task. No automatic model runs. | Fixtures cover missing usage, mismatched conditions, regression and a gain without activation. Preserve unknowns, avoid double counting and withhold blanket recommendations in these cases. |
+| 0.9 · Maintenance | Compare inventories and share task preferences. Recheck each receiving machine and show the proposed changes. | Repeating an import preserves local edits without duplicates. Exclude paths, commands, secrets, trust and permissions. Hosted and downloaded builders produce identical prompts. |
+| 1.0 · Verification | Exercise setup and rollback across clients, starting with Windows, WSL and Linux. Publish the verified matrix. | Two independent projects retain unrelated edits after a single-scope undo. An unknown version or unverified rollback blocks writes. A hash mismatch stops recovery. |
+
+See the [two-chat test](session.md#english). Keep fixture results separate from live client runs.
