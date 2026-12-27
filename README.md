@@ -100,7 +100,7 @@ The [demo](examples/log_demo.py) generates 316,779 bytes in memory. The 59-byte 
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v0.7.0</strong></summary>
+<summary><strong>Compatibility and verification · v0.8.0</strong></summary>
 
 For local Codex CLI and local sessions in the Codex app. Check `codex --version` and the app version separately. If they differ from the reference, use Report only and verify the relevant options in local help and the official docs. If you use both Windows and WSL, check each profile separately.
 

@@ -1,4 +1,4 @@
-"""Update the offline builder from the two standalone Markdown prompts."""
+"""Update the standalone builder from both guides and the local usage engine."""
 import argparse
 import json
 from pathlib import Path
@@ -22,6 +22,13 @@ def render(text):
                               text, flags=re.MULTILINE)
         if count != 1:
             raise ValueError(f"Expected one embedded prompt for {name}, found {count}.")
+    engine = (ROOT / "scripts/usage.cjs").read_text(encoding="utf-8").rstrip()
+    if "</script" in engine.lower():
+        raise ValueError("Unsafe script delimiter in the usage engine.")
+    text, count = re.subn(r"(?ms)^// BEGIN FIT USAGE\n.*?^// END FIT USAGE$",
+                          lambda _: "// BEGIN FIT USAGE\n" + engine + "\n// END FIT USAGE", text)
+    if count != 1:
+        raise ValueError("Expected one embedded usage engine.")
     return text
 
 
@@ -32,12 +39,12 @@ def main():
     original = PAGE.read_text(encoding="utf-8")
     updated = render(original)
     if original == updated:
-        print("Both embedded prompts match.")
+        print("Both prompts and the usage engine match.")
     elif args.check:
-        raise SystemExit("Embedded prompts are stale. Run scripts/sync_prompts.py.")
+        raise SystemExit("Embedded sources are stale. Run scripts/sync_prompts.py.")
     else:
         PAGE.write_text(updated, encoding="utf-8", newline="\n")
-        print("Updated the two embedded prompts.")
+        print("Updated both prompts and the embedded usage engine.")
 
 
 if __name__ == "__main__":

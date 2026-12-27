@@ -62,6 +62,87 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
 .quickButtons button+button{margin-left:10px}
 .dark .preview div{margin-bottom:9px}
 @media(max-width:450px){.choice{padding:10px 8px}.view{font-size:14px}.quick{padding:14px}.quick p,.quickButtons{margin-left:0;margin-right:0}.responses{padding:0}.quickButtons{display:grid;gap:8px}.quickButtons button+button{margin-left:0}}
+[hidden]{display:none!important}
+#setup>p{margin-top:13px;font-size:17px;color:#4b617c}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:480px;padding:4px;background:#e6ecf5;border-radius:15px;margin-bottom:24px}
+.tabs button,.smallButton{border-radius:11px;padding:11px 15px;font-size:15px;font-weight:650;line-height:1.35;color:#294361;background:transparent}
+.tabs button[aria-pressed=true],.smallButton.primary{background:#12263e;color:white}
+.tabs button:hover:not([aria-pressed=true]),.smallButton:hover{background:#d9e3f2;color:#132337}
+.smallButton{border:1px solid #c9d6e5;background:white}
+.smallButton.primary:hover{background:#244363;color:white}
+#usage .intro{color:#486078;font-size:16px;max-width:770px;margin:12px 0}
+#usage .toolbar{display:flex;align-items:center;justify-content:space-between;margin:16px 0;flex-wrap:wrap}
+#usage .toolbar button{margin:4px 8px 4px 0}
+#usage h2{line-height:1.28}
+#usage .hint{font-size:14px;line-height:1.48;color:#526984;margin:9px 0}
+#usage .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#usage input,#usage select{box-sizing:border-box;width:100%;padding:10px 11px;margin-top:6px;border:1px solid #c3d1e4;border-radius:10px;background:#f8fafd;color:#12263e;line-height:1.35;font-family:inherit;font-size:16px;height:44px}
+#usage input:focus,#usage select:focus{outline:2px solid #2577cd;outline-offset:1px}
+#usage .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 0}
+#usage label{display:block;min-width:0;font-size:14px;color:#364f6c;font-weight:600}
+#usage details{margin-top:14px}
+#usage .smallBody{padding:19px 22px}
+#usage .fileLine{display:flex;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+#usage .fileLine button{padding:9px 12px;font-size:14px;margin:4px 10px 4px 0}
+#usage .fileLine span{font-size:14px;color:#385976}
+#usage .advanced{margin:16px 0 0}
+#usage .advanced .fields{grid-template-columns:1fr 1fr}
+#usage .advanced h3{margin-top:18px}
+#usage .warning{background:#fff2d6;color:#6b400b;border-radius:12px;padding:14px 16px;margin-top:15px;font-size:15px}
+#usage .banner{background:#e5efff;border:1px solid #c5d9fa;color:#233f60;padding:13px 15px;border-radius:12px;font-size:15px}
+#usage .chart{display:block;background:#11243c;color:white;border:0}
+#usage .chart .eyebrow{color:#c6ff6a}
+#usage .chart .scale{margin-top:15px;color:#c5d3e6;font-size:14px}
+#usage .value{font-size:40px;font-weight:740;letter-spacing:-1px;line-height:1.25}
+#usage .line{display:flex;align-items:center;justify-content:space-between;font-size:16px;margin:18px 0 6px}
+#usage .track{border-radius:6px;height:12px;background:#314563;overflow:hidden}
+#usage .track>div{border-radius:6px;height:100%;background:#a6c2ff}
+#usage #barB{background:#c6ff6a}
+#usage .results{margin:16px 0 0;line-height:1.44;font-variant-numeric:tabular-nums}
+#usage .results h2{font-size:22px;letter-spacing:-.4px}
+#usage .results ul{padding-left:19px;margin:12px 0 0}
+#usage .results li{margin-top:8px;font-size:15px;color:#354b65}
+#usage .results li::marker{color:#207555}
+#usage .scroll{overflow-x:auto;margin:8px 0;max-width:100%}
+#usage table{width:100%;border-collapse:collapse;font-size:15px}
+#usage th,#usage td{text-align:right;padding:9px 8px;border-bottom:1px solid #e6ecf4;white-space:nowrap}
+#usage th{color:#405a77;font-size:14px}
+#usage td:first-child,#usage th:first-child{text-align:left;padding-left:0}
+#usage td:last-child,#usage th:last-child{padding-right:0}
+#usage tbody tr:first-child td{font-weight:680}
+#usage td.wrapped{white-space:normal;min-width:200px;text-align:left;font-size:14px}
+#usage .block{margin-top:14px}
+#usage #seriesNote{color:#3a5270;margin-top:12px;font-size:15px}
+#usage .help{margin-top:15px}
+#usage .help p{max-width:890px;margin-top:14px;color:#3e5570;font-size:15px}
+@media(max-width:840px){
+ #usage .split{grid-template-columns:minmax(0,1fr)}
+ #usage .fields{gap:9px}
+ #usage table{font-size:14px}
+}
+@media(max-width:500px){
+ .tabs button,.smallButton{font-size:14px;padding:10px 6px}
+ #usage .smallBody{padding:16px 13px}
+ #usage .fields{gap:6px}
+ #usage label{font-size:13px}
+ #usage input,#usage select{padding:8px 6px}
+ #usage .advanced .fields{grid-template-columns:1fr}
+ #usage .results .card{padding:18px 14px}
+ #usage .value{font-size:32px}
+ #usage th,#usage td{padding:8px 4px;font-size:13px}
+ #usage th,#usage td:first-child{white-space:normal;overflow-wrap:anywhere}
+ #usage .results h2{font-size:20px}
+}
+@media(max-width:720px){
+ #usage .tasks thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #usage .tasks,#usage .tasks tbody,#usage .tasks tr{display:block;width:100%}
+ #usage .tasks tr{background:#f4f7fc;padding:9px 13px;border-radius:12px;margin:6px 0 11px}
+ #usage .tasks td,#usage .tasks td.wrapped{display:grid;grid-template-columns:42% 1fr;gap:8px;
+  white-space:normal;text-align:right;font-size:14px;min-width:0;padding:6px 0;overflow-wrap:anywhere;font-weight:500}
+ #usage .tasks td::before{content:attr(data-caption);text-align:left;color:#536a85}
+ #usage .tasks td:first-child{font-weight:730}
+ #usage .tasks td:last-child{border:0}
+}
 </style></head>
 <body><main>
 <header>
@@ -72,6 +153,11 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
   <button class="lang" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
  </div></div>
 </header>
+<nav class="tabs" aria-label="Codex Fit">
+ <button id="goSetup" aria-pressed="true" aria-controls="setup" data-en="Build a prompt">Собрать запрос</button>
+ <button id="goUsage" aria-pressed="false" aria-controls="usage" data-en="Compare usage">Сравнить расход</button>
+</nav>
+<section id="setup">
 <h1 id="pageTitle"></h1><p id="lead"></p>
 <div class="notice"><p id="firstRun"></p><p id="risk"></p></div>
 <noscript>Для кнопок нужен JavaScript. Можно открыть START.md из архива. For a plain text prompt, open START.en.md.</noscript>
@@ -120,10 +206,130 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
 <pre class="code">E_IO           × 2
 E_Карта        × 1
 ID        1, 5000, 10000</pre></section>
+</section>
+<section id="usage" hidden>
+ <h1 data-en="Compare two runs">Сравните два запуска</h1>
+ <p class="intro" data-en="Did one change help? Use two runs of the same task. Enter token counts or choose files. Everything stays on this page.">Помогла ли одна правка? Возьмите два запуска одной задачи. Введите числа или выберите файлы. Все расчёты останутся на этой странице.</p>
+ <div class="toolbar">
+  <div><button class="smallButton primary" id="tryDemo"></button><button class="smallButton" id="clearUsage" data-en="Clear data">Очистить данные</button></div>
+  <button class="smallButton" id="saveUsage" data-en="Save report · JSON" hidden>Скачать отчёт · JSON</button>
+ </div>
+ <div class="banner" id="demoNote" data-en="Example only · Four fictional tasks. The tool was expected on three tasks. A saving on one of them changes the overall result." hidden>Пример · Четыре вымышленные задачи. Инструмент нужен в трёх из них. Одна задача меняет общий результат.</div>
+ <div id="entry">
+  <div class="split">
+   <section class="card smallBody">
+    <h2 data-en="A · Before">A · До</h2>
+    <div class="fields" id="manualA">
+     <label><span data-en="Input">Ввод</span><input id="inA" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Of it cached">Из него кеш</span><input id="cacheA" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Output">Вывод</span><input id="outA" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="fileLine">
+     <button id="pickA" class="smallButton" data-en="Choose file A">Выбрать файл A</button>
+     <input id="fileA" hidden type="file" accept=".json,.jsonl">
+     <button id="removeA" class="smallButton" data-en="Remove" hidden>Убрать</button>
+     <span id="fileStatusA"></span>
+    </div>
+   </section>
+   <section class="card smallBody">
+    <h2 data-en="B · After">B · После</h2>
+    <div class="fields" id="manualB">
+     <label><span data-en="Input">Ввод</span><input id="inB" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Of it cached">Из него кеш</span><input id="cacheB" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Output">Вывод</span><input id="outB" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="fileLine">
+     <button id="pickB" class="smallButton" data-en="Choose file B">Выбрать файл B</button>
+     <input id="fileB" hidden type="file" accept=".json,.jsonl">
+     <button id="removeB" class="smallButton" data-en="Remove" hidden>Убрать</button>
+     <span id="fileStatusB"></span>
+    </div>
+   </section>
+  </div>
+  <p class="hint" data-en="For a quick comparison fill in input and output on both sides. Leave unknown fields blank. Files can be CLI JSONL or Codex Fit summaries, up to 16 MiB each.">Для быстрого сравнения укажите ввод и вывод с обеих сторон. Неизвестные поля оставьте пустыми. Подойдут файлы JSONL из CLI или сводки Codex Fit до 16 МиБ каждая.</p>
+  <details id="moreData">
+   <summary data-en="Verify conditions, outcome and tool use">Сверить условия, результат и применение инструмента</summary>
+   <div class="advanced">
+    <p class="hint" data-en="Use the same task, input, checks and permissions. Vary only the setting you are testing. You can compare the counts without filling in the rest.">Оставьте одинаковыми задачу, данные, проверки и права. Поменяйте только одну настройку. Для просмотра самих чисел эти поля необязательны.</p>
+    <div class="fields">
+     <label><span data-en="A and B conditions">Условия A и B</span><select id="conditions"><option value="unknown" data-en="Unknown">Неизвестно</option><option value="same" data-en="Matched">Совпадают</option><option value="different" data-en="Different">Различаются</option></select></label>
+     <label><span data-en="Should B use the tool?">Нужен ли инструмент в B?</span><select id="expected"><option value="unknown" data-en="Unknown">Неизвестно</option><option value="on" data-en="Yes">Да</option><option value="off" data-en="No">Нет</option></select></label>
+    </div>
+    <label id="targetBox" hidden><span data-en="MCP identifier in JSONL (optional)">Имя MCP в JSONL (по желанию)</span><input id="target" type="text" autocomplete="off" spellcheck="false" placeholder="server/tool" maxlength="241"></label>
+    <p class="hint" data-en="Enter the exact server/tool for automatic MCP matching in CLI files. Otherwise use your observations. Check success against your own tests.">Для автоматической проверки MCP укажите точное имя сервер/инструмент из файла CLI. В остальных случаях отметьте применение вручную. Результат оцените по своим тестам.</p>
+    <div class="split">
+    <div>
+     <h3 data-en="A · Before">A · До</h3>
+     <div class="fields">
+     <label><span data-en="Client version">Версия клиента</span><input id="versionA" type="text" maxlength="120" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Model">Модель</span><input id="modelA" type="text" maxlength="120" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Reasoning effort">Режим рассуждения</span><input id="effortA" type="text" maxlength="120" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Time, ms">Время, мс</span><input id="timeA" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Quality checks">Результат тестов</span><select id="qualityA"><option value="unknown" data-en="Unknown">Неизвестно</option><option value="pass" data-en="Pass">Прошёл</option><option value="fail" data-en="Fail">Не прошёл</option></select></label>
+     <label><span data-en="Tool use">Применение</span><select id="activationA"><option value="unknown" data-en="Unknown">Неизвестно</option><option value="seen" data-en="Observed">Был вызов</option><option value="not_seen" data-en="Not seen">Вызова не видно</option><option value="failed" data-en="Call failed">Ошибка вызова</option></select></label>
+     </div>
+    </div>
+    <div>
+     <h3 data-en="B · After">B · После</h3>
+     <div class="fields">
+     <label><span data-en="Client version">Версия клиента</span><input id="versionB" type="text" maxlength="120" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Model">Модель</span><input id="modelB" type="text" maxlength="120" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Reasoning effort">Режим рассуждения</span><input id="effortB" type="text" maxlength="120" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Time, ms">Время, мс</span><input id="timeB" type="text" inputmode="numeric" maxlength="13" autocomplete="off" spellcheck="false"></label>
+     <label><span data-en="Quality checks">Результат тестов</span><select id="qualityB"><option value="unknown" data-en="Unknown">Неизвестно</option><option value="pass" data-en="Pass">Прошёл</option><option value="fail" data-en="Fail">Не прошёл</option></select></label>
+     <label><span data-en="Tool use">Применение</span><select id="activationB"><option value="unknown" data-en="Unknown">Неизвестно</option><option value="seen" data-en="Observed">Был вызов</option><option value="not_seen" data-en="Not seen">Вызова не видно</option><option value="failed" data-en="Call failed">Ошибка вызова</option></select></label>
+     </div>
+    </div>
+    </div>
+   </div>
+  </details>
+  <p id="seriesNote" data-en="Summary files supply their own conditions and checks. Choose a matching Codex Fit summary on each side." hidden>Условия и результаты проверок берутся из сводок. Выберите соответствующую сводку Codex Fit с каждой стороны.</p>
+ </div>
+ <div id="usageError" class="warning" role="alert" hidden></div>
+ <section class="results" id="results" hidden>
+  <div class="split">
+   <section class="card chart">
+    <div class="eyebrow" data-en="Total tokens · B vs A">Всего токенов · B к A</div>
+    <div class="value" aria-live="polite" id="overall"></div>
+    <div class="line"><span data-en="A · Before">A · До</span><strong id="tokensA"></strong></div>
+    <div class="track" aria-hidden="true"><div id="barA"></div></div>
+    <div class="line"><span data-en="B · After">B · После</span><strong id="tokensB"></strong></div>
+    <div class="track" aria-hidden="true"><div id="barB"></div></div>
+    <div class="scale" data-en="Input + output. Includes cached input. This measures volume, not billing or remaining allowance.">Ввод + вывод, включая кешированный ввод. Эти числа показывают объём текста в токенах. Стоимость и остаток лимита по ним не определить.</div>
+   </section>
+   <section class="card">
+    <div class="eyebrow" data-en="What the data shows">Что видно по данным</div>
+    <h2 id="assessment"></h2>
+    <ul id="findings"></ul>
+   </section>
+  </div>
+  <section class="card block">
+   <h2 data-en="Where the difference comes from">Откуда взялась разница</h2>
+   <div class="scroll"><table><thead><tr><th data-en="Metric">Показатель</th><th>A</th><th>B</th><th data-en="Change">Разница</th></tr></thead><tbody id="metrics"></tbody></table></div>
+   <p class="hint" data-en="A dash means missing data or an undefined percentage. Cached input and reasoning are already included. Repeated reads are clues to review, not proof of wasted work.">Прочерк означает, что данных нет или процент неопределён. Кеш и рассуждения уже учтены. Повторное чтение может быть оправданным.</p>
+  </section>
+  <section class="card block">
+   <h2 data-en="Checks by task">Проверки по задачам</h2>
+   <p id="spread" class="hint"></p>
+   <div class="scroll"><table class="tasks"><thead><tr><th data-en="Task · trial">Задача · попытка</th><th data-en="Tokens A → B">Токены A → B</th><th data-en="Change">Разница</th><th data-en="Tests A → B">Тесты A → B</th><th data-en="Tool A → B">Вызов A → B</th><th data-en="Expected in B">Нужен в B</th><th data-en="Review">Что проверить</th></tr></thead><tbody id="pairs"></tbody></table></div>
+   <div id="impact">
+    <h3 data-en="What if we leave one task out?">Что изменится без одной задачи?</h3>
+    <p class="hint" data-en="Each row excludes all attempts for one task. The original totals stay unchanged.">В каждой строке исключены все попытки одной задачи. Исходные суммы выше остаются прежними.</p>
+    <div class="scroll"><table><thead><tr><th data-en="Task removed">Исключена задача</th><th data-en="Remaining change">Разница на остальных</th><th data-en="Direction">Направление</th></tr></thead><tbody id="influence"></tbody></table></div>
+   </div>
+  </section>
+ </section>
+ <details class="help">
+  <summary data-en="Where do I find the numbers?">Где взять числа или файлы?</summary>
+  <p data-en="In an existing codex exec --json file, look for turn.completed → usage. Enter input_tokens, cached_input_tokens and output_tokens. For multiple turns, select the file and let Fit add the counts.">В сохранённом выводе codex exec --json найдите turn.completed → usage. Нужны input_tokens, cached_input_tokens и output_tokens. Если ходов несколько, выберите файл. Fit сложит показания.</p>
+  <p data-en="Use one JSONL stream per run. Ordinary chat histories and cumulative snapshots are unsupported. For several tasks use the paired JSON format in docs/usage.md.">Выберите один поток JSONL на запуск. История чата и накопительные снимки не поддерживаются. Для нескольких задач есть парный формат JSON в docs/usage.md.</p>
+  <p data-en="Only select local files you trust. Keep journals private. Reports contain numbers, status codes and task numbers. Clear the page when done.">Выбирайте только доверенные локальные файлы. Не публикуйте журналы. В отчёт попадут числа, статусы и номера задач. Закончив, очистите данные.</p>
+ </details>
+</section>
 <footer id="privacy"></footer>
 </main><script>
-const base = "# Codex Fit v0.7.0 · настройка локального Codex\n\nВ длинном чате или после сжатия повтори цель, границы и одобренные пункты. Если потерял инструкцию, решение или запись отката, приостанови правки и уточни недостающее. Отвечай на языке пользователя. Не сохраняй запрос в правилах. Без указанного режима дай только отчёт.\n\n- **Только отчёт.** Стоп после плана. Никаких записей, установок, тестов или предложений применить правки.\n- **Без установок.** Только одобренные правки настроек. Запрещены пакетные менеджеры (npm, pip, cargo и аналоги), install/update даже для имеющихся пакетов, автоустановка, загрузчики, скачивания и изменения PATH. Не предлагай делать это вручную.\n- **С установками.** Каждую согласуй отдельно.\n\n## 1. Область\n\nЕсли область или папка неясна, уточни. Не создавай AGENTS.override.md без крайней необходимости и явного согласия. Объясни, какие правила он перекроет.\n\n- **Глобально.** Только профиль CODEX_HOME (обычно ~/.codex). Проверь личный config.toml и первый непустой файл из AGENTS.override.md и AGENTS.md. Если оба пусты или отсутствуют, предложи AGENTS.md при необходимости. Проекты не открывай.\n- **Только этот проект.** Сверь правила от корня до рабочей папки, включая override и запасные имена. Общие правила проекта пиши в активный файл корня. Учитывай .codex/config.toml только в доверенном проекте. Не меняй доверие, профиль, PATH, общие пакеты и другие проекты. В выбранном проекте смотри имена манифестов и расширения. Содержимое манифестов — только с отдельного разрешения. Пропускай ссылки, зависимости и сборки. Не запускай код при осмотре. По .ts нельзя отличить сервер от интерфейса. Если данных мало, уточни задачу.\n- **Оба.** Примени каждый пункт выше к своей области. Раздели планы, согласие и откат. Исключи повторы и пункты с неодобренными зависимостями.\n\n## 2. Что уже есть\n\nЕсли разрешено, выполни `codex --version` в выбранной среде. Версию приложения уточни отдельно. Если команды запрещены, CLI недоступен, команда не удалась или версия нужного клиента неизвестна, объясни причину и пропусти зависящие от версии советы. Остановись на шаге 3 без правок и установок в любом из этих случаев.\n\nОриентир — CLI 0.172.0-alpha.2 на Linux, 2026-12-21. При отличиях сверь функции со справкой и документацией OpenAI. Неподтверждённое пропусти. Не подгоняй версию.\n\nПроверь среду (хост, WSL, контейнер, SSH, облако), ОС, архитектуру, оболочку, CPU, память, диск и команды. Для правил, навыков и MCP различай наличие, видимость в чате и успешное применение. Настройки читай точечно. Если дан отчёт profile.py, сверь область и источник подсказки next_check.\n\nНе раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам. Не повышай права, не ослабляй песочницу и подтверждения. Не подключай платные API. Не запускай другие сеансы модели без согласия.\n\n## 3. Покажи план\n\n1. Область, режим и что останется без изменений.\n2. «Версия клиента — … · Отличия от проверенной — …». Укажи источник и проверенные факты. При нехватке данных напиши «не проверено» и почему. Не выдавай ориентир за установленную версию.\n3. Один первый шаг для задачи. Объясни причину, проверку и отмену. Если имеющихся средств хватает, оставь настройки как есть.\n\nСначала оцени доступный поиск, парсеры и тесты. При нехватке памяти предпочитай разовые команды. Для установки обоснуй пользу, нагрузку, права и сеть. Для MCP выясни, что запускается, какие файлы доступны и куда уходят данные. При сомнениях отложи подключение.\n\nОстановись, если правки не нужны, выбран «Только отчёт» или версия неизвестна. Согласие не снимает ограничений.\n\n## 4. Примени только выбранное\n\n**Нет проверенного отката — оставь настройки как есть.** Покажи только обезличенный diff в чате без записи на диск. Если и он раскрывает данные, опиши разницу словами. Не выбирай историю версий за пользователя. Не применяй git stash, reset, clean и восстановление поверх файла.\n\nПредложи способ отката и дождись выбора. До правок зафиксируй исходный результат. Для каждой области проверь, что можно вернуть все затронутые файлы с незакоммиченными изменениями и отменить установки.\n\nВ приватной папке вне проекта сохрани changes.md с версией инструкции, областью, выбором, путями без личных данных, версиями программ и шагами отмены. В SHA256SUMS внеси исходные суммы SHA-256. Отметь новые файлы. Сохрани обратимые фрагменты без секретов и полных конфигураций. Если создать и проверить запись нельзя, остановись на diff. Не придумывай исходные суммы.\n\nСохрани прежние правила и механизм обновления. В режиме с установками проверь источник, подлинность, версию, совместимость и лицензию. Не запускай скрипты по ссылкам. Не меняй глобальные Git-хуки. Не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. Общие настройки проверь в двух пустых папках одного профиля, местные — в проекте и вне него. При сбое отмени только свою проблемную правку, если суммы совпали.\n\nЕсли согласован новый чат, проверь правило без подсказки. Укажи пробелы. Сравни точность, время, вызовы и размер ответа. Токены сравнивай по счётчикам на одинаковых задачах, моделях и настройках без двойного учёта кеша и рассуждений. Иначе напиши «Токены не измерялись».\n\nПосле каждой правки или отмены обнови запись. Сверь исходные и итоговые суммы всех файлов. В конце укажи по каждой области путь к папке отката через ~ или %USERPROFILE%, способ проверки и отмены. Если правок не было, так и скажи.\n\n## Откат по просьбе пользователя\n\nСверь запуск, область, запись, суммы и зависимости. Если хеш копии или текущего файла не совпал, остановись. Покажи безопасные различия и согласуй новый план. Не перезаписывай файл. После согласования отмени только свои правки. Сохрани последующие изменения, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй. Проверь обе папки и обнови запись.\n\n**Перед применением подтверди в чате** — 1. Область. 2. Что работает. 3. Что выбрано. Не спрашивай дважды. Нужны и согласие, и проверенный способ отката. После правок дай путь к папке отката.\n";
-const englishBase = "# Codex Fit v0.7.0 · Set up local Codex\n\nIn a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.\n\n- **Report only.** Stop at the plan. No writes, installs, tests or offers to apply changes.\n- **No installs.** Approved settings edits only. Never invoke package managers (npm, pip, cargo or equivalents), install/update commands even for existing packages, automatic setup or downloaders. No downloads or PATH changes. Do not ask me to do them manually.\n- **Allow installs.** Get separate approval for each install.\n\n## 1. Choose the scope\n\nClarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. Explain which rules it would shadow.\n\n- **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Check the user config.toml and the first nonempty file, AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.\n- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. In the selected project, look at manifest names and file extensions. Reading manifest contents requires separate permission. Skip links, dependencies and build output. Never run project code during review. A .ts file alone cannot distinguish a server from a UI. Clarify the task if unsure.\n- **Both.** Apply each set of limits to its own scope. Separate plans, approvals and rollback. Avoid duplicates. Skip items whose prerequisites I did not approve.\n\n## 2. Review the current setup\n\nRun `codex --version` in the selected environment if permitted. Check the app version separately. If commands are prohibited, the CLI is unavailable, the command fails or the relevant client version is unverified, explain why and skip version-dependent suggestions. Stop at step 3 without edits or installs in any of these cases.\n\nReference — CLI 0.172.0-alpha.2 on Linux, 2026-12-21. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.\n\nCheck the environment (host, WSL, container, SSH or cloud), OS, architecture, shell, CPU, memory, disk and commands. Distinguish files on disk, chat visibility and successful use of rules, skills and MCP tools. Read settings selectively. If given a profile.py report, check its scope and the source of the next_check hint.\n\nNever expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties. Never elevate privileges, weaken sandboxing or approvals, or enable paid APIs. Get permission before starting extra model sessions.\n\n## 3. Show a plan before edits\n\n1. Scope, mode and what stays untouched.\n2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.\n3. One first step for the task. Give the reason, test and rollback. Leave settings alone when existing tools suffice.\n\nConsider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain load, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.\n\nStop if no edits are needed, the request is report only or the version is unverified. Approval does not remove these limits.\n\n## 4. Apply only approved items\n\n**If rollback is unverified, leave settings untouched.** Show only a redacted diff in chat without writing to disk. If unsafe, describe the difference. Never select local version history on my behalf. No git stash, reset, clean or in-place restores.\n\nPropose a rollback method and wait for my choice. Before editing, record the baseline. Verify recovery of each file including uncommitted changes, and removal of any installation per scope.\n\nCreate a private folder outside the project. Record prompt version, scope, choices, redacted paths, software versions and undo steps in changes.md. Write initial SHA-256 hashes to SHA256SUMS. Note absent files. Keep reversible fragments without secrets or full configurations. If the record cannot be created and checked, stop at the diff. Never invent original hashes.\n\nRespect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not change global Git hooks, commit or publish anything.\n\n## 5. Verify the result\n\nRepeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only your problematic edit if hashes match.\n\nIf approved, check a fresh chat with a task that does not name the rule. Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Otherwise say “Tokens were not measured.”\n\nUpdate the record after each edit or undo. Keep initial and final hashes and cross-check the file list. For each scope give the folder path using a home variable, verification steps and undo steps. If nothing changed, say so.\n\n## Rollback on request\n\nCheck run, scope, hashes and dependencies. If a backup or current file hash differs, stop. Show safe differences and agree on a new plan. Never overwrite the file. Wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.\n\n**Before applying, state in chat** — 1. Scope. 2. What works. 3. Selected changes. Never ask twice. Require both approval and verified rollback. After changes give the rollback folder path.\n";
+const base = "# Codex Fit v0.8.0 · настройка локального Codex\n\nВ длинном чате или после сжатия повтори цель, границы и одобренные пункты. Если потерял инструкцию, решение или запись отката, приостанови правки и уточни недостающее. Отвечай на языке пользователя. Не сохраняй запрос в правилах. Без указанного режима дай только отчёт.\n\n- **Только отчёт.** Стоп после плана. Никаких записей, установок, тестов или предложений применить правки.\n- **Без установок.** Только одобренные правки настроек. Запрещены пакетные менеджеры (npm, pip, cargo и аналоги), install/update даже для имеющихся пакетов, автоустановка, загрузчики, скачивания и изменения PATH. Не предлагай делать это вручную.\n- **С установками.** Каждую согласуй отдельно.\n\n## 1. Область\n\nЕсли область или папка неясна, уточни. Не создавай AGENTS.override.md без крайней необходимости и явного согласия. Объясни, какие правила он перекроет.\n\n- **Глобально.** Только профиль CODEX_HOME (обычно ~/.codex). Проверь личный config.toml и первый непустой файл из AGENTS.override.md и AGENTS.md. Если оба пусты или отсутствуют, предложи AGENTS.md при необходимости. Проекты не открывай.\n- **Только этот проект.** Сверь правила от корня до рабочей папки, включая override и запасные имена. Общие правила проекта пиши в активный файл корня. Учитывай .codex/config.toml только в доверенном проекте. Не меняй доверие, профиль, PATH, общие пакеты и другие проекты. В выбранном проекте смотри имена манифестов и расширения. Содержимое манифестов — только с отдельного разрешения. Пропускай ссылки, зависимости и сборки. Не запускай код при осмотре. По .ts нельзя отличить сервер от интерфейса. Если данных мало, уточни задачу.\n- **Оба.** Примени каждый пункт выше к своей области. Раздели планы, согласие и откат. Исключи повторы и пункты с неодобренными зависимостями.\n\n## 2. Что уже есть\n\nЕсли разрешено, выполни `codex --version` в выбранной среде. Версию приложения уточни отдельно. Если команды запрещены, CLI недоступен, команда не удалась или версия нужного клиента неизвестна, объясни причину и пропусти зависящие от версии советы. Остановись на шаге 3 без правок и установок в любом из этих случаев.\n\nОриентир — CLI 0.172.0-alpha.2 на Linux, 2026-12-21. При отличиях сверь функции со справкой и документацией OpenAI. Неподтверждённое пропусти. Не подгоняй версию.\n\nПроверь среду (хост, WSL, контейнер, SSH, облако), ОС, архитектуру, оболочку, CPU, память, диск и команды. Для правил, навыков и MCP различай наличие, видимость в чате и успешное применение. Настройки читай точечно. Если дан отчёт profile.py, сверь область и источник подсказки next_check.\n\nНе раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам. Не повышай права, не ослабляй песочницу и подтверждения. Не подключай платные API. Не запускай другие сеансы модели без согласия.\n\n## 3. Покажи план\n\n1. Область, режим и что останется без изменений.\n2. «Версия клиента — … · Отличия от проверенной — …». Укажи источник и проверенные факты. При нехватке данных напиши «не проверено» и почему. Не выдавай ориентир за установленную версию.\n3. Один первый шаг для задачи. Объясни причину, проверку и отмену. Если имеющихся средств хватает, оставь настройки как есть.\n\nСначала оцени доступный поиск, парсеры и тесты. При нехватке памяти предпочитай разовые команды. Для установки обоснуй пользу, нагрузку, права и сеть. Для MCP выясни, что запускается, какие файлы доступны и куда уходят данные. При сомнениях отложи подключение.\n\nОстановись, если правки не нужны, выбран «Только отчёт» или версия неизвестна. Согласие не снимает ограничений.\n\n## 4. Примени только выбранное\n\n**Нет проверенного отката — оставь настройки как есть.** Покажи только обезличенный diff в чате без записи на диск. Если и он раскрывает данные, опиши разницу словами. Не выбирай историю версий за пользователя. Не применяй git stash, reset, clean и восстановление поверх файла.\n\nПредложи способ отката и дождись выбора. До правок зафиксируй исходный результат. Для каждой области проверь, что можно вернуть все затронутые файлы с незакоммиченными изменениями и отменить установки.\n\nВ приватной папке вне проекта сохрани changes.md с версией инструкции, областью, выбором, путями без личных данных, версиями программ и шагами отмены. В SHA256SUMS внеси исходные суммы SHA-256. Отметь новые файлы. Сохрани обратимые фрагменты без секретов и полных конфигураций. Если создать и проверить запись нельзя, остановись на diff. Не придумывай исходные суммы.\n\nСохрани прежние правила и механизм обновления. В режиме с установками проверь источник, подлинность, версию, совместимость и лицензию. Не запускай скрипты по ссылкам. Не меняй глобальные Git-хуки. Не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. Общие настройки проверь в двух пустых папках одного профиля, местные — в проекте и вне него. При сбое отмени только свою проблемную правку, если суммы совпали.\n\nЕсли согласован новый чат, проверь правило без подсказки. Укажи пробелы. Сравни точность, время, вызовы и размер ответа. Токены сравнивай по счётчикам на одинаковых задачах, моделях и настройках без двойного учёта кеша и рассуждений. Сверь факт применения инструмента и результат отдельно. Без счётчиков напиши «Токены не измерялись».\n\nПосле каждой правки или отмены обнови запись. Сверь исходные и итоговые суммы всех файлов. В конце укажи по каждой области путь к папке отката через ~ или %USERPROFILE%, способ проверки и отмены. Если правок не было, так и скажи.\n\n## Откат по просьбе пользователя\n\nСверь запуск, область, запись, суммы и зависимости. Если хеш копии или текущего файла не совпал, остановись. Покажи безопасные различия и согласуй новый план. Не перезаписывай файл. После согласования отмени только свои правки. Сохрани последующие изменения, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй. Проверь обе папки и обнови запись.\n\n**Перед применением подтверди в чате** — 1. Область. 2. Что работает. 3. Что выбрано. Не спрашивай дважды. Нужны и согласие, и проверенный способ отката. После правок дай путь к папке отката.\n";
+const englishBase = "# Codex Fit v0.8.0 · Set up local Codex\n\nIn a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.\n\n- **Report only.** Stop at the plan. No writes, installs, tests or offers to apply changes.\n- **No installs.** Approved settings edits only. Never invoke package managers (npm, pip, cargo or equivalents), install/update commands even for existing packages, automatic setup or downloaders. No downloads or PATH changes. Do not ask me to do them manually.\n- **Allow installs.** Get separate approval for each install.\n\n## 1. Choose the scope\n\nClarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. Explain which rules it would shadow.\n\n- **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Check the user config.toml and the first nonempty file, AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.\n- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. In the selected project, look at manifest names and file extensions. Reading manifest contents requires separate permission. Skip links, dependencies and build output. Never run project code during review. A .ts file alone cannot distinguish a server from a UI. Clarify the task if unsure.\n- **Both.** Apply each set of limits to its own scope. Separate plans, approvals and rollback. Avoid duplicates. Skip items whose prerequisites I did not approve.\n\n## 2. Review the current setup\n\nRun `codex --version` in the selected environment if permitted. Check the app version separately. If commands are prohibited, the CLI is unavailable, the command fails or the relevant client version is unverified, explain why and skip version-dependent suggestions. Stop at step 3 without edits or installs in any of these cases.\n\nReference — CLI 0.172.0-alpha.2 on Linux, 2026-12-21. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.\n\nCheck the environment (host, WSL, container, SSH or cloud), OS, architecture, shell, CPU, memory, disk and commands. Distinguish files on disk, chat visibility and successful use of rules, skills and MCP tools. Read settings selectively. If given a profile.py report, check its scope and the source of the next_check hint.\n\nNever expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties. Never elevate privileges, weaken sandboxing or approvals, or enable paid APIs. Get permission before starting extra model sessions.\n\n## 3. Show a plan before edits\n\n1. Scope, mode and what stays untouched.\n2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.\n3. One first step for the task. Give the reason, test and rollback. Leave settings alone when existing tools suffice.\n\nConsider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain load, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.\n\nStop if no edits are needed, the request is report only or the version is unverified. Approval does not remove these limits.\n\n## 4. Apply only approved items\n\n**If rollback is unverified, leave settings untouched.** Show only a redacted diff in chat without writing to disk. If unsafe, describe the difference. Never select local version history on my behalf. No git stash, reset, clean or in-place restores.\n\nPropose a rollback method and wait for my choice. Before editing, record the baseline. Verify recovery of each file including uncommitted changes, and removal of any installation per scope.\n\nCreate a private folder outside the project. Record prompt version, scope, choices, redacted paths, software versions and undo steps in changes.md. Write initial SHA-256 hashes to SHA256SUMS. Note absent files. Keep reversible fragments without secrets or full configurations. If the record cannot be created and checked, stop at the diff. Never invent original hashes.\n\nRespect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not change global Git hooks, commit or publish anything.\n\n## 5. Verify the result\n\nRepeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only your problematic edit if hashes match.\n\nIf approved, check a fresh chat with a task that does not name the rule. Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Check actual tool use and task success separately. Without counters say “Tokens were not measured.”\n\nUpdate the record after each edit or undo. Keep initial and final hashes and cross-check the file list. For each scope give the folder path using a home variable, verification steps and undo steps. If nothing changed, say so.\n\n## Rollback on request\n\nCheck run, scope, hashes and dependencies. If a backup or current file hash differs, stop. Show safe differences and agree on a new plan. Never overwrite the file. Wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.\n\n**Before applying, state in chat** — 1. Scope. 2. What works. 3. Selected changes. Never ask twice. Require both approval and verified rollback. After changes give the rollback folder path.\n";
 const labels = {
  ru: {
   firstRun:'Сомневаетесь? Оставьте «Только отчёт». Вы получите план без правок и сможете скопировать его вручную.',
@@ -142,7 +348,7 @@ const labels = {
   copy:'Скопировать запрос', save:'Скачать .md', reviewLabel:'Посмотреть полный запрос перед отправкой',
   exampleLabel:'Пример · 10 000 строк JSONL', exampleTitle:'Найти все ошибки и их номера', stats:'316 779 байт → 59 байт',
   exampleHelp:'В чате достаточно показать коды ошибок и номера записей. Здесь мы измерили размер текста. Расход токенов не проверяли.',
-  privacy:'Запрос и сравнение ответов работают без сети. Страница не читает ваши файлы. Запрос к Codex расходует лимит вашего тарифа.'
+  privacy:'Запрос и сравнение ответов работают без сети. Для сравнения страница читает только выбранные вами файлы. Запрос к Codex расходует лимит вашего тарифа.'
  },
  en: {
   firstRun:'Unsure? Keep Report only. You can copy the plan by hand before making any changes.',
@@ -161,7 +367,7 @@ const labels = {
   copy:'Copy prompt', save:'Save .md', reviewLabel:'Review the full prompt before sending',
   exampleLabel:'Example · 10,000 JSONL entries', exampleTitle:'Find every error and its ID', stats:'316,779 bytes → 59 bytes',
   exampleHelp:'The answer contains error counts and IDs. This example measures text size. It does not measure token usage.',
-  privacy:'The prompts and reply checks work offline. This page never opens your files. Sending the prompt to Codex uses your account limits.'
+  privacy:'The prompts and reply checks work offline. The comparison reads only the files you select. Sending the prompt to Codex uses your account limits.'
  }
 };
 const ruScopes = {
@@ -281,6 +487,7 @@ function render(){
  document.documentElement.lang=lang;
  el('feedback').textContent='';
  document.title=local('Codex Fit · Подбор инструментов','Codex Fit · Setup guide');
+ usagePage.translate();
  Object.entries(labels[lang]).forEach(([id,value])=>{el(id).textContent=value});
  choices.forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(selected===i));
@@ -384,5 +591,533 @@ el('clearReplies').onclick=()=>{
  el('answerA').value='';el('answerB').value='';el('feedback').textContent='';el('answerA').focus();
 };
 for(const id of ['answerA','answerB'])el(id).oninput=()=>{el('feedback').textContent=''};
+// BEGIN FIT USAGE
+// Shared by the offline page and the optional Node CLI. No file or network access.
+const FitUsage = (() => {
+  "use strict";
+  const maxBytes = 16 * 1024 * 1024;
+  const limit = 1e12;
+  const measures = ["input", "cached", "uncached", "output", "reasoning", "total",
+                    "duration_ms", "calls", "reads", "repeats"];
+  const fields = ["version", "model", "effort", "conditions"];
+  const actions = new Set(["command_execution", "file_change", "mcp_tool_call", "tool_call",
+                           "collab_tool_call", "web_search", "dynamic_tool_call"]);
+  const passive = new Set(["agent_message", "reasoning", "function_call_output", "todo_list",
+                           "hook_prompt", "sub_agent_activity"]);
+  const object = x => x !== null && typeof x === "object" && !Array.isArray(x);
+  const number = x => Number.isSafeInteger(x) && x >= 0 && x <= limit;
+  const fail = code => { throw new Error(code); };
+  function parseJSON(text) {
+    try { return JSON.parse(text); } catch { fail("format"); }
+  }
+  function count(x) {
+    if (x == null) return null;
+    return number(x) ? x : fail("counter");
+  }
+  function label(x) {
+    if (x == null || x === "") return null;
+    if (typeof x !== "string" || !x.trim() || x.length > 120) fail("format");
+    return x.trim();
+  }
+  function choice(x, allowed, fallback = "unknown") {
+    return x == null ? fallback : allowed.includes(x) ? x : fail("format");
+  }
+  // Missing values are never inferred from zero, total_tokens or another run.
+  function counters(usage) {
+    if (usage == null) usage = {};
+    if (!object(usage)) fail("counter");
+    const input = count(usage.input_tokens), cached = count(usage.cached_input_tokens);
+    const output = count(usage.output_tokens), reasoning = count(usage.reasoning_output_tokens);
+    if ((input !== null && cached > input) || (output !== null && reasoning > output)) fail("counter");
+    const uncached = input === null || cached === null ? null : input - cached;
+    const total = input === null || output === null ? null : input + output;
+    return {input, cached, uncached, output, reasoning, total};
+  }
+  function sum(values) {
+    if (!values.length || values.some(x => x == null)) return null;
+    const n = values.reduce((a,b) => a+b, 0);
+    return Number.isSafeInteger(n) ? n : fail("counter");
+  }
+  function metrics(rows, keys = measures) {
+    return Object.fromEntries(keys.map(k => [k, sum(rows.map(r => r[k]))]));
+  }
+  function metadata(data) {
+    const meta = Object.fromEntries(fields.map(k => [k, label(data[k])]));
+    meta.quality = choice(data.quality, ["pass","fail","unknown"]);
+    meta.activation = choice(data.activation, ["seen","not_seen","failed","unknown"]);
+    meta.expected = choice(data.expected, ["on","off","unknown"]);
+    meta.duration_ms = count(data.duration_ms);
+    return meta;
+  }
+  function summary(data) {
+    if (!object(data) || !label(data.task) || !number(data.trial) || !data.trial) fail("format");
+    const status = choice(data.status, ["ok","partial","failed","missing"], "ok");
+    const reads = count(data.reads), repeats = count(data.repeats);
+    if (repeats !== null && (reads === null || repeats > Math.max(0, reads-1))) fail("counter");
+    const usage = counters(data.usage);
+    if (status === "missing" && (data.usage != null || data.calls != null)) fail("format");
+    return {task:data.task.trim(), trial:data.trial, source:"summary", ...metadata(data), status,
+            values:{...usage, reads, repeats, calls:count(data.calls)}};
+  }
+  function manual(usage, data = {}) {
+    return {...summary({...data, usage, task:"one", trial:1}), source:"manual"};
+  }
+
+  // A hint only. Recognize standalone, successful, simple reads. Match the exact
+  // command AND output in memory. An intervening write or unknown command clears it.
+  function readLike(item) {
+    if (item.exit_code !== 0 || item.status !== "completed" ||
+        typeof item.command !== "string" || typeof item.aggregated_output !== "string" ||
+        !item.aggregated_output || item.command.length > 2048) return false;
+    let cmd = item.command.trim();
+    const wrapped = cmd.match(/^(?:\S*[\\/])?(?:ba|z)?sh -lc (['"])(.*)\1$/);
+    if (wrapped) cmd = wrapped[2];
+    const ps = cmd.match(/^(?:\S*[\\/])?(?:pwsh|powershell)(?:\.exe)? (?:-NoProfile )?-Command "([^"]+)"$/i);
+    if (ps) cmd = ps[1];
+    if (/[\n\r;&|<>$*?()[\]{}!]/.test(cmd) || cmd.includes(String.fromCharCode(96))) return false;
+    return /^(?:cat(?: --)?|(?:head|tail) -n \d+|sed -n ['"]?\d+(?:,\d+)?p['"]?|Get-Content(?: -LiteralPath| -Path)?) +(?:[^\s'"]+|'[^']+'|"[^"]+")$/i.test(cmd);
+  }
+  function trace(text) {
+    let thread = null, open = false, failed = false, complete = true, known = true;
+    const turns = [], tools = new Map(), pending = new Map(), done = new Set(), seen = new Map();
+    let calls = 0, reads = 0, repeats = 0, lines = 0;
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      if (++lines > 100000) fail("size");
+      const e = parseJSON(line);
+      if (!object(e)) fail("format");
+      if (e.type === "thread.started") {
+        if (thread || lines !== 1 || !label(e.thread_id)) fail("stream");
+        thread = e.thread_id;
+      } else if (!thread) {
+        fail("stream");
+      } else if (e.type === "turn.started") {
+        if (open || failed) fail("stream");
+        open = true;
+        done.clear();
+      } else if (e.type === "turn.completed") {
+        if (!open || failed) fail("stream");
+        open = false;
+        turns.push(counters(e.usage));
+        if (pending.size) known = false;
+        pending.clear();
+      } else if (e.type === "error" || e.type === "turn.failed") {
+        failed = true;
+        open = false;
+      } else if (open && ["item.started","item.updated","item.completed"].includes(e.type) && object(e.item)) {
+        const item = e.item, kind = item.type, id = item.id;
+        if (passive.has(kind)) continue;
+        if (!actions.has(kind) || typeof id !== "string" || !id || done.has(id)) {
+          known = false;
+          continue;
+        }
+        if (pending.has(id) && (pending.get(id) !== kind || e.type === "item.started")) known = false;
+        if (e.type !== "item.completed") {
+          pending.set(id,kind);
+          continue;
+        }
+        pending.delete(id);
+        done.add(id);
+        calls++;
+        if (kind === "mcp_tool_call") {
+          if (![item.server,item.tool].every(v => typeof v === "string" && v && !v.includes("/"))) {
+            known = false;
+          } else {
+            const key = item.server + "/" + item.tool;
+            const toolError = object(item.result) && (item.result.isError === true || item.result.is_error === true);
+            const state = item.status === "failed" || item.error || toolError ? "failed" :
+                          item.status === "completed" ? "seen" : "unknown";
+            if (tools.get(key) !== "failed") tools.set(key,state);
+          }
+        }
+        if (kind === "command_execution" && readLike(item)) {
+          reads++;
+          if (seen.get(item.command) === item.aggregated_output) repeats++;
+          seen.set(item.command,item.aggregated_output);
+        } else {
+          seen.clear();
+        }
+      } else {
+        complete = false;
+      }
+    }
+    if (!thread) fail("stream");
+    const status = failed ? "failed" : open || !turns.length || !complete ? "partial" : "ok";
+    const usage = metrics(turns, ["input","cached","uncached","output","reasoning","total"]);
+    if (Object.values(usage).some(x => x !== null && x > 2*limit)) fail("counter");
+    const counted = known && status === "ok";
+    return {source:"cli", task:"one", trial:1, ...metadata({}), status, thread, tools,
+            turns:turns.length, values:{...usage, calls:counted ? calls : null,
+            reads:counted && reads ? reads : null, repeats:counted && reads ? repeats : null}};
+  }
+  function parse(text) {
+    if (typeof text !== "string" || text.length > maxBytes) fail("size");
+    text = text.replace(/^\uFEFF/,"").trim();
+    if (!text) fail("format");
+    // A summary is an explicit document. Never search arbitrary session logs for usage.
+    let doc;
+    try { doc = JSON.parse(text); } catch { /* JSONL is checked line by line below. */ }
+    if (object(doc) && doc.format === "codex-fit/1") {
+      if (!Array.isArray(doc.runs) || !doc.runs.length || doc.runs.length > 500) fail("format");
+      return doc.runs.map(summary);
+    }
+    return [trace(text)];
+  }
+  function delta(a,b) {
+    if (a == null || b == null || !a) return null;
+    return 100 * (b-a) / a;
+  }
+  function spread(nums) {
+    const sorted = nums.filter(Number.isFinite).sort((a,b) => a-b);
+    const n = sorted.length;
+    return n ? {min:sorted[0], median:(sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2,
+                max:sorted[n-1], n} : null;
+  }
+  // Explicit allowlist for the report. Never include chat text, paths, command
+  // strings, task keys, thread IDs, tool names or user-supplied metadata values.
+  function reportRow(run, target) {
+    if (!run) return {status:"missing", quality:"unknown", activation:"unknown", values:{}};
+    const values = {...run.values, duration_ms:run.duration_ms};
+    let activation = run.activation;
+    if (target && run.source === "cli") {
+      activation = run.tools.get(target) || (values.calls == null ? "unknown" : "not_seen");
+    }
+    return {status:run.status, quality:run.quality, source:run.source, activation, values, turns:run.turns};
+  }
+  function compare(a, b, target = "") {
+    if (target && !/^[^/\s]{1,120}\/[^/\s]{1,120}$/.test(target)) fail("target");
+    if (target && ![...a,...b].some(r=>r.source==="cli")) fail("target");
+    const groups = new Map(), tasks = new Map();
+    for (const [side, runs] of [["a",a],["b",b]]) {
+      for (const run of runs) {
+        const key = JSON.stringify([run.task,run.trial]);
+        if (!tasks.has(run.task)) tasks.set(run.task,tasks.size+1);
+        if (!groups.has(key)) groups.set(key,{task:tasks.get(run.task), trial:run.trial});
+        const entry = groups.get(key);
+        if (entry[side]) fail("duplicate");
+        entry[side] = run;
+      }
+    }
+    if (!groups.size) fail("format");
+    const rows = [], all = new Set();
+    for (const {task,trial,a:left,b:right} of groups.values()) {
+      const flags = new Set(), x = reportRow(left,target), y = reportRow(right,target);
+      const expected = right ? right.expected : "unknown";
+      for (const run of [x,y]) {
+        if (run.status !== "ok") flags.add(run.status);
+        else if (run.values.total == null) flags.add("usage");
+        if (run.quality === "fail") flags.add("quality");
+        if (run.quality === "unknown" && run.status === "ok") flags.add("ungraded");
+      }
+      if (left && right) {
+        if (left.thread && left.thread === right.thread) flags.add("same_thread");
+        if (left.source !== right.source) flags.add("source");
+        for (const key of fields) {
+          if (!left[key] || !right[key]) flags.add("unverified");
+          else if (left[key] !== right[key]) flags.add(key);
+        }
+        if (left.expected !== "unknown" && left.expected !== expected) flags.add("expectation");
+        if (x.activation === "failed" || y.activation === "failed") flags.add("tool_failed");
+        if (x.activation === "seen") flags.add("baseline_active");
+        if (expected === "on" && y.activation === "not_seen") flags.add("not_used");
+        if (expected === "off" && y.activation === "seen") flags.add("unexpected");
+        if (expected === "unknown" || x.activation === "unknown" || y.activation === "unknown") flags.add("unknown_tool");
+      }
+      for (const flag of flags) all.add(flag);
+      const usable = [x,y].every(r => r.status === "ok" && r.values.total != null);
+      if (usable && !x.values.total) flags.add("zero_base");
+      const change = usable ? delta(x.values.total,y.values.total) : null;
+      rows.push({task, trial, a:x, b:y, expected, flags:[...flags], change});
+    }
+    const totals = {};
+    for (const side of ["a","b"]) {
+      const runs = rows.map(r => r[side]);
+      totals[side] = metrics(runs.map(run => run.status === "ok" ? run.values : {}));
+    }
+    const change = delta(totals.a.total,totals.b.total);
+    if (totals.a.total === 0) all.add("zero_base");
+    if (change < 0 && totals.a.uncached != null && totals.b.uncached > totals.a.uncached) all.add("cache");
+    const influence = [];
+    if (change != null && tasks.size > 1) {
+      for (const task of tasks.values()) {
+        const subset = rows.filter(r => r.task !== task);
+        const ratio = delta(sum(subset.map(r=>r.a.values.total)),sum(subset.map(r=>r.b.values.total)));
+        const flip = ratio != null && change !== 0 && change*ratio <= 0;
+        if (flip) all.add("sensitive");
+        influence.push({task, change:ratio, flip});
+      }
+    }
+    const matched = rows.filter(r => !r.flags.length).length;
+    return {pairs:rows.length, matched, totals, change, spread:spread(rows.map(r=>r.change)),
+            flags:[...all], influence, rows};
+  }
+  // Four synthetic tasks. The fourth accounts for the entire reduction, yet
+  // there is no evidence that the candidate ran on that task.
+  function demo() {
+    const data = [
+      [[9600,7200,400,15,7,3,1],[14600,12000,400,19,8,2,0],[7000,5200,1000,9,5,2,0],[26000,22500,1000,41,12,6,3]],
+      [[10500,7100,500,17,7,3,1],[14600,10800,400,17,7,2,0],[7500,6000,1000,10,5,1,0],[14500,10700,1000,23,6,4,0]]
+    ];
+    return data.map((side,s) => side.map(([input,cached,output,time,calls,reads,repeats],i) =>
+      summary({task:"demo"+i, trial:1, version:"sample", model:"sample", effort:"medium",
+        conditions:"same", quality:"pass", activation:s && i<2 ? "seen":"not_seen",
+        expected:i===2 ? "off":"on", duration_ms:time*1000, calls, reads, repeats,
+        usage:{input_tokens:input, cached_input_tokens:cached, output_tokens:output,
+               reasoning_output_tokens:output/2}})));
+  }
+  return {parse, compare, manual, metadata, maxBytes, delta, demo};
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = FitUsage;
+// END FIT USAGE
+// The comparison never contributes file data or metadata to the setup prompt.
+const usagePage = (() => {
+ const words = Array.from(document.querySelectorAll('[data-en]'), n => [n,n.textContent,n.dataset.en]);
+ const sides = ['A','B'];
+ const picked = {A:null,B:null};
+ let preview=false, report=null, active=false;
+ const metricNames=[
+  ['total','Ввод + вывод','Input + output'],['input','Ввод','Input'],
+  ['cached','Из него кеш','Of it cached'],['uncached','Ввод без кеша','Uncached input'],
+  ['output','Вывод','Output'],['reasoning','Из него рассуждения','Of it reasoning'],
+  ['duration_ms','Время, мс','Time, ms'],['calls','Вызовы инструментов','Tool calls'],
+  ['reads','Распознанные чтения','Recognized reads'],['repeats','Из них повторы','Of them repeated']
+ ];
+ const messages={
+  size:['Файл слишком большой. Ограничение — 16 МиБ.','This file is too large. The limit is 16 MiB.'],
+  read:['Не удалось прочитать файл как UTF-8.','Could not read the file as UTF-8.'],
+  stream:['Нужен один поток codex exec --json с начала запуска или сводка Codex Fit.','Choose one complete codex exec --json stream or a Codex Fit summary.'],
+  format:['Проверьте структуру JSON или JSONL. История чата не подходит.','Check the JSON or JSONL structure. Chat history files are unsupported.'],
+  counter:['Укажите целые неотрицательные числа. Кеш не может превышать ввод, рассуждения — вывод.','Use nonnegative integers. Cache cannot exceed input, and reasoning cannot exceed output.'],
+  target:['Используйте формат сервер/инструмент, например fastsh/run.','Use server/tool format, such as fastsh/run.'],
+  duplicate:['В одной сводке повторяются задача и номер попытки.','A task and trial occur twice on the same side.'],
+  missing:['Нет парного запуска','Missing run'], failed:['Ошибка запуска','Failed run'],
+  partial:['Неполный журнал','Incomplete log'], usage:['Нет счётчиков','Missing counts'],
+  model:['Разные модели','Models differ'], effort:['Разные режимы рассуждения','Reasoning differs'],
+  conditions:['Разные условия','Conditions differ'], version:['Разные версии клиента','Client versions differ'],
+  expectation:['Разные ожидания','Expectations differ'],source:['Разные источники','Sources differ'],
+  same_thread:['Один и тот же чат','Same thread'],quality:['Есть проваленный тест','A quality check failed'],
+  ungraded:['Результат не оценён','Quality ungraded'],unverified:['Не все условия известны','Conditions unverified'],
+  unknown_tool:['Неясно, нужен ли инструмент и применялся ли он','Tool use or expectation unknown'],
+  not_used:['Нужный вызов не найден','Expected call missing'],unexpected:['Лишний вызов в B','Unexpected call in B'],
+  baseline_active:['Инструмент вызван и в A','Tool active in A'],tool_failed:['Ошибка вызова','Call failed'],
+  zero_base:['В A ноль токенов','Zero baseline'],unknown:['?','?'],seen:['Был','Seen'],not_seen:['Не виден','Not seen'],pass:['Да','Pass'],
+  fail:['Нет','Fail'],on:['Да','Yes'],off:['Нет','No']
+ };
+ const word = key => local(...messages[key]);
+ const fmt = n => n==null ? '—' : n.toLocaleString(lang,{maximumFractionDigits:2});
+ const percent = n => n==null ? '—' : (n>0?'+':'')+fmt(n)+'%';
+ const value = id => (el(id).value||'').trim();
+ function numeric(id){
+  const raw=value(id);
+  const n=/^\d{1,3}([ \u00a0\u202f]\d{3})+$/.test(raw)?raw.replace(/\s/g,''):raw;
+  if(!n)return null;
+  if(!/^\d{1,13}$/.test(n))throw new Error('counter');
+  return Number(n);
+ }
+ function cellRow(id,values,wrap=false){
+  const tr=document.createElement('tr');
+  const head=el(id).previousElementSibling;
+  values.forEach((v,i)=>{
+   const td=document.createElement('td');
+   if(wrap && i===values.length-1)td.className='wrapped';
+   if(wrap && head)td.dataset.caption=head.rows[0].cells[i].textContent;
+   td.textContent=v;
+   tr.append(td);
+  });
+  el(id).append(tr);
+ }
+ function info(text){
+  const li=document.createElement('li');
+  li.textContent=text;
+  el('findings').append(li);
+ }
+ function overview(r){
+  const has=(...keys)=>keys.some(k=>r.flags.includes(k));
+  let headline;
+  if(has('missing','partial','failed','usage')){
+   headline=local('Для сравнения не хватает данных','Incomplete comparison');
+   info(local('Сверьте пропущенные попытки и завершение обоих запусков.','Check missing attempts and whether both runs finished.'));
+  }else if(has('quality')){
+   headline=local('Есть ошибка в результате','A result failed its checks');
+   info(local('Сначала разберитесь с проваленным тестом. Сокращение расхода не компенсирует ошибку.','Resolve the failed test before considering a reduction in usage.'));
+  }else if(has('model','effort','conditions','version','source','same_thread','expectation')){
+   headline=local('Условия различаются','Different conditions');
+   info(local('Ниже приведены исходные числа. Сверьте отличия в таблице по задачам.','These are raw counts. Review the differences in the task table.'));
+  }else if(has('sensitive')){
+   headline=local('Одна задача меняет вывод','One task changes the result');
+  }else if(has('not_used','unexpected','baseline_active','tool_failed')){
+   headline=local('Проверьте вызовы инструмента','Check tool use');
+  }else if(has('unverified','ungraded','unknown_tool')){
+   headline=local('Пока видна только разница в числах','A difference in counts only');
+   info(local('Сверьте условия, качество и применение инструмента.','Check conditions, outcomes and tool use.'));
+  }else if(r.totals.a.total===0){
+   headline=local('В A ноль токенов. Процент не определён','Zero baseline. Percentage unavailable');
+  }else{
+   headline=local('Результат этой выборки','Observed in this sample');
+   info(local('Проверьте эффект на другой задаче и поменяйте порядок запусков.','Try another task and reverse the run order to check consistency.'));
+  }
+  el('assessment').textContent=headline;
+  const flip=r.influence.find(x=>x.flip);
+  if(flip)info(local('Без задачи №','Without task #')+flip.task+local(' разница составит ',' the change is ')+percent(flip.change)+'.');
+  if(has('not_used'))info(local('В B нет следа ожидаемого вызова. Эффект инструмента не подтверждён.','The expected call was not observed in B. The effect of the tool is unverified.'));
+  if(has('unexpected','baseline_active','tool_failed'))info(local('Сверьте лишние вызовы или ошибки в таблице.','Check the table for unexpected calls or errors.'));
+  if(has('cache'))info(local('Общий объём меньше, но ввод без кеша вырос.','Total volume fell while uncached input grew.'));
+  if(!has('missing','partial','failed','usage')){
+   info(local('Пар без замечаний по введённым данным — ','Pairs without flags in the supplied data — ')+r.matched+local(' из ',' of ')+r.pairs+local('. В суммах учтены все пары.','. Totals include all pairs.'));
+  }
+  const b=r.totals.b;
+  if(b.repeats>0 && !preview)info(local('В B есть повторные чтения. Сверьте их с исходным журналом.','Repeated reads in B merit a look at the source log.'));
+ }
+ function display(r){
+  const a=r.totals.a, b=r.totals.b;
+  const max=Math.max(a.total||0,b.total||0,1);
+  el('overall').textContent=percent(r.change);
+  for(const s of sides){
+   const n=r.totals[s.toLowerCase()].total;
+   el('tokens'+s).textContent=fmt(n);
+   el('bar'+s).style.width=(n==null?0:100*n/max)+'%';
+  }
+  for(const id of ['findings','metrics','pairs','influence'])el(id).textContent='';
+  overview(r);
+  for(const [key,ru,en] of metricNames){
+   cellRow('metrics',[local(ru,en),fmt(a[key]),fmt(b[key]),percent(FitUsage.delta(a[key],b[key]))]);
+  }
+  const sp=r.spread;
+  el('spread').textContent=sp && sp.n>1 ? local('По парам с известным процентом','Pairs with a defined percentage')+
+   ' ('+sp.n+'/'+r.pairs+') · '+local('медиана ','median ')+percent(sp.median)+' · '+local('разброс ','range ')+percent(sp.min)+' … '+percent(sp.max):
+   local('Знак вопроса означает, что подтверждения нет.','A question mark indicates missing evidence.');
+  for(const row of r.rows){
+   const pair=k=>word(row.a[k])+' → '+word(row.b[k]);
+   const amount=col=>col.status==='ok'?fmt(col.values.total):word(col.status);
+   cellRow('pairs',['#'+row.task+' · '+row.trial,amount(row.a)+' → '+amount(row.b),
+    percent(row.change),pair('quality'),pair('activation'),word(row.expected),
+    row.flags.length?row.flags.map(word).join('. '):local('Нет замечаний','No flags')],true);
+  }
+  el('impact').hidden=!r.influence.length;
+  for(const item of r.influence)cellRow('influence',['#'+item.task,percent(item.change),
+    item.change==null?'—':item.flip?local('Меняется','Changes'):local('Сохраняется','Unchanged')]);
+  el('results').hidden=false;
+  el('saveUsage').hidden=false;
+ }
+ function runs(s,series){
+  const selection=picked[s];
+  if(selection && selection.rows[0].source==='summary')return selection.rows;
+  if(series && !selection)return [];
+  const condition=value('conditions');
+  const extra=FitUsage.metadata({
+   version:value('version'+s),model:value('model'+s),effort:value('effort'+s),
+   conditions:condition==='same'?'matched':condition==='different'?s:null,
+   expected:value('expected')||'unknown',quality:value('quality'+s)||'unknown',
+   activation:value('activation'+s)||'unknown',duration_ms:numeric('time'+s)
+  });
+  if(selection)return [{...selection.rows[0],...extra}];
+  const usage={input_tokens:numeric('in'+s),cached_input_tokens:numeric('cache'+s),output_tokens:numeric('out'+s)};
+  return Object.values(usage).every(x=>x==null)?[]:[FitUsage.manual(usage,extra)];
+ }
+ function update(){
+  report=null;
+  el('results').hidden=true;
+  el('usageError').hidden=true;
+  el('saveUsage').hidden=true;
+  el('entry').hidden=preview;
+  el('demoNote').hidden=!preview;
+  el('tryDemo').textContent=preview?local('К своим данным','Back to my data'):local('Посмотреть пример','Try an example');
+  el('clearUsage').hidden=preview;
+  if(preview){
+   report=FitUsage.compare(...FitUsage.demo());
+   display(report);
+   return;
+  }
+  const source=s=>picked[s] && picked[s].rows ? picked[s].rows[0].source : null;
+  const series=sides.some(s=>source(s)==='summary');
+  const hasCli=sides.some(s=>source(s)==='cli');
+  const target=hasCli && !series ? value('target') : '';
+  el('targetBox').hidden=!hasCli;
+  el('seriesNote').hidden=!series;
+  el('moreData').hidden=series;
+  for(const s of sides){
+   const file=picked[s];
+   el('manual'+s).hidden=!!file||series;
+   el('remove'+s).hidden=!file;
+   el('activation'+s).disabled=!!target && source(s)==='cli';
+   el('fileStatus'+s).textContent=!file ? 'JSONL / JSON' : file.loading ? local('Чтение…','Reading…') :
+    file.error ? word(file.error) : source(s)==='cli' ? 'CLI · JSONL' :
+    local('Запусков в сводке · ','Runs in summary · ')+file.rows.length;
+  }
+  if(sides.some(s=>picked[s] && !picked[s].rows))return;
+  try{
+   if(hasCli && series)throw new Error('source');
+   const a=runs('A',series),b=runs('B',series);
+   if(!a.length && !b.length)return;
+   report=FitUsage.compare(a,b,target);
+   display(report);
+  }catch(e){
+   el('usageError').textContent=word(Object.prototype.hasOwnProperty.call(messages,e.message)?e.message:'format');
+   el('usageError').hidden=false;
+  }
+ }
+ function clearSide(s){
+  picked[s]=null;
+  for(const id of ['file','in','cache','out','time','model','version','effort'])el(id+s).value='';
+  for(const id of ['quality','activation'])el(id+s).value='unknown';
+  el('conditions').value='unknown';
+ }
+ async function pick(s){
+  const file=el('file'+s).files[0];
+  if(!file)return;
+  clearSide(s);
+  const marker={loading:true};
+  picked[s]=marker;
+  update();
+  try{
+   if(file.size>FitUsage.maxBytes)throw new Error('size');
+   const buffer=await file.arrayBuffer();
+   if(picked[s]!==marker)return;
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);
+   picked[s]={rows:FitUsage.parse(text)};
+  }catch(e){
+   if(picked[s]!==marker)return;
+   picked[s]={error:Object.prototype.hasOwnProperty.call(messages,e.message)?e.message:'read'};
+  }
+  update();
+ }
+ function translate(){
+  el('goSetup').setAttribute('aria-pressed',String(!active));
+  el('goUsage').setAttribute('aria-pressed',String(active));
+  el('setup').hidden=active;
+  el('usage').hidden=!active;
+  for(const [n,ru,en] of words)n.textContent=local(ru,en);
+  if(active){
+   document.title=local('Codex Fit · Сравнить расход','Codex Fit · Compare usage');
+   update();
+  }
+ }
+ el('goSetup').onclick=()=>{active=false;render()};
+ el('goUsage').onclick=()=>{active=true;translate()};
+ el('tryDemo').onclick=()=>{preview=!preview;update()};
+ for(const s of sides){
+  el('pick'+s).onclick=()=>el('file'+s).click();
+  el('file'+s).onchange=()=>pick(s);
+  el('remove'+s).onclick=()=>{clearSide(s);update()};
+  for(const k of ['in','cache','out','time','model','version','effort','quality','activation'])el(k+s).oninput=update;
+ }
+ for(const id of ['target','conditions','expected'])el(id).oninput=update;
+ el('clearUsage').onclick=()=>{
+  sides.forEach(clearSide);
+  el('expected').value='unknown';
+  el('target').value='';
+  el('moreData').open=false;
+  update();
+ };
+ el('saveUsage').onclick=()=>{
+  if(!report)return;
+  const data=JSON.stringify({demo:preview,...report},null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([data],{type:'application/json;charset=utf-8'}));
+  link.download=preview?'Codex-Fit-example.json':'Codex-Fit-report.json';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+ };
+ return {translate};
+})();
 render();
 </script></body></html>

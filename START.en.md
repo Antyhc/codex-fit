@@ -1,4 +1,4 @@
-# Codex Fit v0.7.0 · Set up local Codex
+# Codex Fit v0.8.0 · Set up local Codex
 
 In a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.
 
@@ -48,7 +48,7 @@ Respect existing rules and configuration managers. Avoid duplicates. Verify sour
 
 Repeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only your problematic edit if hashes match.
 
-If approved, check a fresh chat with a task that does not name the rule. Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Otherwise say “Tokens were not measured.”
+If approved, check a fresh chat with a task that does not name the rule. Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Check actual tool use and task success separately. Without counters say “Tokens were not measured.”
 
 Update the record after each edit or undo. Keep initial and final hashes and cross-check the file list. For each scope give the folder path using a home variable, verification steps and undo steps. If nothing changed, say so.
 

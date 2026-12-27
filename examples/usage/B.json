@@ -1,0 +1,89 @@
+{
+  "format": "codex-fit/1",
+  "runs": [
+    {
+      "task": "demo0",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "seen",
+      "expected": "on",
+      "duration_ms": 17000,
+      "calls": 7,
+      "reads": 3,
+      "repeats": 1,
+      "usage": {
+        "input_tokens": 10500,
+        "cached_input_tokens": 7100,
+        "output_tokens": 500,
+        "reasoning_output_tokens": 250
+      }
+    },
+    {
+      "task": "demo1",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "seen",
+      "expected": "on",
+      "duration_ms": 17000,
+      "calls": 7,
+      "reads": 2,
+      "repeats": 0,
+      "usage": {
+        "input_tokens": 14600,
+        "cached_input_tokens": 10800,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 200
+      }
+    },
+    {
+      "task": "demo2",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "not_seen",
+      "expected": "off",
+      "duration_ms": 10000,
+      "calls": 5,
+      "reads": 1,
+      "repeats": 0,
+      "usage": {
+        "input_tokens": 7500,
+        "cached_input_tokens": 6000,
+        "output_tokens": 1000,
+        "reasoning_output_tokens": 500
+      }
+    },
+    {
+      "task": "demo3",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "not_seen",
+      "expected": "on",
+      "duration_ms": 23000,
+      "calls": 6,
+      "reads": 4,
+      "repeats": 0,
+      "usage": {
+        "input_tokens": 14500,
+        "cached_input_tokens": 10700,
+        "output_tokens": 1000,
+        "reasoning_output_tokens": 500
+      }
+    }
+  ]
+}

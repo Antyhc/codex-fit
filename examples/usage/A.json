@@ -1,0 +1,89 @@
+{
+  "format": "codex-fit/1",
+  "runs": [
+    {
+      "task": "demo0",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "not_seen",
+      "expected": "on",
+      "duration_ms": 15000,
+      "calls": 7,
+      "reads": 3,
+      "repeats": 1,
+      "usage": {
+        "input_tokens": 9600,
+        "cached_input_tokens": 7200,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 200
+      }
+    },
+    {
+      "task": "demo1",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "not_seen",
+      "expected": "on",
+      "duration_ms": 19000,
+      "calls": 8,
+      "reads": 2,
+      "repeats": 0,
+      "usage": {
+        "input_tokens": 14600,
+        "cached_input_tokens": 12000,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 200
+      }
+    },
+    {
+      "task": "demo2",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "not_seen",
+      "expected": "off",
+      "duration_ms": 9000,
+      "calls": 5,
+      "reads": 2,
+      "repeats": 0,
+      "usage": {
+        "input_tokens": 7000,
+        "cached_input_tokens": 5200,
+        "output_tokens": 1000,
+        "reasoning_output_tokens": 500
+      }
+    },
+    {
+      "task": "demo3",
+      "trial": 1,
+      "version": "sample",
+      "model": "sample",
+      "effort": "medium",
+      "conditions": "same",
+      "quality": "pass",
+      "activation": "not_seen",
+      "expected": "on",
+      "duration_ms": 41000,
+      "calls": 12,
+      "reads": 6,
+      "repeats": 3,
+      "usage": {
+        "input_tokens": 26000,
+        "cached_input_tokens": 22500,
+        "output_tokens": 1000,
+        "reasoning_output_tokens": 500
+      }
+    }
+  ]
+}

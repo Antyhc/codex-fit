@@ -159,9 +159,19 @@ class FitTests(unittest.TestCase):
     def test_broken_embedding_fails_closed(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         for broken in (page.replace("const base = ", "const missing = "),
+                       page.replace("// END FIT USAGE", "// END MISSING"),
                        page + '\nconst englishBase = "";\n'):
             with self.assertRaises(ValueError):
                 sync_prompts.render(broken)
+
+    def test_usage_engine_is_in_sync(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        engine = (ROOT / "scripts/usage.cjs").read_text(encoding="utf-8")
+        self.assertIn(engine, page)
+        self.assertEqual(sync_prompts.render(page.replace(engine, "stale\n")), page)
+        self.assertIn('id="goUsage"', page)
+        ids = re.findall(r'\bid="([^"]+)"', page)
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_same_version_in_guides_and_readmes(self):
         for suffix, name, lang in (("", "README.ru.md", "ru"), (".en", "README.md", "en")):

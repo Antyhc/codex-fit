@@ -9,7 +9,7 @@ let clipboard = "", revoked = 0;
 
 function node(tag = "span") {
   const item = {
-    tag, children: [], dataset: {}, open: false,
+    tag, children: [], dataset: {}, style: {}, value: "", open: false,
     append(...args) { this.children.push(...args); },
     set textContent(text) { this.valueText = text; this.children = []; },
     get textContent() { return this.valueText; },
@@ -42,7 +42,7 @@ const document = {
 };
 const navigator = {clipboard: {async writeText(txt) { clipboard = txt; }}};
 vm.runInNewContext(code, {
-  document, navigator, Blob,
+  document, navigator, Blob, TextDecoder,
   URL: {createObjectURL(blob) { return blob; }, revokeObjectURL() { revoked++; }},
   setTimeout(f) { f(); }
 });
@@ -201,10 +201,95 @@ vm.runInNewContext(code, {
     }
     elements.clearReplies.click();
   }
+  const prompt = elements.out.value;
+  const enter = (id,val) => { elements[id].value=String(val); elements[id].oninput(); };
+  const pick = (side,file) => {
+    const node=elements["file"+side];
+    node.files=[file];
+    return node.onchange();
+  };
+  const download = async ()=>{
+    assert(!elements.saveUsage.hidden);
+    elements.saveUsage.click();
+    const text=await saved.at(-1).blob.text();
+    assert(!text.includes("private-"));
+    return JSON.parse(text);
+  };
+  elements.goUsage.click();
+  assert(elements.setup.hidden && !elements.usage.hidden);
+  assert(elements.results.hidden && elements.saveUsage.hidden);
+  for(const [id,n] of Object.entries({inA:100,outA:10,cacheA:40,inB:75,outB:5}))enter(id,n);
+  const manual = await download();
+  assert.equal(manual.totals.a.total,110);
+  assert.equal(manual.totals.b.total,80);
+  assert.equal(manual.totals.b.cached,null);
+  assert(manual.flags.includes("unverified"));
+  enter("inA","1 000");
+  assert.equal((await download()).totals.a.total,1010);
+  enter("inA",100);
+  enter("cacheA",101);
+  assert(!elements.usageError.hidden && elements.saveUsage.hidden && elements.results.hidden);
+  enter("cacheA",40);
+  for(const side of ["A","B"]){
+    for (const id of ["version","effort","model"])enter(id+side,"private-"+id);
+    enter("quality"+side,"pass");
+    enter("activation"+side,side==="A"?"not_seen":"seen");
+  }
+  enter("conditions","same");
+  enter("expected","on");
+  assert.equal((await download()).matched,1);
+  enter("qualityB","fail");
+  assert((await download()).flags.includes("quality"));
+  elements.tryDemo.click();
+  const demo=await download();
+  assert(demo.demo && demo.flags.includes("sensitive"));
+  assert.equal(elements.pairs.children.length,4);
+  assert.equal(elements.influence.children.length,4);
+  languages[0].click();
+  assert(elements.assessment.textContent.includes("задача"));
+  elements.tryDemo.click();
+  assert.equal((await download()).totals.a.total,110);
+  elements.clearUsage.click();
+  assert(elements.results.hidden && !elements.inA.value && !elements.modelB.value);
+  const traceFile = id => new Blob([[
+    {type:"thread.started", thread_id:"private-"+id},
+    {type:"turn.started"},
+    {type:"item.completed",item:{type:"mcp_tool_call",id:"0",server:"private-server",tool:"private-tool",status:"completed"}},
+    {type:"turn.completed",usage:{input_tokens:15,output_tokens:3}}
+  ].map(e=>JSON.stringify(e)).join("\n")]);
+  await pick("A",traceFile("A"));
+  await pick("B",traceFile("B"));
+  enter("target","private-server/private-tool");
+  assert(elements.activationA.disabled);
+  assert.equal((await download()).rows[0].b.activation,"seen");
+  await pick("B",new Blob(["private-bad-json"]));
+  assert(elements.saveUsage.hidden && elements.results.hidden);
+  assert(!elements.fileStatusB.textContent.includes("private-"));
+  await pick("A",{size:20000000});
+  assert(elements.fileStatusA.textContent.includes("16"));
+  await pick("A",new Blob([new Uint8Array([0xff])]));
+  assert(elements.fileStatusA.textContent.includes("UTF-8"));
+  let release;
+  const loading=pick("B",{size:1,arrayBuffer:()=>new Promise(resolve=>{release=resolve;})});
+  elements.clearUsage.click();
+  release(await traceFile("stale").arrayBuffer());
+  await loading;
+  assert(elements.results.hidden);
+  const series=new Blob([JSON.stringify({format:"codex-fit/1",runs:[1,2].map(trial=>({
+    trial,task:"private-task",usage:{input_tokens:10,output_tokens:2}
+  }))})]);
+  await pick("A",series);
+  await pick("B",series);
+  assert(elements.moreData.hidden);
+  assert.equal((await download()).pairs,2);
+  elements.clearUsage.click();
+  elements.goSetup.click();
+  languages[1].click();
+  assert.equal(elements.out.value,prompt);
   navigator.clipboard = null;
   await elements.copy.click();
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("216/216 distinct prompts. Export, copy, reply checks and fallback passed. DOM and clipboard mocked.");
+  console.log("216/216 prompts, both languages, offline comparisons, import, reset and export passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });
