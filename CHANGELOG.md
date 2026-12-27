@@ -2,6 +2,14 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v0.7.0 · 27 декабря 2026
+
+- В автономном конструкторе можно начать с проблемы или задачи. Всего 12 сценариев. В запрос входят выбранные разделы инструкции и общие ограничения. Первый запуск по умолчанию заканчивается планом.
+- [Диагностика](docs/check.md#profile) объясняет одну проверку в `next_check` и отмечает расхождения в снимках MCP. В проекте скрипт отдельно показывает наличие файлов правил. Одного расширения TypeScript для совета проверить интерфейс недостаточно.
+- С разрешения пользователя [флаг --package-json](docs/check.md#project) позволяет уточнить роль приложения без запуска команд. Содержимое манифеста остаётся локальным.
+- [Сравнение ответов](docs/session.md) предупреждает о возможной установке, правках, запуске тестов и выходе за пределы проекта. Нужна сверка истории действий.
+- Добавлен [план развития](docs/roadmap.md) с критериями проверки каждого этапа.
+
 ## v0.6.0 · 27 декабря 2026
 
 - Для первого запуска достаточно одного запроса. В README показан пример плана для профиля и проекта. Английская версия открывается первой, русская доступна по ссылке вверху.
@@ -32,6 +40,14 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v0.7.0 · December 27, 2026
+
+- Choose from 12 problems and tasks in the offline builder. Prompts keep the selected sections and shared safeguards. The default first run stops at a plan.
+- [Diagnostics](docs/english.md) explain one suggestion in `next_check` and flag MCP discrepancies. Project scans show rule file presence separately. A TypeScript extension alone no longer triggers UI advice.
+- Opt in to [--package-json](docs/english.md#project) to refine project hints. Manifest contents stay local and package scripts never run.
+- [Reply checks](docs/session.md#english) flag possible installs, edits, tests and cross-project changes. Review the action history for confirmation.
+- Added a [roadmap](docs/roadmap.md#english) with acceptance checks.
+
 ## v0.6.0 · December 27, 2026
 
 - English and Russian quick starts show an example plan for both scopes. English is now the default.

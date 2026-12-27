@@ -7,6 +7,8 @@
 <a id="v07"></a>
 ## 0.7 · Помочь с конкретной проблемой
 
+Четыре этапа реализованы в v0.7.0. [Проверки и ограничения](../README.ru.md#compatibility) перечислены отдельно. Следующая задача — сравнение двух сводок в 0.8.
+
 | Этап | Что получит пользователь | Как принимаем работу |
 |---|---|---|
 | 1. Подбор | Причину совета и способ его проверить. Можно оставить текущие инструменты. | Для двух папок с TypeScript, сервера и формы, после разрешённого разбора манифеста подсказки различаются. При нехватке данных тип остаётся неизвестным. Просмотр имён не открывает файлы. |
@@ -45,6 +47,8 @@
 [Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../CONTRIBUTING.md#english)
 
 Keep the first run free of setup and registration. For each new suggestion, test one task that benefits and one that should skip it.
+
+The 0.7 features are implemented. See [verification and limits](../README.md#compatibility). The next step is a local comparison of two run summaries.
 
 | Stage | What changes | Acceptance check |
 |---|---|---|

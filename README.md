@@ -2,7 +2,7 @@
 
 **[Читать на русском →](README.ru.md)**　·　[Copy a prompt](#start)　·　[Offline builder](#builder)
 
-Tell Codex what you do often. It checks the tools and rules you already have, then suggests what belongs in your personal profile and what belongs in just one project. You can review the plan before changing a file.
+Does Codex miss a rule, take too long or read the same file over and over? Pick a problem. Codex Fit helps you check the tools you already have and choose one useful next step. Review the plan before changing anything. If your setup works, keep it.
 
 ![Codex Fit. One prompt. You decide. One project or all of them.](assets/cover.svg)
 
@@ -54,9 +54,11 @@ This example shows why scope matters. Put the log rule in your profile and it fo
 <a id="builder"></a>
 ## Build a prompt for your work
 
-**[Get the offline builder](Codex-Fit.html)** → **Download raw file** → open the saved HTML in a browser and select **EN**. The page includes the full guide. It works offline and lets you read the exact prompt before copying it.
+**[Get the offline builder](Codex-Fit.html)** → **Download raw file** → open the saved HTML in a browser and select **EN**. The page works offline. Your prompt keeps the selected sections and shared safeguards. Expand it to see the exact text before copying.
 
 ![Offline builder with both scopes selected, log analysis and no installs](assets/builder-en.webp)
+
+Choose **By problem** if you're hitting usage limits or Codex seems to ignore your rules. Choose **By task** for a specific check. A server may need two sample API requests. A form may need a submit and cancel test.
 
 - **Report only** stops at the plan. When in doubt, keep this mode and copy the plan yourself.
 - **No installs** allows approved settings edits. It forbids package managers, updates, downloads and PATH changes.
@@ -71,7 +73,16 @@ Open a fresh chat inside the project and another outside it with the same profil
 
 Paste two project-only reports into **Compare without files** in the builder. It flags possible mistakes such as a proposal to edit your global profile. Inspect both action histories to see whether Codex opened the rules manually.
 
-[Check your profile](docs/english.md) · [Run the two-chat test](docs/session.md#english) · [Review rollback](docs/english.md#rollback)
+[Check your profile](docs/english.md) · [Check a project](docs/english.md#project) · [Run the two-chat test](docs/session.md#english) · [Review rollback](docs/english.md#rollback)
+
+<details>
+<summary><strong>Get a first suggestion without a model call</strong></summary>
+
+From a downloaded copy, run `python3 -I -B scripts/profile.py --global` with Python 3.10+. On Windows use `py -3` instead of `python3`. Look for the source, reason and suggested test in `next_check`. The explanations are in Russian.
+
+For [one project](docs/english.md#project), replace `--global` with its path. This scans names and metadata by default. On Node projects, `--package-json` allows a local read of the root manifest. No package scripts run. You can describe the finding to Codex in your own words.
+
+</details>
 
 <a id="demo"></a>
 <details>
@@ -89,11 +100,13 @@ The [demo](examples/log_demo.py) generates 316,779 bytes in memory. The 59-byte 
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v0.6.0</strong></summary>
+<summary><strong>Compatibility and verification · v0.7.0</strong></summary>
 
 For local Codex CLI and local sessions in the Codex app. Check `codex --version` and the app version separately. If they differ from the reference, use Report only and verify the relevant options in local help and the official docs. If you use both Windows and WSL, check each profile separately.
 
-On December 27, 2026, we checked disabled MCP registrations and rollback in two temporary Linux repositories with CLI 0.172.0-alpha.2. The sandbox blocked `debug prompt-input`. Live model behavior, Windows, WSL, macOS and the desktop app remain unverified.
+On December 27, 2026, we checked disabled MCP registrations and rollback in two temporary Linux repositories with CLI 0.172.0-alpha.2. We tested 216 builder combinations at widths from 320 to 1120 pixels and used synthetic replies to check warnings.
+
+In the test profile, `--probe-cli` identified the version and reported `prompt_unavailable` for `debug prompt-input`. Fresh chat rule loading, live model behavior, Windows, WSL, macOS and the desktop app remain unverified.
 
 [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://developers.openai.com/codex/mcp/) · [OpenAI changelog](https://learn.chatgpt.com/docs/changelog)
 
@@ -101,6 +114,6 @@ On December 27, 2026, we checked disabled MCP registrations and rollback in two 
 
 ---
 
-[Changes](CHANGELOG.md#english) · [Contributing](CONTRIBUTING.md#english) · [Issues](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
+[Roadmap](docs/roadmap.md#english) · [Changes](CHANGELOG.md#english) · [Contributing](CONTRIBUTING.md#english) · [Issues](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
 
 Independent community project. Third-party tools keep their own licenses.

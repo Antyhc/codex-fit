@@ -28,7 +28,7 @@ function node(tag = "span") {
 
 // Use the actual IDs and static button options in the HTML.
 for (const [,id] of html.matchAll(/\bid="([^"]+)"/g)) elements[id] = node();
-for (const [,group,value] of html.matchAll(/<button class="(scope|mode|lang)" data-\1="([^"]+)"/g)) {
+for (const [,group,value] of html.matchAll(/<button class="(scope|mode|lang|view)" data-\1="([^"]+)"/g)) {
   const b = node("button");
   b.className = group;
   b.dataset[group] = value;
@@ -49,6 +49,7 @@ vm.runInNewContext(code, {
 
 (async () => {
   const choices = elements.choices.children;
+  const views = document.querySelectorAll(".view");
   const scopes = document.querySelectorAll(".scope");
   const modes = document.querySelectorAll(".mode");
   const languages = document.querySelectorAll(".lang");
@@ -61,6 +62,8 @@ vm.runInNewContext(code, {
     en: {global:"Do not scan or change project folders", project:"Leave my user profile", both:"Make separate lists"}
   };
   assert.equal(choices.length, 6);
+  assert.deepEqual(views.map(b => b.dataset.view), ["issue","task"]);
+  assert.equal(views[0]["aria-pressed"], "true");
   assert.deepEqual(scopes.map(b => b.dataset.scope), Object.keys(labels.ru));
   assert.deepEqual(modes.map(b => b.dataset.mode), ["read","settings","confirm"]);
   assert.deepEqual(languages.map(b => b.dataset.lang), ["ru","en"]);
@@ -68,8 +71,9 @@ vm.runInNewContext(code, {
   assert.equal(modes[0]["aria-pressed"], "true");
   assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
   const variants = new Set();
-  for (const language of languages) for (const scope of scopes)
+  for (const language of languages) for (const scope of scopes) for (const view of views)
     for (const option of choices) for (const mode of modes) {
+    view.click();
     option.click();
     mode.click();
     scope.click();
@@ -90,6 +94,15 @@ vm.runInNewContext(code, {
       assert.equal(intro.includes(limits[lang][other]), other === key);
     }
     assert(intro.includes(option.children[0].textContent));
+    for (const row of elements.preview.children) assert(intro.includes(row.children[1]));
+    assert(!intro.includes("?."));
+    if(view.dataset.view==="task" && option===choices[0]){
+      assert.match(intro,/API/);
+      assert.doesNotMatch(intro,/браузер|кнопк|browser|button/i);
+    }
+    if(view.dataset.view==="issue" && option===choices[1]){
+      assert.match(intro,english?/counters I provide/:/предоставленные счётчики/);
+    }
     for (const id of ["scopeGuard","scopeHint","recordHint"]) {
       const shown = elements[id].textContent;
       assert(shown && intro.includes(shown), id + " must match the copied prompt");
@@ -112,8 +125,17 @@ vm.runInNewContext(code, {
     assert(elements.firstRun.textContent.includes(english ? "Report only" : "Только отчёт"));
     assert(elements.meta.textContent.includes(guides[lang].match(/^# (Codex Fit v[0-9.]+)/)[1]));
     assert(elements.meta.textContent.includes(Array.from(result).length.toLocaleString(lang)));
-    assert(result.includes(read ? guides[lang].split("\n## 4.")[0].trimEnd() : guides[lang]));
-    for (const group of [choices,scopes,modes,languages]) {
+    const guide = read ? guides[lang].split("\n## 4.")[0].trimEnd() : guides[lang];
+    const bullets = guide.split("\n").filter(line=>line.startsWith("- **"));
+    assert.equal(bullets.length,6);
+    const required = new Set([modes.indexOf(mode),3+scopes.indexOf(scope)]);
+    if(key==="both"){required.add(3);required.add(4);}
+    const expected = guide.split("\n").filter(line=>!bullets.includes(line)||required.has(bullets.indexOf(line)));
+    assert(result.includes(expected.join("\n")));
+    bullets.forEach((line,i)=>assert.equal(result.includes(line),required.has(i)));
+    assert(result.includes("next_check"));
+    assert.equal(result.includes(".ts "),key!=="global");
+    for (const group of [choices,scopes,modes,languages,views]) {
       assert.equal(group.filter(b => b["aria-pressed"] === "true").length, 1);
     }
     assert.equal(elements.preview.children.length, 3);
@@ -124,8 +146,18 @@ vm.runInNewContext(code, {
     assert.equal(saved.at(-1).name, "Codex-Fit-" + key + (read ? "-report" : settings ? "-settings" : "-confirm") + "-" + lang + ".md");
     variants.add(result);
   }
-  assert.equal(variants.size, 108);
-  assert.equal(revoked, 108);
+  assert.equal(variants.size, 216);
+  assert.equal(revoked, 216);
+  views[0].click();
+  choices[2].click();
+  const issuePrompt = elements.out.value;
+  views[1].click();
+  choices[3].click();
+  const taskPrompt = elements.out.value;
+  views[0].click();
+  assert.equal(elements.out.value,issuePrompt);
+  views[1].click();
+  assert.equal(elements.out.value,taskPrompt);
   for (const language of languages) {
     language.click();
     const en = language.dataset.lang === "en";
@@ -174,5 +206,5 @@ vm.runInNewContext(code, {
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("108/108 distinct prompts. Export, copy and fallback passed. DOM and clipboard mocked.");
+  console.log("216/216 distinct prompts. Export, copy, reply checks and fallback passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

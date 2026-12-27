@@ -1,38 +1,36 @@
-# Codex Fit v0.6.0 · Set up local Codex
+# Codex Fit v0.7.0 · Set up local Codex
 
-**In a long chat or after context compaction**, first restate the goal, boundaries and approved items in two sentences. If instructions, a decision or a required rollback record are missing, pause edits and clarify what is missing.
+In a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.
 
-**Report only** means stop after the plan. No writes, installs, tests or offers to apply changes.
-
-**No installs** permits approved settings edits only. Do not invoke package managers (npm, pip, cargo or equivalents), install/update commands, downloaders or automatic setup, even for existing packages. Never download files, change PATH or ask me to do so manually. Skip actions requiring any of these.
-
-If commands are prohibited or the client version is unknown, give a report only. Reply in my language. Do not copy this guide into persistent rules.
+- **Report only.** Stop at the plan. No writes, installs, tests or offers to apply changes.
+- **No installs.** Approved settings edits only. Never invoke package managers (npm, pip, cargo or equivalents), install/update commands even for existing packages, automatic setup or downloaders. No downloads or PATH changes. Do not ask me to do them manually.
+- **Allow installs.** Get separate approval for each install.
 
 ## 1. Choose the scope
 
-Clarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. First explain which existing rules it would shadow.
+Clarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. Explain which rules it would shadow.
 
-- **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Use the first nonempty file, AGENTS.override.md then AGENTS.md. Otherwise suggest AGENTS.md. Check the user config.toml for integrations. Do not scan or change projects. Ask about my usual tasks if needed.
-- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched.
-- **Both.** Separate plans, approvals and rollback by scope. Avoid duplicate rules. Explain dependencies and skip items whose prerequisites I did not approve.
+- **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Check the user config.toml and the first nonempty file, AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.
+- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. In the selected project, look at manifest names and file extensions. Reading manifest contents requires separate permission. Skip links, dependencies and build output. Never run project code during review. A .ts file alone cannot distinguish a server from a UI. Clarify the task if unsure.
+- **Both.** Apply each set of limits to its own scope. Separate plans, approvals and rollback. Avoid duplicates. Skip items whose prerequisites I did not approve.
 
 ## 2. Review the current setup
 
-Check OS, architecture, shell, CPU, memory, disk and commands. Distinguish host, WSL, containers, SSH and cloud. Run `codex --version` in the selected environment if permitted. Check the app version separately. If the command is unavailable, fails or the relevant client version is unverified, explain why in the plan. Skip all version-dependent suggestions. Stop at step 3 without edits or installs.
+Run `codex --version` in the selected environment if permitted. Check the app version separately. If commands are prohibited, the CLI is unavailable, the command fails or the relevant client version is unverified, explain why and skip version-dependent suggestions. Stop at step 3 without edits or installs in any of these cases.
 
-Diagnostic reference — CLI 0.172.0-alpha.2 on Linux, 2026-12-21. Check differences against local help and official OpenAI docs before edits. Skip unconfirmed options. Never change versions just to match.
+Reference — CLI 0.172.0-alpha.2 on Linux, 2026-12-21. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.
 
-Distinguish files on disk, visibility in this chat and successful use of rules, skills and MCP tools. Read settings selectively. Inspect project manifest names and extensions only. Skip links, dependencies and build output. Never run project code during review. Never expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties. Do not elevate privileges, weaken sandboxing or approvals, enable paid APIs or start extra model sessions without permission.
+Check the environment (host, WSL, container, SSH or cloud), OS, architecture, shell, CPU, memory, disk and commands. Distinguish files on disk, chat visibility and successful use of rules, skills and MCP tools. Read settings selectively. If given a profile.py report, check its scope and the source of the next_check hint.
+
+Never expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties. Never elevate privileges, weaken sandboxing or approvals, or enable paid APIs. Get permission before starting extra model sessions.
 
 ## 3. Show a plan before edits
 
-Give three short points.
+1. Scope, mode and what stays untouched.
+2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.
+3. One first step for the task. Give the reason, test and rollback. Leave settings alone when existing tools suffice.
 
-1. Where I will work and what I will leave alone.
-2. Always include “Client version — … · Differences from the reference — …”. Give the source, existing tools and verified facts. If commands are prohibited or unavailable, say “not verified” and why. Never report the reference as the installed version.
-3. What I propose, why, how to test it, where to store the record and how to undo it.
-
-Consider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain resource use, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.
+Consider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain load, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.
 
 Stop if no edits are needed, the request is report only or the version is unverified. Approval does not remove these limits.
 
