@@ -137,8 +137,9 @@ class FitTests(unittest.TestCase):
 
     def test_hints(self):
         info = " ".join(profile.hints({"logs": 1, "dotnet": 2, "web": 3}, ["rg"], 1))
-        for word in ("памяти", "rg", "парсером", "C#", "браузере"):
+        for word in ("памяти", "rg", "парсером", "C#"):
             self.assertIn(word, info)
+        self.assertNotIn("браузер", info)
         self.assertIn("неизвестен", profile.hints({}, [], None)[0])
 
     def test_log_evidence(self):

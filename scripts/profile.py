@@ -31,6 +31,8 @@ SKIP = {"node_modules", "vendor", "target", "obj", "bin", "out", "build",
 EXT = {".cs": "dotnet", ".csproj": "dotnet", ".sln": "dotnet", ".dll": "dll",
        ".py": "python", ".pyi": "python", ".ts": "web", ".tsx": "web",
        ".js": "web", ".jsx": "web", ".html": "web", ".css": "web",
+       ".mjs": "web", ".cjs": "web", ".mts": "web", ".cts": "web",
+       ".vue": "web", ".svelte": "web",
        ".rs": "rust", ".jsonl": "logs", ".ndjson": "logs", ".log": "logs",
        ".xml": "xml", ".json": "json", ".csv": "csv"}
 MANIFEST = {"pyproject.toml": "python", "package.json": "web",
@@ -356,9 +358,64 @@ def is_wsl(system):
                                        or os.environ.get("WSL_DISTRO_NAME") or os.environ.get("WSL_INTEROP"))
 
 
-def inspect_project(root, cap=2500):
-    """Count names only. Skip symlinks, junctions and build output."""
+SERVER_PACKAGES = {"express", "koa", "fastify", "@nestjs/core", "@hapi/hapi", "hono"}
+UI_PACKAGES = {"react-dom", "vue", "svelte", "@angular/core", "next", "nuxt"}
+BROWSER_TESTS = {"@playwright/test", "playwright", "cypress"}
+SCRIPT_LABELS = ("test", "test:unit", "test:e2e", "build", "lint")
+
+
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError
+        result[key] = value
+    return result
+
+
+def invalid_number(_):
+    raise ValueError
+
+
+def package_summary(root):
+    """Opt-in, one root file. Expose categories and known labels only, never commands."""
+    status, text = read_local(root / "package.json")
+    if status != "present":
+        return {"status": status}
+    try:
+        data = json.loads(text, object_pairs_hook=unique_fields, parse_constant=invalid_number)
+    except (ValueError, RecursionError):
+        return {"status": "invalid"}
+    if not isinstance(data, dict):
+        return {"status": "invalid"}
+    groups = [data.get(key, {}) for key in ("dependencies", "devDependencies", "scripts")]
+    if any(not isinstance(group, dict) or
+           any(not isinstance(value, str) for value in group.values()) for group in groups):
+        return {"status": "invalid"}
+    packages = {key for group in groups[:2] for key, value in group.items() if value.strip()}
+    browser = bool(packages & BROWSER_TESTS)
+    ui = bool(packages & UI_PACKAGES) or ("react" in packages and browser and "react-native" not in packages)
+    return {"status": "ok", "server": bool(packages & SERVER_PACKAGES), "ui": ui,
+            "browser_tests_declared": browser,
+            "scripts_declared": [key for key in SCRIPT_LABELS if groups[2].get(key, "").strip()]}
+
+
+def web_context(markers, package):
+    evidence = set(markers)
+    if package.get("server"):
+        evidence.add("server_dependency")
+    if package.get("ui"):
+        evidence.add("ui_dependency")
+    server = bool({"api_spec", "server_dependency"} & evidence)
+    ui = bool({"ui_component", "ui_dependency"} & evidence)
+    kind = "mixed" if server and ui else "server" if server else "ui" if ui else "unknown"
+    return {"kind": kind, "evidence": sorted(evidence), "package_json": package}
+
+
+def inspect_project(root, cap=2500, *, package_json=False):
+    """Default to metadata. Only --package-json may read one project manifest."""
     counts = Counter()
+    markers = set()
     stack = [(root, 0)]
     visited = errors = 0
     truncated = False
@@ -387,14 +444,22 @@ def inspect_project(root, cap=2500):
                         else:
                             truncated = True
                     elif stat.S_ISREG(meta.st_mode):
-                        kind = MANIFEST.get(name) or EXT.get(Path(name).suffix)
+                        suffix = Path(name).suffix
+                        if suffix in (".vue", ".svelte"):
+                            markers.add("ui_component")
+                        if name in ("openapi.yaml", "openapi.yml", "openapi.json"):
+                            markers.add("api_spec")
+                        kind = MANIFEST.get(name) or EXT.get(suffix)
                         if kind:
                             counts[kind] += 1
                 except OSError:
                     errors += 1
         except OSError:
             errors += 1
+    package = package_summary(root) if package_json else {"status": "not_requested"}
     return {"signals": dict(sorted(counts.items())), "partial": bool(stack or truncated or errors),
+            "web_context": web_context(markers, package),
+            "root_rule_files": {name: local_state(root / name) for name in RULES},
             "entries_seen": visited, "unreadable": errors}
 
 
@@ -412,17 +477,88 @@ def hints(signals, tools, available):
         result.append("Для C# проверь сборку и переходы по ссылкам. " +
                       ("ilspycmd найден в PATH." if "ilspycmd" in tools else
                        "ILSpy уместен только для разрешённых .NET DLL без исходников."))
-    if "web" in signals:
-        result.append("Для интерфейса проверь действия в браузере, клавиатуру и отмену.")
     if any(key in signals for key in ("python", "rust", "web", "dotnet")):
         result.append("При частом рефакторинге сравни текущую навигацию с языковым сервером.")
     result.append("Подумай, какие задачи повторяются чаще всего. Сначала попробуй то, что уже установлено.")
     return result
 
 
+def suggestion(code, source, why, check):
+    return {"id": code, "source": source, "why": why, "check": check}
+
+
+def project_check(project):
+    signals = project["signals"]
+    context = project["web_context"]
+    kind, package = context["kind"], context["package_json"]
+    if kind == "mixed":
+        return suggestion("choose_layer", "web_context.evidence",
+                          "Есть признаки и сервера, и интерфейса.",
+                          "Уточните, где виден сбой. Проверьте ответ API или действие на форме по отдельности.")
+    if kind == "server":
+        return suggestion("api", "web_context.evidence",
+                          "Есть признаки серверной части или описание API.",
+                          "Для одного запроса сверьте код ответа и поля данных. Добавьте пример с неверным вводом.")
+    if kind == "ui":
+        check = ("Сначала проверьте, покрыт ли сценарий существующим тестом. "
+                 if package.get("browser_tests_declared") else "")
+        return suggestion("ui", "web_context.evidence", "Есть признаки веб-интерфейса.",
+                          check + "В браузере проверьте отправку формы, отмену и управление с клавиатуры.")
+    if "dotnet" in signals:
+        return suggestion("references", "signals.dotnet", "Найдены файлы .NET.",
+                          "Сравните поиск ссылок и обычный поиск на методе с двумя перегрузками.")
+    if "web" in signals or package["status"] == "ok":
+        return suggestion("clarify", "web_context.kind",
+                          "По доступным признакам назначение проекта неясно.",
+                          "Уточните, с чем вы работаете. Это может быть сервер, интерфейс или скрипт.")
+    if {"logs", "xml", "csv", "json"} & signals.keys():
+        return suggestion("records", "signals", "Найдены файлы данных.",
+                          "Сверьте сводку с несколькими исходными записями, включая редкую и последнюю.")
+    if {"python", "rust"} & signals.keys():
+        return suggestion("small_test", "signals", "Есть признаки Python или Rust.",
+                          "Выберите один существующий тест и укажите крайний случай, который он должен поймать.")
+    return suggestion("ask", "signals", "Недостаточно данных для подбора.",
+                      "Опишите одну повторяющуюся задачу и ожидаемый результат.")
+
+
+def compare_mcp(config, cli):
+    """CLI scope can differ from user config. Equal counts cannot prove identity."""
+    local = config.get("mcp", {})
+    if cli["status"] == "not_requested":
+        return "not_requested"
+    if cli["status"] != "ok" or local.get("status") != "ok":
+        return "inconclusive"
+    if local.get("requested_server") != cli.get("requested_server"):
+        return "server_differs"
+    if any(local[key] != cli[key] for key in ("enabled", "disabled")):
+        return "counts_differ"
+    return "same_counts"
+
+
+def profile_check(inventory):
+    rules, config = inventory["guidance"], inventory["config"]
+    comparison = inventory["mcp_comparison"]
+    if config["status"] == "invalid" or config.get("mcp", {}).get("status") == "invalid":
+        return suggestion("config", "codex.config", "Не удалось разобрать структуру настроек.",
+                          "Проверьте синтаксис config.toml и формат записей MCP в выбранном профиле.")
+    if rules["shadowed"]:
+        return suggestion("override", "codex.guidance.shadowed", "В профиле два непустых файла правил.",
+                          "Сверьте AGENTS.override.md с AGENTS.md. Проверьте ожидаемое правило в новом чате.")
+    if comparison in ("server_differs", "counts_differ"):
+        return suggestion("mcp", "codex.mcp_comparison",
+                          "Состояние сервера различается." if comparison == "server_differs"
+                          else "Числа регистраций MCP в профиле и CLI различаются.",
+                          "Сверьте CODEX_HOME и папку запуска CLI. Повторите сравнение вне проекта.")
+    if comparison == "inconclusive" or rules["candidate"] == "unknown" or config["status"] not in ("ok", "missing"):
+        return suggestion("incomplete", "codex", "Часть сведений недоступна.",
+                          "Проверьте статусы источников и доступ к профилю до изменения настроек.")
+    return suggestion("verify", "codex.session_verified", "Работа инструментов в чате не подтверждена.",
+                      "Выберите обычную задачу и проверьте в новом чате, какой инструмент сработал.")
+
+
 def allowed_root(path):
     item = Path(path).expanduser()
-    if linked(item.lstat()):
+    if local_state(item.absolute(), directory=True) != "present":
         raise ValueError
     root = item.resolve(strict=True)
     if root == Path.home().resolve() or root.parent == root or not root.is_dir():
@@ -431,7 +567,8 @@ def allowed_root(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Проверь компьютер или один проект без изменения настроек.")
+    parser = argparse.ArgumentParser(description="Проверь компьютер или один проект без изменения настроек.",
+                                     allow_abbrev=False)
     parser.add_argument("--global", action="store_true", dest="global_only",
                         help="Проверить компьютер, не просматривая папки проектов")
     inputs = parser.add_mutually_exclusive_group()
@@ -445,6 +582,8 @@ def main():
                         help="Вручную проверить одно существующее правило о начале ответа в новом чате")
     parser.add_argument("--check-mcp", metavar="NAME",
                         help="Проверить точное имя сервера в профиле и переданном снимке без вывода имени")
+    parser.add_argument("--package-json", action="store_true",
+                        help="Разрешить чтение корневого package.json выбранного проекта без запуска команд")
     parser.add_argument("project", nargs="?", help="Папка одного проекта")
     args = parser.parse_args()
     if args.project is not None and (args.global_only or args.mcp_stdin or args.prompt_stdin
@@ -453,6 +592,8 @@ def main():
     if args.check_mcp == "":
         parser.error("Укажите имя сервера.")
     global_only = args.project is None
+    if global_only and args.package_json:
+        parser.error("--package-json требует путь к одному проекту.")
     if global_only:
         root = Path.home()
         project = {"signals": {}, "entries_seen": 0, "unreadable": 0, "partial": False}
@@ -460,8 +601,8 @@ def main():
         try:
             root = allowed_root(args.project)
         except (ValueError, RuntimeError, OSError):
-            parser.error("Выберите папку проекта. Корень диска, домашний каталог и ссылки не подходят.")
-        project = inspect_project(root)
+            parser.error("Выберите папку проекта без .. и ссылок. Домашняя папка и корень диска не подходят.")
+        project = inspect_project(root, package_json=args.package_json)
     try:
         free = round(shutil.disk_usage(root).free/GIB, 1)
     except OSError:
@@ -488,6 +629,9 @@ def main():
             probe, prompt_stream = probe_cli()
         inventory = codex_inventory(root, sys.stdin.buffer if args.mcp_stdin else None,
                                     args.check_mcp, prompt_stream)
+        inventory["mcp_comparison"] = compare_mcp(inventory["config"], inventory["cli_mcp"])
+        if inventory["mcp_comparison"] in ("server_differs", "counts_differ"):
+            warnings.append("Снимки MCP различаются. CLI может учитывать дополнительные настройки проекта.")
         rules = inventory["guidance"]
         if args.probe_cli:
             inventory["cli_probe"] = probe
@@ -514,6 +658,7 @@ def main():
             warnings.append("Срабатывание правил не подтверждено. present и candidate описывают только файлы на диске. "
                             "Для проверки используйте --check-prefix или сценарий из docs/session.md.")
         result["codex"] = inventory
+        result["next_check"] = profile_check(inventory)
         if inventory["config"]["status"] == "requires_python_3_11":
             warnings.append("config.toml не разобран. Используйте Python 3.11+ или Python 3.10 "
                             "с уже установленным tomli в изолированном режиме (-I). "
@@ -523,6 +668,15 @@ def main():
                             "статус команды и выбранный профиль.")
         warnings.append("Файлы и записи MCP не гарантируют доступ в текущем чате. "
                         "В новом чате дайте задачу без подсказки и сравните с отдельной контрольной папкой.")
+    else:
+        result["next_check"] = project_check(project)
+        if project["partial"]:
+            warnings.append("Осмотр неполный. Проверьте вывод на нужной части проекта.")
+        if all(state == "present" for state in project["root_rule_files"].values()):
+            warnings.append("В корне есть оба файла правил. Непустой AGENTS.override.md может перекрыть "
+                            "AGENTS.md. Содержимое и загрузка правил не проверялись.")
+        if args.package_json and project["web_context"]["package_json"]["status"] != "ok":
+            warnings.append("Не удалось проверить package.json. Вывод основан только на именах файлов.")
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
