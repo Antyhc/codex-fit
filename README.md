@@ -1,36 +1,36 @@
 # Codex Fit
 
-**[Читать на русском](README.ru.md)** · [Quick start](#start) · [FAQ](#faq) · [Use offline](#offline)
+**🌐 [Читать на русском](README.ru.md)**　·　[Quick start](#start)　·　[Use offline](#offline)
 
-Pick Codex settings and tools that fit the way you work. **Start with a short plan** covering what you already have, what to try first and how to tell if it helps.
+`AGENTS.md` tells Codex how to work. **Codex Fit helps you decide which rules are worth adding** by asking Codex to check your existing tools and suggest one step you can test on your own task.
 
-[![Open Codex Fit](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+[![Open Codex Fit · One prompt. A clear plan. You choose what to change.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+
+> **Read the plan first.** Codex can miss a step. If it immediately asks to edit files or install something, decline the request.
 
 <a id="start"></a>
 <a id="builder"></a>
 ## Quick start
 
-Use a local chat in the Codex app or Codex CLI. There’s no need to install Codex Fit.
+All you need is the Codex app or Codex CLI on your computer. There’s no need to install Codex Fit.
 
-1. [Open Codex Fit](https://codex-fit.aheadiguana64.chatgpt.site/#en). Start with **My profile** and **Choose for me**.
-2. If you have a task in mind, describe it under **My task**. Select **Copy prompt**.
-3. Open an empty folder in Codex. Start a new local chat, paste the prompt and send it.
+1. [Open Codex Fit](https://codex-fit.aheadiguana64.chatgpt.site/#en) and select **Copy prompt**. **My profile** and **Choose for me** are already selected.
+2. Open an empty folder in Codex. Paste the prompt into a new local chat and send it. This uses your Codex allowance.
+3. **Report only** gives you a plan. Check that the advice fits your task and includes a way to test it.
 
-In **Report only** mode, Codex explains what to try and why. If it asks to edit or install anything right away, decline and review the plan first. Sending a message in Codex uses your allowance.
+For a specific project, expand **Choose a project or describe a task** and select **One project**. Open that project’s folder in Codex.
 
 <a id="dialogue"></a>
-### Example with a large log
+### What you get
 
-> **My task** · “I look for errors marked ERROR. Codex reads the whole log every time.”
->
-> **Sample reply, shortened** · “You already have a text search tool. Ask Codex for matching lines and their line numbers. Try a short log with three known errors and check that all three show up. You can keep your current settings.”
+> “Codex reads the entire log every time. I only need the lines marked ERROR.”
+
+![Sample plan from Codex. Text search is available. Ask for lines containing ERROR and their line numbers. Check that the sample log returns only lines 7, 18 and 42.](assets/plan-en.svg)
 
 <details>
-<summary>See the first screen and an example with two plans</summary>
+<summary>See the first screen of Codex Fit</summary>
 
-![Setup with My profile and Choose for me selected.](assets/start-en.webp)
-
-![Example. Summarize logs everywhere and check a specific button in one project.](assets/plan-en.svg)
+![Copy prompt with My profile and Choose for me selected.](assets/start-en.webp)
 
 </details>
 
@@ -62,7 +62,7 @@ If your current setup works well, you can stop at the plan.
 <details>
 <summary><strong>Can I combine tasks?</strong></summary>
 
-Yes. Try typing “I use Python to look for errors in logs.” With **Choose for me**, the browser looks for keywords and shows matching tasks. Open **More tasks and priorities** to choose your own or focus on quality, speed, token use, privacy or fewer dependencies. The default is **Balanced**.
+Yes. Expand **Choose a project or describe a task**. Under **My task**, try typing “I use Python to look for errors in logs.” With **Choose for me**, the browser looks for keywords and shows matching tasks. Open **More tasks and priorities** to choose your own or focus on quality, speed, token use, privacy or fewer dependencies. The default is **Balanced**.
 
 </details>
 
@@ -103,7 +103,7 @@ Copying a prompt or viewing an example uses no Codex tokens. Each prompt you sen
 <details>
 <summary><strong>How do I share a choice with a teammate?</strong></summary>
 
-1. Choose your main task on the **Setup** tab.
+1. In **Setup**, expand **Choose a project or describe a task** and pick your main task.
 2. **In the same browser tab**, open **Share**. Check the task, choose a reply style and select **Save choice · JSON**.
 3. Send only `Codex-Fit-preferences.json`. Your teammate opens it under [Share](https://codex-fit.aheadiguana64.chatgpt.site/#en-share) on their own computer.
 
@@ -143,11 +143,12 @@ Download [Codex-Fit.html](Codex-Fit.html) with **Download raw file** and double-
 <details>
 <summary>Or copy a prompt directly from this page</summary>
 
-For your profile, open an empty folder. Replace the line about logs with your task. If the link fails, paste the contents of [START.en.md](START.en.md).
+For your profile, open an empty folder. Replace the line about logs with your task. If the link fails, paste the contents of [REPORT.en.md](REPORT.en.md).
 
 ```text
 Global mode. Report only.
-Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
+Before checking anything, confirm the goal, scope, mode and stopping point in one line.
+Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 I often look for errors in large logs.
 Check my profile and available commands. Stay out of my projects.
 Give the client version, one useful step, a check and a way to undo it.
@@ -159,7 +160,8 @@ If the link is unavailable, ask me to paste the guide.
 
 ```text
 Project only mode. Report only.
-Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
+Before checking anything, confirm the goal, scope, mode and stopping point in one line.
+Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 Check this project. Leave my profile and other projects alone.
 Give the client version, current rules and one step with a check and an undo plan.
 If the link fails, ask me to paste the guide. No edits or installs.
@@ -169,7 +171,8 @@ If the link fails, ask me to paste the guide. No edits or installs.
 
 ```text
 Both mode. Report only.
-Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/START.en.md
+Before checking anything, confirm the goal, scope, mode and stopping point in one line.
+Read https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 Give the client version and separate suggestions for my profile and this project.
 Explain how to check and undo each step. Avoid duplicates.
 If the link fails, ask me to paste the guide. No edits or installs.
@@ -187,11 +190,11 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v1.1.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.1.1</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 
-[What we verified in v1.1](docs/verification.md#english) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
+[What we verified in v1.1](docs/verification.md#english) · [Full guide](START.en.md) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
 [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://learn.chatgpt.com/docs/extend/mcp) · [Changelog](https://learn.chatgpt.com/docs/changelog)
 

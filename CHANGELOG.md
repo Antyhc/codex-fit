@@ -2,6 +2,11 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.1.1 · 28 декабря 2026
+
+- [Начните с одного запроса](README.ru.md#start). Профиль и автоматический подбор уже выбраны. Остальные варианты раскрываются по желанию. Пример ответа виден сразу в README.
+- Перед проверкой Codex должен назвать цель, область, режим и точку остановки. Для режима «Только отчёт» конструктор и [запрос из README](REPORT.md) используют шаги 1–3. Синхронизация обнаруживает пропущенные и дублирующиеся разделы.
+
 ## v1.1.0 · 28 декабря 2026
 
 - [Опишите свою задачу](README.ru.md#start) или оставьте «Подберите за меня». Можно объединить несколько задач, выбрать приоритет и увидеть, что Codex проверит первым.
@@ -68,6 +73,11 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.1.1 · December 28, 2026
+
+- [Start with one prompt](README.md#start). My profile and Choose for me are preselected. Expand the options to personalize the prompt. See a sample plan directly in the README.
+- The prompt asks Codex to state its goal, scope, mode and stopping point before checks. Both the builder and [README prompt](REPORT.en.md) use only steps 1–3 for reports. Sync rejects missing or duplicate sections.
+
 ## v1.1.0 · December 28, 2026
 
 - [Describe your task](README.md#start) or keep **Choose for me**. Combine tasks, pick a priority and see what Codex will check first.

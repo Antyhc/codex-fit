@@ -1,4 +1,4 @@
-"""Update the standalone builder from both guides and the offline comparison scripts."""
+"""Sync the standalone builder and both report-only guides from their sources."""
 import argparse
 import json
 from pathlib import Path
@@ -8,7 +8,29 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "Codex-Fit.html"
 
 
-def render(text):
+def report_only(guide, file):
+    """Reject ambiguous boundaries before publishing any part of a guide."""
+    preamble, *sections = re.split(r"(?m)^(?=[ \t]*##(?!#))", guide)
+    if (len(sections) != 6 or
+            any(not re.match(rf"## {i}\. \S[^\n]*\n\s*\S", section)
+                for i, section in enumerate(sections[:5], 1)) or
+            not sections[5].startswith(("## Откат по просьбе пользователя\n", "## Rollback on request\n"))):
+        raise ValueError(f"{file}: expected steps 1–5 in order, then rollback.")
+
+    # Only the initial three bullets are modes. Keep all scope choices in step 1.
+    intro, _, choices = preamble.partition("\n- **")
+    modes = ("- **" + choices).rstrip().splitlines()
+    labels = (("Только отчёт", "Без установок", "С установками") if file == "START.md"
+              else ("Report only", "No installs", "Allow installs"))
+    if len(modes) != 3 or any(not line.startswith(f"- **{label}.** ") for line, label in zip(modes, labels)):
+        raise ValueError(f"{file}: expected report, settings and installation modes before step 1.")
+    report = intro + "\n" + modes[0] + "\n\n" + "".join(sections[:3]).rstrip() + "\n"
+    if "changes.md" in report or "SHA256SUMS" in report:
+        raise ValueError(f"{file}: change records belong after step 3.")
+    return report
+
+
+def render(text, reports=None):
     version = None
     for name, file in (("base", "START.md"), ("englishBase", "START.en.md")):
         guide = (ROOT / file).read_text(encoding="utf-8")
@@ -16,6 +38,9 @@ def render(text):
         if not heading or (version is not None and version != heading.group(1)):
             raise ValueError(f"{file}: expected matching Codex Fit vX.Y.Z in both headings.")
         version = heading.group(1)
+        report = report_only(guide, file)
+        if reports is not None:
+            reports[ROOT / file.replace("START", "REPORT")] = report
         payload = json.dumps(guide, ensure_ascii=False).replace("<", r"\u003c")
         payload = payload.replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
         text, count = re.subn(rf"^const {name} = .*;$", lambda _: f"const {name} = {payload};",
@@ -40,15 +65,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail on drift without writing.")
     args = parser.parse_args()
-    original = PAGE.read_text(encoding="utf-8")
-    updated = render(original)
-    if original == updated:
-        print("Both prompts and both offline scripts match.")
+    outputs = {}
+    outputs[PAGE] = render(PAGE.read_text(encoding="utf-8"), outputs)
+    stale = [p for p, content in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != content]
+    if not stale:
+        print("Both reports, embedded prompts and offline scripts match.")
     elif args.check:
-        raise SystemExit("Embedded sources are stale. Run scripts/sync_prompts.py.")
+        names = ", ".join(p.name for p in stale)
+        raise SystemExit(f"Out of sync: {names}. Run scripts/sync_prompts.py.")
     else:
-        PAGE.write_text(updated, encoding="utf-8", newline="\n")
-        print("Updated both prompts and both embedded scripts.")
+        for path in stale:
+            path.write_text(outputs[path], encoding="utf-8", newline="\n")
+            print(f"Updated {path.name}.")
 
 
 if __name__ == "__main__":

@@ -83,7 +83,22 @@ async function checkPage(browser, width, language) {
     assert(await page.locator("#quickCopy").evaluate(b => b.matches(":focus-visible")),
       "Main copy button cannot be reached with Tab");
     const report = page.locator("#qOut");
+    const options = page.locator("#editChoices");
+    for (const id of ["qProject", "qBoth", "quickTask", "myTask", "priority", "applyItem"]) {
+      assert(await page.locator("#" + id).isHidden(), id + " must start collapsed");
+    }
+    assert.equal(await page.locator("#quickPlan").innerText(), language === "ru" ? "Мой профиль" : "My profile");
+    assert.equal(await page.locator("#quickFocus").innerText(), language === "ru" ? "Подберите за меня" : "Choose for me");
+    await visible("#quickWarning");
+    await page.locator("#quickCopy").press("Enter");
+    await visible("#copyStatus");
+    await options.press("Enter");
+    await visible("#qProject");
     await action("qProject");
+    await action("reviewChoices");
+    assert(await page.locator("#qBoth").isHidden());
+    assert(await page.locator("#quickCopy").evaluate(b => b === document.activeElement));
+    await options.press("Enter");
     await page.selectOption("#quickTask", {label:language === "ru" ? "Интерфейсы" : "User interfaces"});
     await action("qText");
     await visible("#qOut");

@@ -1,30 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="340" viewBox="0 0 1240 340" role="img" aria-labelledby="title desc" xml:lang="en">
-  <title id="title">From a task to a plan</title>
-  <desc id="desc">“Summarize errors in every log. Check the Cancel button only in this app.” All projects — Show error counts and line numbers. This app — Check that Cancel discards unsaved edits.</desc>
-  <rect width="1240" height="340" rx="24" fill="#101f38"/>
-  <rect x="396" y="10" width="834" height="320" rx="17" fill="#f1f5fc"/>
-  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="700">
-    <text x="38" y="59" font-size="19" letter-spacing="2" fill="#c6ff63">YOUR REQUEST</text>
-    <g font-size="33" fill="#fff">
-    <text x="38" y="130">“Summarize errors</text>
-    <text x="38" y="174">in every log. Check</text>
-    <text x="38" y="218">the Cancel button</text>
-    <text x="38" y="262">only in this app.”</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="448" viewBox="0 0 824 448" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Sample plan from Codex · Report only</title>
+  <desc id="desc">You already have a text search tool. Show each ERROR line and its number. Use a log with errors on lines 7, 18 and 42. Only those three lines should appear.</desc>
+  <rect width="824" height="448" rx="22" fill="#102641"/>
+  <rect x="8" y="82" width="808" height="358" rx="16" fill="#f5f8fc"/>
+  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+    <text x="32" y="53" font-size="34" font-weight="700" fill="#fff">Sample plan from Codex</text>
+    <rect x="544" y="17" width="253" height="48" rx="24" fill="#c6ff6a"/>
+    <text x="670" y="50" text-anchor="middle" font-size="26" font-weight="700" fill="#102641">Report only</text>
+    <path d="M33 188H791M33 292H791" fill="none" stroke="#cedbea" stroke-width="2"/>
+    <g fill="none" stroke="#295b99" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="51" cy="124" r="12"/><path d="m60 133 10 10"/>
+      <path d="m39 217 11 11-11 11m17 0h14"/>
+      <circle cx="54" cy="333" r="16"/><path d="m46 333 6 6 10-12"/>
     </g>
-    <g fill="#10213a">
-      <text x="437" y="60" font-size="19" letter-spacing="2">EXAMPLE PLAN</text>
-      <rect x="900" y="31" width="293" height="41" rx="20" fill="#c6ff63"/>
-      <text x="1046" y="58" font-size="20" text-anchor="middle">Report only  ·  0 edits</text>
-      <path d="M437 90H1190M437 177H1190M437 264H1190" stroke="#cad6e7" stroke-width="2"/>
-      <g font-size="22" fill="#4052b6">
-        <text x="437" y="141">All projects</text>
-        <text x="437" y="228">This app</text>
-      </g>
-      <g font-size="25" font-weight="400">
-        <text x="621" y="142">Show error counts and line numbers.</text>
-        <text x="621" y="229">Check that Cancel discards unsaved edits.</text>
-        <text x="437" y="306" font-size="21" fill="#465875">CLI 0.172.0-alpha.2   ·   codex --version   ·   Matches reference</text>
-      </g>
+    <g font-size="27" font-weight="700" fill="#295b99">
+      <text x="94" y="134">What you have</text>
+      <text x="94" y="238">First step</text>
+      <text x="94" y="342">How to check</text>
+    </g>
+    <g font-size="30" fill="#102641">
+      <text x="94" y="171">You already have a text search tool.</text>
+      <text x="94" y="275">Show each ERROR line and its number.</text>
+      <text x="94" y="379">Use a log with errors on lines 7, 18 and 42.</text>
+      <text x="94" y="416">Only those three lines should appear.</text>
     </g>
   </g>
 </svg>

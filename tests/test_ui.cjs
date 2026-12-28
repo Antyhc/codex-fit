@@ -41,11 +41,22 @@ const document = {
   body: node(), execCommand() { return false; }
 };
 const navigator = {clipboard: {async writeText(txt) { clipboard = txt; }}};
-vm.runInNewContext(code, {
+const sandbox = vm.createContext({
   document, navigator, Blob, TextDecoder,
   URL: {createObjectURL(blob) { return blob; }, revokeObjectURL() { revoked++; }},
   setTimeout(f) { f(); }
 });
+
+vm.runInContext(code, sandbox);
+function checkReport(text){
+  assert.deepEqual(Array.from(text.matchAll(/^## (\d+)\./gm), m=>m[1]), ["1","2","3"]);
+  assert.doesNotMatch(text,/changes\.md|SHA256SUMS|install\/update|git stash/);
+}
+for (const guide of Object.values(guides)) {
+  for (const damaged of ["", "## 5.", "## 4. duplicate\n## 4.", " ## 4.", "changes.md\n## 4."]) {
+    assert.equal(sandbox.reportSteps(guide.replace("## 4.",damaged)), "");
+  }
+}
 
 (async () => {
   const choices = elements.choices.children;
@@ -137,7 +148,8 @@ vm.runInNewContext(code, {
     assert.equal(elements[id]["aria-pressed"],"true");
     assert(report.includes(limits[language.dataset.lang][key]));
     assert(report.includes(elements.quickTask.children[i].textContent));
-    assert(report.includes("## 3.")&&!/## [45]\./.test(report));
+    checkReport(report);
+    assert.equal(elements.quickFocus.textContent,elements.quickTask.children[i].textContent);
     assert.equal(elements.quickList.children.length,3);
     await elements.quickCopy.click();
     assert.equal(clipboard,report);
@@ -198,7 +210,8 @@ vm.runInNewContext(code, {
     assert(elements.risk.textContent.includes(english ? "can miss a step" : "может пропустить шаг"));
     assert(elements.risk.textContent.includes(english ? "rollback folder" : "папке отката"));
     assert(!result.includes(elements.risk.textContent));
-    assert.equal(result.includes("changes.md") && result.includes("SHA256SUMS"), !read);
+    if (read) checkReport(result);
+    else assert(result.includes("changes.md") && result.includes("SHA256SUMS"));
     assert(elements.firstRun.textContent.includes(english ? "Report only" : "Только отчёт"));
     assert(elements.meta.textContent.includes(guides[lang].match(/^# (Codex Fit v[0-9.]+)/)[1]));
     assert(elements.meta.textContent.includes(Array.from(result).length.toLocaleString(lang)));
@@ -455,7 +468,7 @@ vm.runInNewContext(code, {
     assert(!elements.prefsPreview.hidden&&elements.settingsPage.hidden);
     assert(first.includes(limits[lang.dataset.lang][target]));
     assert(first.includes(lang.dataset.lang==="en"?"Recheck this computer":"Заново проверь этот компьютер"));
-    assert(!first.includes("## 4.")&&!first.includes("## 5."));
+    checkReport(first);
     await upload("Prefs",shared);
     assert.equal(elements.prefOut.value,first);
     await elements.copyPrefs.click();

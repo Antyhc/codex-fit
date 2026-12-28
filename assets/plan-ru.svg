@@ -1,31 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="340" viewBox="0 0 1240 340" role="img" aria-labelledby="title desc" xml:lang="ru">
-  <title id="title">От задачи к плану</title>
-  <desc id="desc">«В логах всегда показывай сводку. Кнопку „Отмена“ проверяй только в этом проекте». Все проекты — Вывести частоту ошибок и номера строк. Этот проект — Проверить, что «Отмена» сбрасывает правки.</desc>
-  <rect width="1240" height="340" rx="24" fill="#101f38"/>
-  <rect x="396" y="10" width="834" height="320" rx="17" fill="#f1f5fc"/>
-  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="700">
-    <text x="38" y="59" font-size="19" letter-spacing="2" fill="#c6ff63">ВАШ ЗАПРОС</text>
-    <g font-size="33" fill="#fff">
-    <text x="38" y="112">«В логах всегда</text>
-    <text x="38" y="156">показывай сводку.</text>
-    <text x="38" y="200">Кнопку „Отмена“</text>
-    <text x="38" y="244">проверяй только</text>
-    <text x="38" y="288">в этом проекте».</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="448" viewBox="0 0 824 448" role="img" aria-labelledby="title desc" xml:lang="ru">
+  <title id="title">Пример плана от Codex · Только отчёт</title>
+  <desc id="desc">Поиск по тексту уже доступен. Выведите строки с ERROR и их номера. В журнале 3 ошибки на строках 7, 18 и 42. Поиск должен найти только эти строки.</desc>
+  <rect width="824" height="448" rx="22" fill="#102641"/>
+  <rect x="8" y="82" width="808" height="358" rx="16" fill="#f5f8fc"/>
+  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+    <text x="32" y="53" font-size="34" font-weight="700" fill="#fff">Пример плана от Codex</text>
+    <rect x="544" y="17" width="253" height="48" rx="24" fill="#c6ff6a"/>
+    <text x="670" y="50" text-anchor="middle" font-size="26" font-weight="700" fill="#102641">Только отчёт</text>
+    <path d="M33 188H791M33 292H791" fill="none" stroke="#cedbea" stroke-width="2"/>
+    <g fill="none" stroke="#295b99" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="51" cy="124" r="12"/><path d="m60 133 10 10"/>
+      <path d="m39 217 11 11-11 11m17 0h14"/>
+      <circle cx="54" cy="333" r="16"/><path d="m46 333 6 6 10-12"/>
     </g>
-    <g fill="#10213a">
-      <text x="437" y="60" font-size="19" letter-spacing="2">ПРИМЕР ПЛАНА</text>
-      <rect x="900" y="31" width="293" height="41" rx="20" fill="#c6ff63"/>
-      <text x="1046" y="58" font-size="20" text-anchor="middle">Только отчёт  ·  0 правок</text>
-      <path d="M437 90H1190M437 177H1190M437 264H1190" stroke="#cad6e7" stroke-width="2"/>
-      <g font-size="22" fill="#4052b6">
-        <text x="437" y="141">Все проекты</text>
-        <text x="437" y="228">Этот проект</text>
-      </g>
-      <g font-size="25" font-weight="400">
-        <text x="621" y="142">Вывести частоту ошибок и номера строк.</text>
-        <text x="621" y="229">Проверить, что «Отмена» сбрасывает правки.</text>
-        <text x="437" y="306" font-size="21" fill="#465875">CLI 0.172.0-alpha.2   ·   codex --version   ·   Версия совпала</text>
-      </g>
+    <g font-size="27" font-weight="700" fill="#295b99">
+      <text x="94" y="134">Что уже есть</text>
+      <text x="94" y="238">Первый шаг</text>
+      <text x="94" y="342">Как проверить</text>
+    </g>
+    <g font-size="30" fill="#102641">
+      <text x="94" y="171">Поиск по тексту уже доступен.</text>
+      <text x="94" y="275">Выведите строки с ERROR и их номера.</text>
+      <text x="94" y="379">В журнале 3 ошибки на строках 7, 18 и 42.</text>
+      <text x="94" y="416">Поиск должен найти только эти строки.</text>
     </g>
   </g>
 </svg>

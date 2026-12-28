@@ -1,8 +1,10 @@
-# Codex Fit v1.1.0 · Set up local Codex
+# Codex Fit v1.1.1 · Set up local Codex
 
-In a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.
+**Before any action, even a check, confirm in one chat line** — goal · scope · mode · where you will stop.
 
-- **Report only.** Stop at the plan. No writes, installs, tests or offers to apply changes.
+Use my language. In long chats and after compaction, repeat that line and state what I approved. Pause edits and clarify if the guide, a decision or a rollback record is missing. Keep this prompt out of persistent rules.
+
+- **Report only.** Default mode. Stop at the plan. No writes, installs, tests or offers to apply changes.
 - **No installs.** Approved settings edits only. Never invoke package managers (npm, pip, cargo or equivalents), install/update commands even for existing packages, automatic setup or downloaders. No downloads or PATH changes. Do not ask me to do them manually.
 - **Allow installs.** Get separate approval for each install.
 
@@ -10,13 +12,13 @@ In a long chat or after compaction, briefly restate the goal, limits and approve
 
 Clarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. Explain which rules it would shadow.
 
-- **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Check the user config.toml and the first nonempty file, AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.
-- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. The active root file holds project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. In the selected project, look at manifest names and file extensions. Reading manifest contents requires separate permission. Skip links, dependencies and build output. Never run project code during review. A .ts file alone cannot distinguish a server from a UI. Clarify the task if unsure.
-- **Both.** Apply each set of limits to its own scope. Separate plans, approvals and rollback. Avoid duplicates. Skip items whose prerequisites I did not approve.
+- **Global.** Only check CODEX_HOME (usually ~/.codex). Check config.toml and the first nonempty file — AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.
+- **Project only.** Check rules from root to working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. Inspect extensions and manifest names. Ask separately before reading manifests. Skip links, dependencies and builds. Never run code during review. A .ts file alone cannot distinguish a server from a UI. Clarify if unsure.
+- **Both.** Respect each scope. Separate plans, approvals and rollback. Skip duplicates and items with unapproved prerequisites.
 
 ## 2. Review the current setup
 
-Run `codex --version` in the selected environment if permitted. Check the app version separately. If commands are prohibited, the CLI is unavailable, the command fails or the relevant client version is unverified, explain why and skip version-dependent suggestions. Stop at step 3 without edits or installs in any of these cases.
+Run `codex --version` in the selected environment if permitted. Check the app version separately. If commands are forbidden, the CLI is missing, the check fails or the client version is unknown, explain why and skip version-dependent advice. Stop at step 3 without edits or installs in these cases.
 
 Reference — CLI 0.172.0 on Windows, macOS and Linux, 2026-12-28. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.
 
@@ -28,9 +30,9 @@ Never expose secrets, personal paths, environment values or private endpoints. D
 
 1. Scope, mode and what stays untouched.
 2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.
-3. Summarize what works, what needs checking and what to skip. Distinguish missing from unverified. If the goal is unclear, ask one question about a recurring task. Otherwise give one numbered step with a reason, check and rollback. If existing tools suffice, show how to use them.
+3. What works, what to check and what to skip. Distinguish missing from unverified. If unsure, ask one question about a recurring task. Otherwise give one numbered step with a reason, check and rollback. If existing tools suffice, show how to use them.
 
-On repeat setup, compare what is already present with the proposed change. Preserve local edits. Overlapping features alone are insufficient grounds for removal.
+On repeat setup, check what changed and preserve local edits. Overlap alone does not justify removal.
 
 Consider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain load, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.
 
@@ -58,4 +60,4 @@ Update the record after each edit or undo. Keep initial and final hashes and cro
 
 Check run, scope, hashes and dependencies. If a backup or current file hash differs, stop. Show safe differences and agree on a new plan. Never overwrite the file. Wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.
 
-**Before applying, state in chat** — 1. Scope. 2. What works. 3. Selected changes. Never ask twice. Require both approval and verified rollback. After changes give the rollback folder path.
+**Before applying, confirm** scope, what works and selected changes. Require approval and verified rollback. Never ask twice. After edits give the rollback folder path.

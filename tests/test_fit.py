@@ -111,16 +111,19 @@ class FitTests(unittest.TestCase):
 
     def test_three_starting_prompts(self):
         for name, start, labels in [
-            ("README.ru.md", "START.md", ("«Глобально»", "«Только этот проект»", "«Оба»")),
-            ("README.md", "START.en.md", ("Global mode", "Project only mode", "Both mode")),
+            ("README.ru.md", "REPORT.md", ("«Глобально»", "«Только этот проект»", "«Оба»")),
+            ("README.md", "REPORT.en.md", ("Global mode", "Project only mode", "Both mode")),
         ]:
             doc = (ROOT / name).read_text(encoding="utf-8")
             prompts = re.findall(r"```text\n(.*?)\n```", doc, re.S)
             self.assertEqual(len(prompts), 3)
             for prompt, scope in zip(prompts, labels):
                 self.assertIn(scope, prompt)
+                self.assertIn("Report only" if ".en." in start else "Только отчёт", prompt)
+                self.assertNotIn("/main/START", prompt)
                 self.assertIn("https://raw.githubusercontent.com/Antyhc/codex-fit/main/" + start, prompt)
-            self.assertIn(start, doc)
+            self.assertIn(f"[{start}]({start})", doc)
+            self.assertEqual(re.findall(r"^## (\d+)\.", (ROOT / start).read_text(encoding="utf-8"), re.M), list("123"))
             self.assertIn("LICENSE", doc)
 
     def test_prompt_contract(self):
@@ -199,6 +202,9 @@ class FitTests(unittest.TestCase):
             self.assertIn(f"[{action}](#usage)", readme)
             first = readme.split("<details>", 1)[0]
             self.assertNotIn("```", first)
+            self.assertIn("AGENTS.md", first.split("assets/cover")[0])
+            self.assertIn(f"assets/plan-{lang}.svg", first)
+            self.assertIn("can miss a step" if lang == "en" else "может пропустить шаг", first)
             self.assertIn("](#offline)", navigation)
             self.assertIn("Copy prompt" if lang == "en" else "Скопировать запрос", first)
             self.assertIn("```text", readme.split('<a id="offline">')[1])
@@ -248,9 +254,10 @@ class FitTests(unittest.TestCase):
 
     def test_version_mismatch_is_rejected(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        valid = (ROOT / "START.md").read_text(encoding="utf-8")
         for heading in ("# Codex Fit", "# Codex Fit v1.2.4 · Demo"):
-            with patch.object(Path, "read_text", side_effect=["# Codex Fit v1.2.3 · Demo", heading]):
-                with self.assertRaises(ValueError):
+            with patch.object(Path, "read_text", side_effect=[valid, heading + "\n" + valid.split("\n", 1)[1]]):
+                with self.assertRaisesRegex(ValueError, "matching Codex Fit"):
                     sync_prompts.render(page)
 
     def test_builder_needs_no_network(self):

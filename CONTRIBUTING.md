@@ -13,7 +13,7 @@
 
 1. Сверьте `codex --version` и локальную справку с [журналом обновлений](https://learn.chatgpt.com/docs/changelog) и нужным разделом документации — [правила](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [настройки](https://learn.chatgpt.com/docs/config-file/config-basic), [навыки](https://learn.chatgpt.com/docs/build-skills) или [MCP](https://developers.openai.com/codex/mcp/).
 2. Исправьте [START.md](START.md) и [START.en.md](START.en.md) вместе. Оставьте пять шагов, выбор области, возможность отказаться и откат. Подробности об отдельных программах лучше хранить в [каталоге](docs/tools.md). Оба запроса должны работать без него.
-3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md). После изменения START, `scripts/usage.cjs` или `scripts/maintenance.cjs` обновите встроенные копии в HTML первой командой ниже.
+3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md). После изменения START, `scripts/usage.cjs` или `scripts/maintenance.cjs` запустите первую команду ниже. Она обновит встроенные копии в HTML и создаст REPORT.md и REPORT.en.md из шагов 1–3. Правьте исходные START, чтобы сохранить изменения при следующей сборке.
 4. Обновляйте [результаты проверки клиента](docs/verification.md#results) только после запуска в указанной среде. Для изменений интерфейса обновите снимки экрана на обоих языках. Скройте адресную строку и личные данные.
 
 ## Проверки перед отправкой
@@ -58,7 +58,7 @@ git diff --check
 
 **If Codex changes**, check `codex --version` and local help against the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both START files together and keep them self-contained. For a prompt change, bump the version in both START titles and both main READMEs. Update the [history](CHANGELOG.md#english) and refresh both screenshots if the page changed.
 
-**Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. The first command syncs both prompts and the embedded usage and maintenance scripts. Skip it for a read-only check. [GitHub Actions](.github/workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
+**Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. The first command syncs both prompts and the embedded scripts. It also generates REPORT.md and REPORT.en.md from steps 1–3. Edit the START sources to keep changes across builds. Skip it for a read-only check. [GitHub Actions](.github/workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
 
 **Pick checks for your change.**
 
