@@ -70,6 +70,30 @@ vm.runInNewContext(code, {
   assert.match(elements.out.value.split("\n")[0], /Режим «Глобально»/);
   assert.equal(modes[0]["aria-pressed"], "true");
   assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
+  assert(!elements.quickStart.hidden && elements.setup.hidden);
+  assert.equal(elements.quickTask.children.length,12);
+  const reports = new Set();
+  for (const language of languages) for (const [key,id] of Object.entries({
+    global:"qGlobal", project:"qProject", both:"qBoth"
+  })) for(let i=0;i<12;i++){
+    language.click();
+    elements[id].click();
+    elements.quickTask.value=String(i);
+    elements.quickTask.onchange();
+    const report=elements.qOut.value;
+    assert.equal(elements[id]["aria-pressed"],"true");
+    assert(report.includes(limits[language.dataset.lang][key]));
+    assert(report.includes(elements.quickTask.children[i].textContent));
+    assert(report.includes("## 3.")&&!/## [45]\./.test(report));
+    assert.equal(elements.quickList.children.length,3);
+    await elements.quickCopy.click();
+    assert.equal(clipboard,report);
+    reports.add(report);
+  }
+  assert.equal(reports.size,72);
+  elements.customize.click();
+  assert(elements.quickStart.hidden && !elements.setup.hidden);
+  assert.equal(elements.out.value,clipboard);
   const variants = new Set();
   for (const language of languages) for (const scope of scopes) for (const view of views)
     for (const option of choices) for (const mode of modes) {
@@ -138,7 +162,13 @@ vm.runInNewContext(code, {
     for (const group of [choices,scopes,modes,languages,views]) {
       assert.equal(group.filter(b => b["aria-pressed"] === "true").length, 1);
     }
-    assert.equal(elements.preview.children.length, 3);
+    const ui=view.dataset.view==="task" && option===choices[4];
+    assert.equal(elements.preview.children.length,ui?4:3);
+    assert.equal(intro.includes("320 CSS"),ui);
+    if(ui){
+      assert.match(intro,english?/keyboard/:/клавиатуры/);
+      assert.match(intro,english?/4.5:1/:/4,5:1/);
+    }
     await elements.copy.click();
     assert.equal(clipboard, result);
     elements.save.click();
@@ -335,6 +365,7 @@ vm.runInNewContext(code, {
   const exports=new Set();
   for(const view of views)for(const option of choices)for(const style of ["short","steps"]){
     go("Setup");
+    elements.customize.click();
     view.click();
     option.click();
     modes[2].click();
@@ -388,13 +419,19 @@ vm.runInNewContext(code, {
   elements.demoPrefs.click();
   assert(elements.prefOut.value.includes("Logs and data"));
   elements.keepLocal.click();
-  assert(!elements.setup.hidden && elements.sharePage.hidden);
+  assert(!elements.quickStart.hidden && elements.sharePage.hidden);
   assert.equal(elements.out.value,localPrompt);
   assert.equal(elements.prefOut.value,"");
   navigator.clipboard = null;
+  await elements.quickCopy.click();
+  assert(elements.qReview.open && elements.qOut.selected);
+  assert.match(elements.copyStatus.textContent,/Ctrl\+C/);
+  assert(!elements.qOut.value.includes("## 4."));
+  elements.customize.click();
+  assert.equal(elements.out.value,elements.qOut.value);
   await elements.copy.click();
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
+  console.log("72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

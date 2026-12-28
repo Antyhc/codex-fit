@@ -1,4 +1,4 @@
-# Codex Fit v0.9.0 · Set up local Codex
+# Codex Fit v1.0.0 · Set up local Codex
 
 In a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.
 

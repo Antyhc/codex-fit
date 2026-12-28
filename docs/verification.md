@@ -1,0 +1,73 @@
+# Как проверить, где действуют настройки
+
+[English](#english) · [На главную](../README.ru.md) · [Проверить два чата](session.md)
+
+**Для первого запуска эта проверка не нужна.** Она пригодится, если вы обновили Codex и хотите убедиться, что локальная настройка одного проекта не появляется в другом.
+
+## Проверить установленный CLI без вызова модели
+
+Откройте терминал в распакованной папке Codex Fit. Вам понадобятся Python 3.11+ и доверенные команды `codex` и `git` в PATH. Подойдёт и Python 3.10, если в режиме `-I` уже доступен `tomli`.
+
+**Windows · PowerShell**
+
+```powershell
+py -3 -I -B scripts/check_scope.py
+```
+
+**Linux, macOS или WSL**
+
+```sh
+python3 -I -B scripts/check_scope.py
+```
+
+Если пользуетесь Windows и WSL, проверяйте их отдельно. Для отчёта сохраните название среды и итоговый JSON. Указывать имена пользователей и пути не нужно.
+
+[Скрипт](../scripts/check_scope.py) создаёт временный профиль и два тестовых репозитория Git. Сначала он проверяет версию CLI. Временный профиль доверяет только этим двум папкам. Скрипт добавляет в тестовые настройки выключенные записи MCP и сверяет вывод `codex mcp list --json` с диагностикой Codex Fit. Он не вызывает инструменты MCP, не устанавливает программы и не запрашивает вход в аккаунт. После проверки временная папка удаляется.
+
+| Какие записи добавлены | Проект A | Проект B |
+|---|---|---|
+| Нет | Нет | Нет |
+| Общая | Общая | Общая |
+| Только для A | Только для A | Нет |
+| Обе | Общая и местная | Общая |
+
+После добавления обеих записей скрипт убирает их по одной. Затем повторяет проверку с обратным порядком отмены. Всего проверяются девять состояний в двух папках. В конце исходные файлы должны совпасть побайтно. Любое неожиданное изменение перед записью останавливает проверку.
+
+## Как прочитать ответ
+
+- **Код 0** и `scope: passed`, `checks: 18` означают, что области действия и отмена тестовых записей проверены.
+- **Код 1** указывает на расхождение. Посмотрите поле `reason`. Сохраните текущие настройки до выяснения причины.
+- **Код 2** означает, что часть проверки выполнить не удалось. Например, `codex_unavailable` означает, что скрипт не нашёл CLI. При `unexpected_baseline` во временном профиле уже видны посторонние записи.
+
+**Дополнительно** можно дописать `--check-input` в конец команды. После проверки областей скрипт добавит три разные метки в тестовые файлы `AGENTS.md` и вызовет `codex debug prompt-input` в обеих папках. При `prompt_input: matched_both` в каждой найдены общая и своя метки, без метки соседнего проекта. При `inconclusive` вывод подтвердить нельзя. Не ослабляйте изоляцию ради этой проверки.
+
+Список MCP и входные данные CLI не гарантируют, что модель выполнит правило. Для проверки поведения есть [сценарий в двух новых чатах](session.md). Он расходует лимит аккаунта.
+
+<a id="results"></a>
+## Что проверено для v1.0
+
+28 декабря 2026 года. Результаты касаются именно этого сценария.
+
+| Среда | Что удалось проверить |
+|---|---|
+| Linux · CLI 0.172.0-alpha.2 | 18 из 18 проверок областей и отмены прошли. |
+| Linux · входные данные CLI | Справка команды доступна. При чтении правил системный помощник изоляции остановился с ошибкой. Результат `sandbox_helper_unavailable`, код 2. |
+| Windows, WSL, macOS | Этот сценарий с установленным Codex CLI не проверен. |
+| Desktop и новые чаты с моделью | Не проверены. |
+
+---
+
+<a id="english"></a>
+## Check profile and project scope
+
+[Home](../README.md) · [Two-chat test](session.md#english)
+
+This optional check is useful after a CLI update. From the extracted folder run `python3 -I -B scripts/check_scope.py`. On Windows use `py -3 -I -B scripts/check_scope.py`. Check Windows and WSL separately. Use trusted installations of Git and Codex CLI on PATH and Python 3.11+ or 3.10 with an existing `tomli` available in isolated mode.
+
+The script checks the CLI version, then uses a temporary profile and two temporary Git repositories. It compares disabled MCP entries from `codex mcp list --json` with the Codex Fit inventory. A profile registration should appear in both projects. A registration for project A should appear only in A. The check removes the entries in both orders and verifies the original bytes. It makes no model calls, runs no MCP tools and removes the temporary directory.
+
+Exit 0 with `scope: passed` and `checks: 18` confirms all nine states in both folders. Exit 1 indicates a mismatch. Exit 2 means a check could not finish. Inspect `reason` and leave existing settings intact.
+
+Add `--check-input` to check synthetic rule markers with `codex debug prompt-input`. When `prompt_input` is `matched_both`, each folder’s input shows the shared marker and its own marker only. This cannot establish that the model follows a rule. The [two-chat test](session.md#english) checks behavior and uses your allowance.
+
+**December 28, 2026.** On Linux with CLI 0.172.0-alpha.2 all 18 scope and undo checks passed. The CLI offered prompt inspection but its filesystem sandbox helper failed. The optional check returned `sandbox_helper_unavailable` and exit 2. The CLI scenario on Windows, WSL and macOS, Desktop and fresh model sessions remain unverified.

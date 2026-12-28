@@ -39,3 +39,11 @@ jobs:
         run: node --test tests/test_usage.cjs tests/test_maintenance.cjs
       - name: Check interface with a simulated browser
         run: node tests/test_ui.cjs
+      - name: Check both languages in the runner's Chrome
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/fit-ui" --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/fit-ui/node_modules"
+          CHROME_PATH="$(command -v google-chrome)" node "$GITHUB_WORKSPACE/tests/browser.cjs"
