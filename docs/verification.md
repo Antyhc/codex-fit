@@ -46,7 +46,9 @@ python3 -I -B scripts/check_scope.py
 <a id="results"></a>
 ## Что проверено для v1.0
 
-28 декабря 2026 года. Результаты касаются именно этого сценария.
+28 декабря 2026 года. [Автоматические проверки v1.0.0](https://github.com/Antyhc/codex-fit/actions/runs/52241456286) прошли на Windows, macOS и Linux. В Chrome на Linux проверены оба языка на ширине 320, 390, 768 и 1280 пикселей. Для проверки интерфейса использовали тестовые данные.
+
+Отдельно проверили установленный Codex. Таблица показывает, какие выводы можно сделать о самом клиенте.
 
 | Среда | Что удалось проверить |
 |---|---|
@@ -70,4 +72,6 @@ Exit 0 with `scope: passed` and `checks: 18` confirms all nine states in both fo
 
 Add `--check-input` to check synthetic rule markers with `codex debug prompt-input`. When `prompt_input` is `matched_both`, each folder’s input shows the shared marker and its own marker only. This cannot establish that the model follows a rule. The [two-chat test](session.md#english) checks behavior and uses your allowance.
 
-**December 28, 2026.** On Linux with CLI 0.172.0-alpha.2 all 18 scope and undo checks passed. The CLI offered prompt inspection but its filesystem sandbox helper failed. The optional check returned `sandbox_helper_unavailable` and exit 2. The CLI scenario on Windows, WSL and macOS, Desktop and fresh model sessions remain unverified.
+**December 28, 2026.** [The v1.0.0 test suite](https://github.com/Antyhc/codex-fit/actions/runs/52241456286) passed on Windows, macOS and Linux. Chrome on Linux covered both languages at 320, 390, 768 and 1280 pixels with synthetic data.
+
+**Installed Codex client.** On Linux with CLI 0.172.0-alpha.2 all 18 scope and undo checks passed. The CLI offered prompt inspection but its filesystem sandbox helper failed. The optional check returned `sandbox_helper_unavailable` and exit 2. The CLI scenario on Windows, WSL and macOS, Desktop and fresh model sessions remain unverified.

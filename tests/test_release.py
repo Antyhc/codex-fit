@@ -51,5 +51,5 @@ class PublicInterfaceTests(unittest.TestCase):
         for host in ["developer.apple.com", "m3.material.io", "fluent2.microsoft.design",
                      "carbondesignsystem.com", "atlassian.design", "ant.design", "w3.org"]:
             self.assertRegex(guide, r"https://(?:www\.)?" + re.escape(host) + "/")
-        for path in ["CONTRIBUTING.md", ".github/pull_request_template.md"]:
+        for path in ["AGENTS.md", "CONTRIBUTING.md", ".github/pull_request_template.md"]:
             self.assertIn("docs/design.md", read(path))
