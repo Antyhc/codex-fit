@@ -1,8 +1,10 @@
 # Что изменилось в Codex и как поделиться выбором
 
-[English](#english) · [На главную](../README.ru.md) · [Перенести выбор](#share) · [Скачать ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
+[English](#english) · [На главную](../README.ru.md) · [Поделиться](#share) · [Скачать ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
 
-**Первый раз?** Распакуйте ZIP, откройте `Codex-Fit.html` и нажмите **Сравнить настройки → Посмотреть пример**. Модель не запускается. Пример вымышленный.
+**[Посмотреть пример без скачивания](https://codex-fit.aheadiguana64.chatgpt.site/#ru-settings-demo)**. В вымышленном профиле изменились два файла. Запись подтверждает только правку `AGENTS.md`. Перед откатом нужно отдельно проверить `config.toml`. Модель не запускается.
+
+**Для своих снимков** [скачайте ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) и распакуйте его. Внутри есть скрипт `scripts/snapshot.py`. Страница сама не сканирует компьютер.
 
 | Файл | Для чего он нужен | Передавать коллеге? |
 |---|---|---|
@@ -40,9 +42,10 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 ## Сравнить два снимка
 
 1. После обновления повторите ту же команду, заменив `before.local.json` на `after.local.json`. Если первого снимка нет, сохраните его сейчас для следующего обновления.
-2. В **Сравнить настройки** нажмите **Выбрать первый снимок**, затем **Выбрать второй снимок**. Для Windows и WSL делайте отдельные пары. При смене папки, области или системы начните новую пару.
-3. Посмотрите блок **Что проверить сначала**. Если есть запись о правке, раскройте **Дополнительно** и выберите `SHA256SUMS` именно для этой области и этого изменения.
-4. После работы нажмите **Очистить данные**. Это очистит страницу. Снимки останутся на диске.
+2. Откройте `Codex-Fit.html` → **Изменения**. Выберите первый снимок в поле **A · До**, второй в **B · После**. Для Windows и WSL делайте отдельные пары. При смене папки, области или системы начните новую пару.
+3. Новые снимки сохраняют время с миллисекундами. Старые снимки с точностью до секунды тоже подходят. Если по времени порядок неясен, страница попросит его подтвердить. При сомнениях сделайте новую пару.
+4. Откройте **Дополнительно** и выберите `SHA256SUMS` для этой правки, если он у вас есть. Строка **Подтверждено по записи** показывает, сколько изменённых файлов удалось сверить. Без записи можно увидеть разницу. Для отката нужна отдельная проверка каждого файла.
+5. Посмотрите блок **Что проверить сначала**. После работы нажмите **Очистить данные**. Снимки останутся на диске.
 
 ![Два файла изменились. Для одного обе суммы подтверждены.](../assets/maintenance-ru.webp)
 
@@ -69,13 +72,17 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 | Приоритетные правила | `before/AGENTS.override.md` | `after/AGENTS.override.md` |
 | Настройки | `before/config.toml` | `after/config.toml` |
 
-Используйте SHA-256 исходных байтов, 64 строчных шестнадцатеричных знака. Для отсутствовавшей версии вместо суммы пишут `missing`. Если запись включает другие файлы, для сверки возьмите копию только с нужными парами. Исходную запись сохраните. Страница читает до 16 КиБ и не открывает файлы по меткам. Совпадение обеих сумм связывает версии с записью. Автор правки и разрешение на откат проверяются отдельно.
+Используйте SHA-256 исходных байтов, 64 строчных шестнадцатеричных знака. Для отсутствовавшей версии вместо суммы пишут `missing`. При создании или удалении файла проверяются одна сумма и отметка об отсутствии. Две отметки `missing` означают, что файла не было в обоих снимках. Такой файл в число подтверждённых изменений не входит.
+
+Если запись включает другие файлы, для сверки возьмите копию только с нужными парами. Исходную запись сохраните. Страница читает до 16 КиБ и не открывает файлы по меткам. Автор правки и разрешение на откат проверяются отдельно.
 
 <a id="share"></a>
 ## Передать выбор на другой компьютер
 
-1. На вкладке **Собрать запрос** откройте список **С чем помочь?** и выберите **Журналы и данные**.
-2. Откройте **Перенести выбор**. В поле **Формат ответа** выберите **Шаги с пояснениями**.
+Передаётся только основная задача из списка и формат ответа. Свой текст, дополнительные задачи и приоритет каждый задаёт на своём компьютере.
+
+1. На вкладке **Настройка** откройте список **С чем помочь?** и выберите **Журналы и данные**.
+2. В той же вкладке откройте **Поделиться**. В поле **Формат ответа** выберите **Шаги с пояснениями**.
 3. Нажмите **Скачать файл · JSON**. Передайте только `Codex-Fit-preferences.json`.
 
 [Пример файла целиком](../examples/preferences.json)
@@ -88,7 +95,7 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 }
 ```
 
-На втором компьютере откройте **Перенести выбор → Выбрать файл**. Для тренировки подойдёт **Посмотреть пример**.
+На втором компьютере откройте **Поделиться → Выбрать файл**. Для тренировки подойдёт **Посмотреть пример**.
 
 ![Сравнение своей задачи и полученной. Новый запрос просит только отчёт.](../assets/transfer-ru.webp)
 
@@ -101,16 +108,20 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 ---
 
 <a id="english"></a>
-## Compare settings before and after an update
+## Changes before and after an update
 
-[Home](../README.md) · [Share preferences](#sharing) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
+[Home](../README.md) · [Share](#sharing) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
 
-Extract the ZIP and open **Codex-Fit.html → EN → Compare settings → Try an example**. No model calls are needed.
+**[Try an example without downloading anything](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings-demo)**. Two files changed in a fictional profile. Only `AGENTS.md` matches the record. Check `config.toml` separately before rolling back. No model calls are needed.
+
+**For your own snapshots**, [download the ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) and extract it to get `scripts/snapshot.py`. The page cannot scan your computer.
 
 1. Open a terminal in the extracted folder. Run one of the commands below. Python 3.11+ reads MCP settings directly. Python 3.10 needs an existing `tomli` accessible in isolated mode for that check. Remove `--check-version` unless you trust the installed CLI. This flag runs `codex --version` in a temporary directory.
 2. After an update repeat the command with `after.local.json`. Use a new private file name outside the selected folder. Existing files are never overwritten.
-3. Open **Compare settings → Choose first snapshot → Choose second snapshot**. Use the same computer, scope, system and directory. Check Windows and WSL separately. A path fingerprint alone cannot identify a device.
-4. Review the first suggested checks. Use **Clear data** when done. Your local files remain on disk.
+3. Open `Codex-Fit.html` → **EN → Changes**. Select the first snapshot under **A · Before** and the second under **B · After**. Use the same computer, scope, system and directory. Check Windows and WSL separately. A path fingerprint alone cannot identify a device.
+4. New snapshots include milliseconds. Older ones with whole seconds still work. If the timestamps cannot establish the order, confirm it manually. If unsure, take a fresh pair.
+5. Under **Optional**, choose the matching `SHA256SUMS` if available. **Verified by record** counts changed files covered by matching entries. Without a record you can still see the differences. Check each file before rolling back.
+6. Review **What to check first**. Use **Clear data** when done. Your local files remain on disk.
 
 **Windows · PowerShell**
 
@@ -134,16 +145,20 @@ Keep `*.local.json` private. Snapshots contain time, platform, optional CLI vers
 - MCP position numbers count all entries in the selected file’s `mcp_servers` table starting at 1. Only identical enabled definitions are grouped, ignoring the registration name and enabled flag. Review why each is used. No tool is disabled.
 - A command becoming visible can reflect a change to PATH. The snapshot cannot tell who installed it. Skill counts cover complete scans of user and profile skill folders or the project's `.agents/skills` folder. Missing measurements appear as dashes.
 
-**Check a change record.** Under **Optional**, select the `SHA256SUMS` for that change and scope. Use two lowercase SHA-256 digests of the exact file bytes separated from their labels by two spaces. Use `missing` in place of a digest for an absent version. Each pair uses `before/` and `after/` plus the same file name from the [table](#record). The [example](../examples/rollback/SHA256SUMS) uses `rules.md` as an alias for `AGENTS.md`. For larger records use a separate copy containing only the supported pairs, up to 16 KiB. No paths in the record are opened.
+**Check a change record.** Use two lowercase SHA-256 digests of the exact file bytes separated from their labels by two spaces. Use `missing` in place of a digest for an absent version. A creation or deletion requires one matching hash and one absence marker. Two `missing` markers mean the file was absent in both snapshots and do not count as a verified change.
+
+Each pair uses `before/` and `after/` plus the same file name from the [table](#record). The [example](../examples/rollback/SHA256SUMS) uses `rules.md` as an alias for `AGENTS.md`. For larger records use a separate copy containing only the supported pairs, up to 16 KiB. No paths in the record are opened.
 
 A match only confirms the two versions agree with the record. If either hash differs, **pause rollback**. Check any later edits and [agree on a new plan](english.md#rollback) before touching files.
 
 <a id="sharing"></a>
 ## Share a choice with a teammate
 
-1. In **Build a prompt**, open **What do you need help with?** and select **Logs and data**.
-2. Open **Share preferences**. Under **Reply format**, choose **Steps with explanations** and click **Save choice · JSON**. Send only `Codex-Fit-preferences.json`. See [the complete example](../examples/preferences.json). Keep snapshots and records on your own computer.
-3. Your teammate selects **Share preferences → Choose preferences**. Compare the choices and select a local scope. Use **Copy check prompt** or **Keep my choice**.
+Only the main selection and reply style travel. Each person chooses their own text, extra tasks and priority.
+
+1. In **Setup**, open **What do you need help with?** and select **Logs and data**.
+2. In the same tab, open **Share**. Under **Reply format**, choose **Steps with explanations** and click **Save choice · JSON**. Send only `Codex-Fit-preferences.json`. See [the complete example](../examples/preferences.json). Keep snapshots and records on your own computer.
+3. Your teammate selects **Share → Choose preferences**. Compare the choices and select a local scope. Use **Copy check prompt** or **Keep my choice**.
 4. Paste the check prompt into a fresh local Codex chat. Sending it uses your allowance. It asks for a fresh assessment and a plan only.
 
 ![The incoming task and existing local choice are shown together.](../assets/transfer-en.webp)

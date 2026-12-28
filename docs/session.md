@@ -8,7 +8,7 @@
 
 Для двух отчётов по отдельным проектам в режиме **Только отчёт** можно обойтись без терминала.
 
-1. Откройте `Codex-Fit.html` из [распакованного архива](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip). Внизу вкладки **Собрать запрос** нажмите **Подробная настройка**.
+1. Откройте [подробную настройку](https://codex-fit.aheadiguana64.chatgpt.site/#ru-advanced) или выберите **Настройка → Подробная настройка** в файле `Codex-Fit.html`.
 2. Раскройте **Уже есть два ответа? Сравнить без файлов**. Уберите личные данные. Вставьте ответ проекта с правилом в A, контрольный ответ в B.
 3. Нажмите **Сравнить ответы**. После проверки нажмите **Очистить**. Сравнение идёт в браузере. Тексты ответов не попадают в запрос.
 
@@ -96,7 +96,7 @@ python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
 
 **Already have two replies?** For two project-only reports in **Report only** mode, try the browser check.
 
-1. Open `Codex-Fit.html` from the [extracted ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip). Select **EN**. At the bottom of **Build a prompt**, click **Advanced settings**.
+1. Open [Advanced settings](https://codex-fit.aheadiguana64.chatgpt.site/#en-advanced) or choose **Setup → Advanced settings** in `Codex-Fit.html`.
 2. Expand **Already have two replies? Compare without files**. Remove private details. Paste the project reply in A and the control reply in B.
 3. Click **Compare replies** and then **Clear** when done. The browser checks the replies locally and keeps them out of the prompt.
 

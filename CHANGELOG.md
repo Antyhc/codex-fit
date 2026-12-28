@@ -2,6 +2,14 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.1.0 · 28 декабря 2026
+
+- [Опишите свою задачу](README.ru.md#start) или оставьте «Подберите за меня». Можно объединить несколько задач, выбрать приоритет и увидеть, что Codex проверит первым.
+- После плана откройте «Что дальше?». Подготовьте сообщение в тот же чат, чтобы оценить совет, согласовать одну правку, проверить результат или обсудить отмену. В файл для коллеги попадут только основная задача и формат ответа.
+- В [примере расхода](README.ru.md#usage) видно, как одна задача меняет вывод. В [примере настроек](README.ru.md#settings) видно, какие файлы удалось сверить с записью об изменениях.
+- Обновлены тексты, подсказки и снимки экрана на двух языках. Добавлены светлая и тёмная темы с выбором по настройкам системы.
+- [Проверка CLI](docs/verification.md#results) в GitHub Actions охватывает Windows, macOS и Linux. Она проверяет разделение правил двух проектов без обращения к модели.
+
 ## v1.0.0 · 28 декабря 2026
 
 - В [конструкторе](README.ru.md#builder) выберите, что проверить и с чем помочь. Первый запрос просит только план. Режимы с правками находятся в разделе «Подробная настройка».
@@ -60,6 +68,14 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.1.0 · December 28, 2026
+
+- [Describe your task](README.md#start) or keep **Choose for me**. Combine tasks, pick a priority and see what Codex will check first.
+- After the plan, use **What next?** to review advice, prepare one edit for approval, check the result or discuss undoing it in the same chat. Only the main task and reply format go into a shared file.
+- The [usage example](README.md#usage) shows when one task reverses the conclusion. The [settings example](README.md#settings) identifies which changed files match the record.
+- Updated both guides, screenshots and in-app help. Follow the system theme or switch between light and dark.
+- The [CLI check](docs/verification.md#english) on Windows, macOS and Linux inspects the rule markers supplied to two projects without calling a model.
+
 ## v1.0.0 · December 28, 2026
 
 - Choose a scope and a task in the [builder](README.md#builder). Your first prompt asks for a plan only. To review modes that allow edits, open **Advanced settings**.

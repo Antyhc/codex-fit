@@ -72,6 +72,59 @@ vm.runInNewContext(code, {
   assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
   assert(!elements.quickStart.hidden && elements.setup.hidden);
   assert.equal(elements.quickTask.children.length,12);
+  // Private customization and a single, scoped follow-up in the same chat.
+  elements.myTask.value='Test private-text Python C# XML <script>';
+  elements.myTask.oninput();
+  assert(elements.qOut.value.includes("private-text"));
+  for (const k of ["C# и .NET","Python и скрипты","Журналы и данные"]) {
+    assert(elements.myContext.textContent.includes(k));
+    assert(elements.qOut.value.includes(k));
+  }
+  elements.priority.value="1";
+  elements.priority.onchange();
+  assert.match(elements.qOut.value,/Сократи лишнее чтение/);
+  const added=elements.extraTasks.children[9].children[0];
+  added.checked=true;
+  added.onchange();
+  assert(elements.myContext.textContent.includes("Интерфейсы"));
+  assert(!elements.myContext.textContent.includes("Python"));
+  elements.qBoth.click();
+  await elements.quickCopy.click();
+  assert(!elements.toFollow.hidden);
+  elements.toFollow.click();
+  assert(elements.follow.open);
+  elements.applyItem.click();
+  assert(elements.copyNext.disabled && !elements.nextOut.value);
+  elements.flowArea.value="project";
+  elements.flowArea.onchange();
+  elements.itemNumber.value="1; extra";
+  elements.itemNumber.oninput();
+  assert(elements.copyNext.disabled);
+  elements.itemNumber.value="2";
+  elements.itemNumber.oninput();
+  assert(!elements.copyNext.disabled);
+  await elements.copyNext.click();
+  assert(clipboard.includes("№2") && clipboard.includes("Без установок"));
+  assert(clipboard.includes("SHA256SUMS") && !clipboard.includes("private-text"));
+  assert(!clipboard.includes("- **Глобально."));
+  for (const stage of ["reviewAdvice","checkResult","undoItem"]){
+    elements[stage].click();
+    assert(!elements.nextOut.value.includes("## 4."));
+    assert(!elements.nextOut.value.includes("private-text"));
+  }
+  assert(elements.nextOut.value.includes("SHA256SUMS"));
+  elements.goShare.click();
+  elements.demoPrefs.click();
+  assert(!elements.prefOut.value.includes("private-text"));
+  elements.savePrefs.click();
+  assert.deepEqual(JSON.parse(await saved.pop().blob.text()),{format:"codex-fit/preferences/1",scenario:"start",detail:"short"});
+  elements.discardPrefs.click();
+  elements.goSetup.click();
+  assert(elements.qOut.value.includes("private-text"));
+  elements.clearPersonal.click();
+  assert(!elements.qOut.value.includes("private-text") && elements.myContext.hidden);
+  assert(!elements.itemNumber.value && !elements.flowArea.value);
+  elements.follow.open=false;
   const reports = new Set();
   for (const language of languages) for (const [key,id] of Object.entries({
     global:"qGlobal", project:"qProject", both:"qBoth"
@@ -177,7 +230,7 @@ vm.runInNewContext(code, {
     variants.add(result);
   }
   assert.equal(variants.size, 216);
-  assert.equal(revoked, 216);
+  assert.equal(revoked, 217);
   views[0].click();
   choices[2].click();
   const issuePrompt = elements.out.value;
@@ -330,9 +383,16 @@ vm.runInNewContext(code, {
   assert(elements.setup.hidden && elements.usage.hidden && elements.sharePage.hidden && !elements.settingsPage.hidden);
   elements.demoSettings.click();
   assert(!elements.diffView.hidden && elements.snapEntry.hidden);
+  assert(labelsOf(elements.diffStats.children[2]).includes("1 of 2"));
   elements.demoSettings.click();
   assert(elements.diffView.hidden);
   await upload("Before",before);
+  await upload("After",{...after,time:before.time});
+  assert(!elements.orderNotice.hidden && elements.diffView.hidden);
+  elements.confirmOrder.click();
+  assert(!elements.diffView.hidden);
+  await upload("After",{...after,time:before.time});
+  assert(!elements.orderNotice.hidden && elements.diffView.hidden);
   await upload("After",after);
   assert(!elements.diffView.hidden);
   assert(labelsOf(elements.diffHints).includes("1, 4"));

@@ -143,7 +143,66 @@ test("one task dominates the total, aggregate change and median have opposite si
   assert.equal(report.influence.length,4);
   assert(report.change<0 && report.spread.median>0);
   assert.deepEqual(report.influence.filter(t=>t.flip).map(t=>t.task),[4]);
+  assert.equal(report.matched,3);
+  assert.equal(report.matchedChange,100*1500/33000);
+  assert.deepEqual(report.matchedInfluence.map(t=>t.task),[1,2,3]);
+  assert(report.matchedInfluence.every(t=>!t.flip));
   for(const code of ["cache","sensitive","not_used"]) assert(report.flags.includes(code));
+});
+function series(a,b,options=[]) {
+  const side=(values,candidate)=>summary(...values.map((input_tokens,i)=>({
+    ...record,task:"case"+i,usage:{input_tokens,output_tokens:0},
+    ...(candidate ? {activation:"seen",...options[i]} : {})
+  })));
+  return fit.compare(side(a,false),side(b,true));
+}
+test("a flat total can hide opposite changes, unlike identical runs",()=>{
+  const offset=series([100,100],[50,150]);
+  assert.equal(offset.change,0);
+  assert(offset.flags.includes("conflicting"));
+  assert(offset.flags.includes("sensitive"));
+  assert.deepEqual(offset.influence,[{task:1,change:50,flip:true},{task:2,change:-50,flip:true}]);
+  assert.deepEqual(offset.matchedInfluence,offset.influence);
+  const same=series([100,100],[100,100]);
+  assert.deepEqual(same.flags,[]);
+  assert(same.influence.every(row=>!row.flip));
+  assert.deepEqual(series([100,100],[100,120]).influence.map(t=>t.flip),[false,true]);
+});
+test("a zero baseline in one pair surfaces in the report without erasing valid totals",()=>{
+  const r=series([0,100],[10,115]);
+  assert.deepEqual(r.rows[0].flags,["zero_base"]);
+  assert(r.flags.includes("zero_base"));
+  assert.equal(r.change,25);
+  assert.equal(r.spread.n,1);
+  assert.equal(r.matched,1);
+  assert.equal(r.matchedChange,15);
+  assert.deepEqual(r.influence[1],{task:2,change:null,flip:false});
+  const zero=series([0,0],[10,15]);
+  assert.equal(zero.matchedChange,null);
+  assert.equal(zero.change,null);
+  assert.deepEqual(zero.matchedInfluence,[]);
+});
+test("sensitivity of unflagged pairs uses their own baseline, tasks and direction",()=>{
+  const r=series([100,100,100],[15,150,60],[{quality:"fail"}]);
+  assert.equal(r.change,-25);
+  assert.equal(r.matchedChange,5);
+  assert.deepEqual(r.matchedInfluence,[{task:2,change:-40,flip:true},{task:3,change:50,flip:false}]);
+  assert.equal(r.influence.find(row=>row.task===2).flip,false);
+  const incomplete=series([100,100,100],[15,150,60],[{status:"partial"}]);
+  assert.equal(incomplete.change,null);
+  assert.deepEqual(incomplete.influence,[]);
+  assert.equal(incomplete.matchedChange,5);
+  assert.deepEqual(incomplete.matchedInfluence,r.matchedInfluence);
+});
+test("opposite trials of a single task are reported without a fictitious task removal",()=>{
+  const attempts = (values,activation)=>summary(...values.map((input_tokens,i)=>({
+    ...record,trial:i+1,activation,usage:{input_tokens,output_tokens:0}
+  })));
+  const report=fit.compare(attempts([100,100],"not_seen"),attempts([50,150],"seen"));
+  assert.equal(report.matchedChange,0);
+  assert.deepEqual(report.influence,[]);
+  assert(report.flags.includes("conflicting"));
+  assert(!report.flags.includes("sensitive"));
 });
 test("sensitivity removes every trial of a task and keeps other trials",()=>{
   const rows=[record,{...record,trial:2},{...record,task:"second"}];

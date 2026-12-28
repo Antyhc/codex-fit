@@ -12,4 +12,9 @@
 <a id="demo"></a>
 <a id="compatibility"></a>
 
-[Copy a prompt](README.md#start) · [Compare settings](README.md#settings) · [Share preferences](README.md#share) · [Compare usage](README.md#usage) · [Offline builder](README.md#offline) · [Example plan](README.md#dialogue) · [Profile checks](README.md#profile) · [Log demo](README.md#demo) · [Compatibility](README.md#compatibility)
+<a id="faq"></a>
+<a id="offline"></a>
+
+[Quick start](README.md#start) · [Example plan](README.md#dialogue) · [FAQ](README.md#faq) · [Use offline](README.md#offline)
+
+[Token usage](README.md#usage) · [Changes](README.md#settings) · [Share](README.md#share) · [Modes](README.md#profile) · [Log demo](README.md#demo) · [Compatibility](README.md#compatibility)

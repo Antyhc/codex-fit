@@ -35,9 +35,15 @@ git diff --check
 
 1. **Текст и интерфейс.** Пройдите от README до копирования по [списку проверок](docs/design.md#check) на русском и английском. Попробуйте без мыши, при ширине 320 пикселей и отдельно при увеличении до 200%. Проверьте ошибку и повторную попытку.
 2. **Собрать запрос.** Сверьте полный текст с копией. Первый запрос должен просить только отчёт. В подробной настройке сверьте ещё и скачанный файл. Режим «Без установок» должен исключать пакетные менеджеры.
-3. **Сравнить расход.** В [примере](docs/usage.md) ожидаются −16,67% по всем задачам и +4,55% без четвёртой. Проверьте, что выгрузка не содержит исходных текстов и путей, а очистка сохраняет запрос.
-4. **Сравнить настройки.** Сверьте [контрольные суммы](examples/rollback/SHA256SUMS) с двумя снимками. Новая строка в тестовом файле должна сохраниться и вызвать предупреждение.
-5. **Перенести выбор.** Дважды импортируйте [один файл](examples/preferences.json). Оба запроса должны совпасть и просить только отчёт. Локальный выбор сохраняется. Лишнее поле вызывает ошибку.
+3. **Расход токенов.** В [примере](docs/usage.md) ожидаются −16,67% по всем задачам и +4,55% без четвёртой. Проверьте, что выгрузка не содержит исходных текстов и путей, а очистка сохраняет запрос.
+4. **Изменения.** Сверьте [контрольные суммы](examples/rollback/SHA256SUMS) с двумя снимками. Новая строка в тестовом файле должна сохраниться и вызвать предупреждение.
+5. **Поделиться.** Дважды импортируйте [один файл](examples/preferences.json). Оба запроса должны совпасть и просить только отчёт. Локальный выбор сохраняется. Текст «Моя задача» в файл не попадает. Лишнее поле вызывает ошибку.
+
+### Проверка CLI в GitHub Actions
+
+При отправке в `main` и ручном запуске workflow устанавливает CLI 0.172.0 во временную папку каждой машины и выполняет `python -I -B scripts/check_scope.py --check-input`. В pull request этот шаг пропускается.
+
+Читайте JSON в сводке. В [прогоне до изменений v1.1](https://github.com/Antyhc/codex-fit/actions/runs/52252247698) Windows, macOS и Linux дали одинаковый результат — `scope: passed`, `checks: 18`, `prompt_input: matched_both`. Если проверка области прошла, но проверка входа завершилась с кодом 2, workflow может закончиться успешно с предупреждением. В этом случае отметьте, что разделение правил не подтверждено.
 
 ### Если изменилось поведение Codex
 
@@ -60,7 +66,11 @@ git diff --check
 2. Compare the preview and clipboard. The first prompt asks for a report only. In advanced settings check the download too. No-install mode must exclude package managers.
 3. Try the usage example. Expect −16.67% overall and +4.55% without task four. Check that the export omits raw text and paths. Clearing data should preserve the prompt.
 4. Compare [checksums](examples/rollback/SHA256SUMS) against two snapshots. A later edit should remain intact and trigger a warning.
-5. Import [the same choice](examples/preferences.json) twice. Confirm matching report-only prompts, unchanged local choices and rejection of unknown fields.
+5. Import [the same choice](examples/preferences.json) twice. Confirm matching report-only prompts, unchanged local choices and rejection of unknown fields. Check that the file excludes free text from **My task**.
+
+**CLI in GitHub Actions.** On pushes to `main` and manual runs, each runner installs CLI 0.172.0 in a temporary directory and runs `python -I -B scripts/check_scope.py --check-input`. Pull requests skip this step.
+
+Read the JSON in the job summary. In the [run before the v1.1 changes](https://github.com/Antyhc/codex-fit/actions/runs/52252247698), Windows, macOS and Linux each reported `scope: passed`, `checks: 18` and `prompt_input: matched_both`. If scope passed but the input check returned exit 2, the workflow can succeed with a warning. Report the input check as inconclusive in that case.
 
 **If Codex behavior changes**, [check scope and undo](docs/verification.md#english) in two disposable projects. The CLI check uses no model. The [two-chat test](docs/session.md#english) uses your Codex allowance. List fixture, browser and installed client results separately. Give OS, versions and skipped checks. Only report CLI or Desktop results for the client you actually tested.
 

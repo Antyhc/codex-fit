@@ -1,34 +1,34 @@
 # Codex Fit
 
-**[Читать на русском](README.ru.md)** · [Quick start](#start) · [Use offline](#offline)
+**[Читать на русском](README.ru.md)** · [Quick start](#start) · [FAQ](#faq) · [Use offline](#offline)
 
-Does Codex miss your instructions or use up your allowance too quickly? Pick a task and get a prompt that checks your local setup. **Your first reply is a plan. No edits or installs requested.**
+Pick Codex settings and tools that fit the way you work. **Start with a short plan** covering what you already have, what to try first and how to tell if it helps.
 
 [![Open Codex Fit](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
 
 <a id="start"></a>
 <a id="builder"></a>
-## First run
+## Quick start
 
-1. [Open the builder](https://codex-fit.aheadiguana64.chatgpt.site/#en). Keep **My profile** and **First setup** selected. No download needed.
-2. Select **Copy prompt**. Open an empty folder in Codex and start a new local chat.
-3. Paste and send. Read what Codex found and the first step it suggests. You can stop here.
+Use a local chat in the Codex app or Codex CLI. There’s no need to install Codex Fit.
 
-To check one folder, select **One project** and open that folder in Codex. Choose **Profile and project** for two separate plans.
+1. [Open Codex Fit](https://codex-fit.aheadiguana64.chatgpt.site/#en). Start with **My profile** and **Choose for me**.
+2. If you have a task in mind, describe it under **My task**. Select **Copy prompt**.
+3. Open an empty folder in Codex. Start a new local chat, paste the prompt and send it.
 
-The builder prepares text in your browser. Sending it uses your Codex allowance. Decline any requests to edit or install during the first check.
+In **Report only** mode, Codex explains what to try and why. If it asks to edit or install anything right away, decline and review the plan first. Sending a message in Codex uses your allowance.
 
 <a id="dialogue"></a>
-### What to expect
+### Example with a large log
 
-> **You** · “I keep reading an entire log just to find a few errors.”
+> **My task** · “I look for errors marked ERROR. Codex reads the whole log every time.”
 >
-> **Sample reply** · “You already have a search tool. Start with error codes and line numbers. Check a small sample for missed errors. No installation needed.”
+> **Sample reply, shortened** · “You already have a text search tool. Ask Codex for matching lines and their line numbers. Try a short log with three known errors and check that all three show up. You can keep your current settings.”
 
 <details>
 <summary>See the first screen and an example with two plans</summary>
 
-![First setup with shared preferences and report only.](assets/start-en.webp)
+![Setup with My profile and Choose for me selected.](assets/start-en.webp)
 
 ![Example. Summarize logs everywhere and check a specific button in one project.](assets/plan-en.svg)
 
@@ -36,17 +36,54 @@ The builder prepares text in your browser. Sending it uses your Codex allowance.
 
 ## What next?
 
-[Compare usage](#usage) · [Compare settings](#settings) · [Share preferences](#share) · [Check or undo a change](#profile)
+In Codex Fit, open **Setup → What next?** and copy a follow-up. Send it in **the same Codex chat** that produced the plan.
+
+- **Review the advice** to decide if a change is worth making.
+- **Apply one item** to choose a single change and confirm how to undo it.
+- **Check the result** to see if the change helped.
+- **Undo a change** to restore a previous setting using the change record.
+
+If your current setup works well, you can stop at the plan.
+
+<a id="faq"></a>
+## FAQ
+
+[Token usage](#usage) · [Changes](#settings) · [Share](#share) · [Modes](#profile) · [Help](https://codex-fit.aheadiguana64.chatgpt.site/#en-help)
+
+<details>
+<summary><strong>Should I choose my profile or a project?</strong></summary>
+
+- **My profile** checks shared rules for projects on this computer. Open an empty folder to keep project rules out of the check.
+- **One project** checks the rules for a specific project. Open its root folder in Codex.
+- **Profile and project** gives you two separate plans. Open your project folder to see which rules belong everywhere and which apply only here.
+
+</details>
+
+<details>
+<summary><strong>Can I combine tasks?</strong></summary>
+
+Yes. Try typing “I use Python to look for errors in logs.” With **Choose for me**, the browser looks for keywords and shows matching tasks. Open **More tasks and priorities** to choose your own or focus on quality, speed, token use, privacy or fewer dependencies. The default is **Balanced**.
+
+</details>
+
+<details>
+<summary><strong>Where does my text go? When do I use tokens?</strong></summary>
+
+Your browser adds the text from **My task** to the prompt. The text stays out of the file you share with a teammate and is never sent to the site. Review the prompt and remove secrets or personal details before sending it to Codex.
+
+Copying a prompt or viewing an example uses no Codex tokens. Each prompt you send in chat counts toward your allowance.
+
+</details>
 
 <a id="usage"></a>
 <details>
-<summary><strong>Did I use fewer tokens?</strong></summary>
+<summary><strong>How can I tell if I used fewer tokens?</strong></summary>
 
-[Compare usage → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage). Usage fell 16.67% overall. Leave out one task and usage rose 4.55%. The expected tool never ran on that task, so the numbers cannot show it caused the savings.
+[Token usage → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-demo). Across four fictional tasks, usage fell 16.67%. Without task four, usage rose 4.55%. There’s no record of the tool running on that task, so we can’t credit it for the savings.
 
 ![Four fictional tasks and how each affects the result.](assets/usage-en.webp)
 
-[Compare your own runs](docs/usage.md#english)
+[Compare your own runs](docs/usage.md#english) · [Open Token usage](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage)
 
 </details>
 
@@ -54,19 +91,23 @@ The builder prepares text in your browser. Sending it uses your Codex allowance.
 <details>
 <summary><strong>What changed after the update?</strong></summary>
 
-[Compare settings → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings). In this example the `AGENTS.md` change matches the record. Two identical connections in `config.toml` deserve a closer look.
+[Changes → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings-demo). In this example the `AGENTS.md` change matches the record. Two identical connections in `config.toml` deserve a closer look.
 
 ![Two snapshots with a duplicate warning.](assets/maintenance-en.webp)
 
-[Take your own snapshots](docs/maintenance.md#english) and keep them private.
+[Take your own snapshots](docs/maintenance.md#english) · [Open Changes](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings)
 
 </details>
 
 <a id="share"></a>
 <details>
-<summary><strong>Share a task with a teammate</strong></summary>
+<summary><strong>How do I share a choice with a teammate?</strong></summary>
 
-Choose a task on the first screen. Select [Share preferences → Save choice · JSON](https://codex-fit.aheadiguana64.chatgpt.site/#en-share). Send only `Codex-Fit-preferences.json`. Your teammate opens the file in the same section to get a fresh prompt for their computer.
+1. Choose your main task on the **Setup** tab.
+2. **In the same browser tab**, open **Share**. Check the task, choose a reply style and select **Save choice · JSON**.
+3. Send only `Codex-Fit-preferences.json`. Your teammate opens it under [Share](https://codex-fit.aheadiguana64.chatgpt.site/#en-share) on their own computer.
+
+The file contains only the main task you picked from the list and the reply style. The file skips the text from **My task**, paths, permissions and snapshots.
 
 ![Transfer the task and reply style without paths, history or permissions.](assets/transfer-en.webp)
 
@@ -76,11 +117,17 @@ Choose a task on the first screen. Select [Share preferences → Save choice · 
 
 <a id="profile"></a>
 <details>
-<summary><strong>Approve changes, check the result or undo an edit</strong></summary>
+<summary><strong>Which mode should I choose?</strong></summary>
 
-Open [Advanced settings](https://codex-fit.aheadiguana64.chatgpt.site/#en-advanced). **No installs** allows only approved settings edits. **Allow installs** requires separate approval for each install. Check which files, commands and network resources an MCP server can access.
+Open [Advanced settings](https://codex-fit.aheadiguana64.chatgpt.site/#en-advanced).
 
-Stay in **Report only** if the client version or the undo procedure is unclear. Keep the path to the change record. If the file changed again, compare versions before restoring anything.
+- **Report only** asks Codex to stop after the plan.
+- **No installs** allows only approved changes to settings.
+- **Allow installs** requires separate approval for each installation.
+
+Stay in **Report only** if the client version or the undo procedure is unclear. Before connecting an MCP server, check which files, commands and network resources it can access.
+
+Keep the path to the change record. If the file changed again, compare versions before restoring anything.
 
 ![Advanced settings with task and mode selection.](assets/builder-en.webp)
 
@@ -140,11 +187,11 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v1.0.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.1.0</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 
-[What we verified in v1.0](docs/verification.md#english) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
+[What we verified in v1.1](docs/verification.md#english) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
 [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://learn.chatgpt.com/docs/extend/mcp) · [Changelog](https://learn.chatgpt.com/docs/changelog)
 

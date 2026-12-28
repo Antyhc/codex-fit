@@ -2,6 +2,15 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](../CHANGELOG.md)
 
+<a id="v11"></a>
+## 1.1 · От задачи до первого решения
+
+В [быстром старте](../README.ru.md#start) можно оставить «Подберите за меня» или описать свою задачу. После плана раздел «Что дальше?» помогает проверить совет, выбрать один пункт, оценить результат или отменить правку в том же чате.
+
+**Следующий шаг — проверка с новичками.** Предложим людям без подсказок начать с README, выбрать один проект и скопировать запрос. Покажем пример плана и попросим найти способ проверить один совет. Отметим, на каком шаге понадобилась помощь и понятно ли, когда могут измениться файлы.
+
+**Проверка клиента.** До изменений v1.1 [CLI 0.172.0 в GitHub Actions](verification.md#results) прошёл по 18 проверок области и отмены на Windows, macOS и Linux. Входные данные двух проектов разделены. Ещё предстоит проверить WSL, Desktop и [поведение модели в двух чатах](session.md).
+
 <a id="v10"></a>
 ## 1.0 · Первый запрос и проверка настроек
 
@@ -11,11 +20,9 @@
 |---|---|
 | Легко ли начать | Пройти путь от README до копирования на обоих языках. Сверить текст и интерфейс с [правилами оформления](design.md#check). |
 | Сохраняются ли другие правки при отмене | На тестовых файлах отменить изменения профиля и проекта по отдельности. При несовпадении контрольных сумм остановиться. |
-| Где видны настройки | [Проверить CLI](verification.md) во временном профиле с двумя проектами. На Linux прошли 18 проверок. Загрузка правил осталась неподтверждённой. |
+| Где видны настройки | [Проверить CLI](verification.md) во временном профиле с двумя проектами. В локальном прогоне на Linux с CLI 0.172.0-alpha.2 прошли 18 проверок. Входные данные тогда не удалось проверить. |
 
 [GitHub Actions](../.github/workflows/verify.yml) запускает тесты проекта на Linux, Windows и macOS, а на Linux ещё и проверяет страницу в Chrome. [Результаты для установленного Codex](verification.md#results) ведём отдельно.
-
-**Дальше** повторим проверку CLI в Windows, WSL и macOS. Отдельно проверим загрузку правил и [поведение в двух новых чатах](session.md), в том числе в Desktop.
 
 <a id="clarity"></a>
 ## Понятный текст на GitHub
@@ -72,13 +79,19 @@
 
 [Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../CONTRIBUTING.md#english)
 
+### 1.1 · From a task to a decision
+
+[Quick start](../README.md#start) lets you keep **Choose for me** or describe your task. After the plan, **What next?** offers prompts to review the advice, apply one item, check the result or undo the change in the same chat.
+
+**Next, test with first-time users.** Ask them to start from the README, choose a single project and copy a prompt without coaching. Give them a sample plan and ask how they would check one suggestion. Record where they needed help and whether they could tell when files might change.
+
+**Client checks.** Before the v1.1 changes, [CLI 0.172.0 in GitHub Actions](verification.md#english) passed 18 scope and undo checks per runner on Windows, macOS and Linux. Each project received only its own and shared rule markers. WSL, Desktop and [model behavior in two chats](session.md#english) still need testing.
+
 ### 1.0 · First prompt and scope checks
 
 In the [builder](../README.md#builder), choose **My profile**, **One project** or **Profile and project**. Pick a task and select **Copy prompt**. The first prompt asks for a plan without edits. Choosing both gives you separate plans.
 
-[GitHub Actions](../.github/workflows/verify.yml) covers project tests on Linux, Windows and macOS, plus Chrome on Linux. We track [installed client results](verification.md#english) separately. All 18 scope and undo checks passed on Linux. Rule loading remains unconfirmed.
-
-**Next** we’ll repeat the CLI checks on Windows, WSL and macOS, verify rule loading and try [two fresh chats](session.md#english) in the CLI and Desktop.
+[GitHub Actions](../.github/workflows/verify.yml) covers project tests on Linux, Windows and macOS, plus Chrome on Linux. We track [installed client results](verification.md#english) separately. The earlier local Linux run with CLI 0.172.0-alpha.2 passed all 18 scope and undo checks. That run could not confirm the rule markers.
 
 **Clear instructions on GitHub in every release.** Check both languages. Can a first-time visitor find the prompt, see where to paste it and understand the expected reply? Can they try the example without private logs or model calls? Explain when files can change or a run can use the plan allowance. Check the links, screenshots and button names against the current app.
 

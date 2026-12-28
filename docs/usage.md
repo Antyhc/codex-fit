@@ -2,19 +2,21 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Скачать ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
 
-**A** — как вы работали раньше. **B** — та же задача после одной правки. Сравнение работает на вашем компьютере. Модель не запускается.
+**A** — как вы работали раньше. **B** — та же задача после одной правки. Расчёт выполняется на вашем устройстве без вызовов модели.
 
 ## Сначала попробуйте пример
 
-Распакуйте ZIP, откройте **Codex-Fit.html** и нажмите **Сравнить расход → Посмотреть пример**. Данные вымышлены.
+[Открыть пример с четырьмя задачами](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-demo). Все данные вымышлены. Для работы без сети распакуйте ZIP, откройте **Codex-Fit.html** и выберите **Расход токенов → Посмотреть пример**.
+
+**Одна задача меняет вывод.** Прежде чем оставлять инструмент, проверьте, почему на задаче №4 расход упал, хотя ожидаемого вызова нет.
 
 | Что видно | Как это понимать |
 |---|---|
 | 60 000 → 50 000 токенов | Суммарный расход снизился на 16,67%. |
 | 10 300 → 12 500 входных токенов без кеша | Эта часть расхода выросла на 21,36%. |
-| Без задачи №4 получается +4,55% | Одна задача меняет вывод. В ней не видно ожидаемого вызова инструмента. |
+| На трёх парах без замечаний 33 000 → 34 500 | Без задачи №4 расход вырос на 4,55%. |
 
-Проверьте четвёртую задачу отдельно, прежде чем сохранять настройку. Для возврата нажмите **К своим данным**.
+Нажмите **К своим данным**, чтобы ввести свои числа.
 
 ## Теперь возьмите два своих результата
 
@@ -37,7 +39,13 @@
 
 Например, при вводе 1 000, кеше 800 и выводе 150 общий объём равен **1 150**, ввод без кеша — **200**. Кеш, запись в кеш и рассуждения повторно не прибавляются. Этот показатель не определяет стоимость, остаток подписки или размер окна контекста.
 
-Процент равен `(B − A) / A × 100`. Минус означает снижение. Если A равен нулю, процент не определён. Прочерк в суммах означает, что данных недостаточно. При оборванном запуске или отсутствии пары общий процент не выводится. Доступные пары остаются в таблице.
+Процент равен `(B − A) / A × 100`. Минус означает снижение. При нуле в A процент этой пары не определён. Её токены входят в общий итог. Если весь A равен нулю, общий процент тоже заменяется прочерком. При оборванном запуске или отсутствии пары общий процент скрыт. Доступные пары остаются в таблице.
+
+## Как прочитать вывод
+
+1. **Начните с замечаний.** Проверьте качество, совпадение условий и ожидаемые вызовы. График учитывает все пары, включая отмеченные. Не принимайте снижение расхода за доказательство пользы инструмента.
+2. **Сверьте пары без замечаний.** Если замечания есть только у части пар, Fit дополнительно сравнит суммы по оставшимся. Так видно, откуда взялась разница. Проверьте исключённые пары перед решением.
+3. **Посмотрите, что меняется без одной задачи.** Fit убирает все её попытки и повторяет расчёт. Даже при общем результате 0% возможны противоположные изменения. Например, две задачи по 100 токенов стали расходовать 50 и 150. Без первой расход вырос на 50%, без второй снизился на 50%.
 
 ## Как отличить удачный запуск от полезной настройки
 
@@ -47,7 +55,7 @@
 - **Вызовы и чтения.** Завершённые действия считаются один раз по идентификатору внутри хода. Для простых команд `cat`, `head`, `tail`, `sed -n` и `Get-Content` Fit ищет повтор той же команды с тем же непустым выводом. Другое действие прерывает поиск повторов. Сложные команды, чтения внутри MCP, скрытые действия и причины повтора скрипту неизвестны. Прочерк означает, что чтений не удалось распознать или журнал неполон.
 - **Время.** Укажите миллисекунды, измеренные одинаково с обеих сторон. Fit не выводит длительность из количества токенов.
 
-Суммы включают все завершённые пары с данными, даже когда условия различаются. Сначала посмотрите на предупреждения. В таблице каждая задача получает номер по порядку появления. Для нескольких попыток показаны медиана и диапазон доступных процентов. Проверка влияния убирает сразу все попытки одной задачи и пересчитывает разницу. При следующей проверке полезно поменять порядок A и B.
+В таблице задачи пронумерованы по порядку появления. Для нескольких попыток показаны медиана и диапазон доступных процентов. При следующей проверке полезно поменять порядок A и B.
 
 <a id="series"></a>
 ## Несколько задач или повторов
@@ -80,7 +88,11 @@ node scripts/compare.cjs examples/usage/A.json examples/usage/B.json
 node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 ```
 
-В последней строке замените имена файлов и инструмента на свои. Код 0 означает, что отчёт сформирован. Проверьте `flags` и строки `rows`. Код 2 означает ошибку чтения, формата или аргументов.
+В последней строке замените имена файлов и инструмента на свои. Код 0 означает, что отчёт сформирован. Код 2 означает ошибку чтения, формата или аргументов.
+
+В JSON проверьте `flags` и строки `rows`. Метка `zero_base` предупреждает о нуле в A, `conflicting` означает рост в одних парах и снижение в других, `sensitive` указывает на смену направления при исключении задачи. Переход к нулевой разнице или от неё тоже считается сменой направления.
+
+Поля `change` и `influence` относятся ко всей выборке. Поля `matchedChange` и `matchedInfluence` пересчитываются только по парам без замечаний. Если часть запусков отсутствует, эти поля помогают разобраться в доступных данных. Общий процент остаётся неизвестным.
 
 [События Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) · [Поля событий](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs) · [Расчёт расхода за ход](https://github.com/openai/codex/blob/main/codex-rs/exec/src/event_processor_with_jsonl_output.rs)
 
@@ -91,12 +103,16 @@ node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 
 [Home](../README.md) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
 
-1. Extract the ZIP and open **Codex-Fit.html**. Select **EN → Compare usage → Try an example**. Four fictional tasks total 60,000 tokens before and 50,000 after. Remove task four and usage rises 4.55%. The expected call is missing on that task. Investigate before adopting the change.
+[Open the four-task example](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-demo). To work offline, extract the ZIP, open **Codex-Fit.html** and select **EN → Token usage → Try an example**.
+
+1. **One task changes the result.** Four fictional tasks total 60,000 tokens before and 50,000 after, a 16.67% drop. The expected tool call is missing on task four. Across the three unflagged pairs, usage rises from 33,000 to 34,500 tokens (+4.55%). Investigate that fourth task before adopting the change.
 2. Select **Back to my data**. Enter input and output tokens for A and B. Add cached input if known. Leave unknown fields blank. Alternatively choose two files, one saved UTF-8 `codex exec --json` stream per run, up to 16 MiB per file. Chat transcripts, internal session logs and cumulative snapshots are unsupported.
 3. Expand **Verify conditions, outcome and tool use**. Keep the task, starting files, permissions, checks, client version, model and reasoning effort fixed. Change one setting. Record test outcomes separately. You can measure elapsed time in milliseconds if the same method was used for both runs.
 4. For CLI files enter the exact MCP name, such as `fastsh/run`. Only a matching completed MCP item counts as observed. Failures are flagged separately. For skills and rules record your observation manually. A missing event cannot establish that the tool was disabled. Use a baseline without the tool and include a control task that should leave it unused in B.
 
 **Read the report.** Fit sums `turn.completed.usage` values. Volume is `input_tokens + output_tokens`. Cached input, cache writes and reasoning are never added again. Uncached input is `input_tokens − cached_input_tokens`. Costs and subscription limits cannot be derived from this total. A negative percentage means B used less. A zero baseline, missing data or an incomplete run can leave a dash. Totals include flagged runs when counts are available. Review warnings before drawing conclusions.
+
+**Check the direction.** Even a flat total can hide offsetting changes. Suppose two tasks each used 100 tokens in A and then used 50 and 150 in B. Removing the first task gives +50%, removing the second gives −50%. If a pair starts at zero, its counts still contribute to the total. Only that pair’s percentage is undefined unless the entire baseline is zero.
 
 Completed tool items count once per ID within a turn. Repeat hints require the same recognized read command and identical nonempty output. Fit handles a subset of simple `cat`, `head`, `tail`, `sed -n` and `Get-Content` commands. Other actions reset the check. Reads inside MCP calls and complex shell commands are outside its scope.
 
@@ -107,3 +123,5 @@ Use `quality` values `pass`, `fail` or `unknown`. Set `expected` to `on`, `off` 
 **Privacy and export.** Only open trusted files. Keep logs local. The JSON report contains counts, flags and numbered tasks. Keep the two input summaries for future comparisons. Fit cannot reimport the exported report. Select **Clear data** when finished. Fit makes no model calls. Starting new Codex sessions may use your allowance.
 
 For a terminal workflow use the [CLI examples](#cli) above with Node.js 20+. Exit 0 means the report was generated. Review `flags` and `rows`. Exit 2 indicates an input, format or argument error. See the [official CLI event guide](https://learn.chatgpt.com/docs/non-interactive-mode).
+
+In the JSON report, `zero_base` flags a zero baseline, `conflicting` flags opposite changes across pairs and `sensitive` flags a change in direction after removing a task, including a shift to or from zero. Compare `change` and `influence` for the whole sample with `matchedChange` and `matchedInfluence` for unflagged pairs only. Those extra fields help diagnose partial data. The overall change stays unknown if any run is missing.

@@ -44,18 +44,31 @@ python3 -I -B scripts/check_scope.py
 Список MCP и входные данные CLI не гарантируют, что модель выполнит правило. Для проверки поведения есть [сценарий в двух новых чатах](session.md). Он расходует лимит аккаунта.
 
 <a id="results"></a>
-## Что проверено для v1.0
+## Что показали проверки
+
+### Codex CLI 0.172.0 в GitHub Actions
+
+[Прогон 52252247698](https://github.com/Antyhc/codex-fit/actions/runs/52252247698) выполнен до изменений v1.1. На каждой машине CLI установили во временную папку только для этой проверки. Модель не запускали.
+
+| Среда | Область и отмена · `scope` | Проверок · `checks` | Метки правил · `prompt_input` |
+|---|---|---|---|
+| Windows | `passed` | 18 | `matched_both` |
+| macOS | `passed` | 18 | `matched_both` |
+| Linux | `passed` | 18 | `matched_both` |
+
+Во входных данных каждого проекта нашли общую метку и метку своего проекта. Метки соседнего проекта не было. Ещё предстоит проверить WSL, Desktop и то, как модель выполняет инструкции.
+
+### Ранее · v1.0.0 и локальная проверка на Linux
 
 28 декабря 2026 года. [Автоматические проверки v1.0.0](https://github.com/Antyhc/codex-fit/actions/runs/52241456286) прошли на Windows, macOS и Linux. В Chrome на Linux проверены оба языка на ширине 320, 390, 768 и 1280 пикселей. Для проверки интерфейса использовали тестовые данные.
 
-Отдельно проверили установленный Codex. Таблица показывает, какие выводы можно сделать о самом клиенте.
+Отдельно проверили установленный Codex CLI 0.172.0-alpha.2 на Linux.
 
 | Среда | Что удалось проверить |
 |---|---|
 | Linux · CLI 0.172.0-alpha.2 | 18 из 18 проверок областей и отмены прошли. |
 | Linux · входные данные CLI | Справка команды доступна. При чтении правил системный помощник изоляции остановился с ошибкой. Результат `sandbox_helper_unavailable`, код 2. |
-| Windows, WSL, macOS | Этот сценарий с установленным Codex CLI не проверен. |
-| Desktop и новые чаты с моделью | Не проверены. |
+| Другие среды | В локальном прогоне не участвовали. |
 
 ---
 
@@ -72,6 +85,20 @@ Exit 0 with `scope: passed` and `checks: 18` confirms all nine states in both fo
 
 Add `--check-input` to check synthetic rule markers with `codex debug prompt-input`. When `prompt_input` is `matched_both`, each folder’s input shows the shared marker and its own marker only. This cannot establish that the model follows a rule. The [two-chat test](session.md#english) checks behavior and uses your allowance.
 
+### Codex CLI 0.172.0 in GitHub Actions
+
+[Run 52252247698](https://github.com/Antyhc/codex-fit/actions/runs/52252247698) predates the v1.1 changes. The workflow installed the CLI in a temporary directory on each runner. It made no model calls.
+
+| Runner | Scope and undo · `scope` | `checks` | Rule markers · `prompt_input` |
+|---|---|---|---|
+| Windows | `passed` | 18 | `matched_both` |
+| macOS | `passed` | 18 | `matched_both` |
+| Linux | `passed` | 18 | `matched_both` |
+
+Each project’s input contained the shared marker and its own marker only. Model behavior, WSL and Desktop remain unverified.
+
+### Earlier checks · v1.0.0 and local Linux CLI
+
 **December 28, 2026.** [The v1.0.0 test suite](https://github.com/Antyhc/codex-fit/actions/runs/52241456286) passed on Windows, macOS and Linux. Chrome on Linux covered both languages at 320, 390, 768 and 1280 pixels with synthetic data.
 
-**Installed Codex client.** On Linux with CLI 0.172.0-alpha.2 all 18 scope and undo checks passed. The CLI offered prompt inspection but its filesystem sandbox helper failed. The optional check returned `sandbox_helper_unavailable` and exit 2. The CLI scenario on Windows, WSL and macOS, Desktop and fresh model sessions remain unverified.
+**Local run.** On Linux with CLI 0.172.0-alpha.2 all 18 scope and undo checks passed. The CLI offered prompt inspection but its filesystem sandbox helper failed. The optional check returned `sandbox_helper_unavailable` and exit 2.

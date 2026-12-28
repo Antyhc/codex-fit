@@ -348,7 +348,7 @@ class SessionFixtureTests(unittest.TestCase):
         for filename, words in (("START.md", ["историю версий", "оставь настройки как есть", "документацией"]),
                                 ("START.en.md", ["version history", "leave settings untouched", "OpenAI docs"])):
             guide = (ROOT / filename).read_text(encoding="utf-8")
-            for word in (*words, "AGENTS.override.md", "git stash", "diff", "codex --version", "0.172.0-alpha.2", "2026-12-21"):
+            for word in (*words, "AGENTS.override.md", "git stash", "diff", "codex --version", "0.172.0", "2026-12-28"):
                 self.assertIn(word, guide)
 
 

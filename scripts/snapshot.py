@@ -102,7 +102,7 @@ def capture(root, project=False, check_version=False):
         "scope": "project" if project else "global",
         "location": digest(os.fsencode(place)),
         "system": "WSL" if profile.is_wsl(system) else system if system in ("Windows", "Darwin", "Linux") else "other",
-        "time": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "time": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
         "version": version,
         "commands": commands,
         "files": files,

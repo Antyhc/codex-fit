@@ -21,8 +21,17 @@ async function checkPage(browser, width, language) {
     serviceWorkers: "block"
   });
   const errors = [];
+  const marker = "fit-private-task-583";
+  const otherLanguage = language === "ru" ? "en" : "ru";
+  const reportOnly = lang => lang === "ru" ? "Только отчёт" : "Report only";
+  const project = language === "ru" ? "Только этот проект" : "Project only";
   page.setDefaultTimeout(5000);
   page.on("pageerror", e => errors.push(e.message));
+  page.on("framenavigated", frame => {
+    if (frame === page.mainFrame() && (new URL(frame.url()).search || frame.url().includes(marker))) {
+      errors.push("The builder put data into the URL");
+    }
+  });
   await page.route(/^(https?|wss?):/, route => {
     errors.push("Unexpected network request");
     return route.abort();
@@ -43,12 +52,23 @@ async function checkPage(browser, width, language) {
     assert((await button.innerText()).trim(), id + " is missing its label");
     await button.click();
   }
+  async function switchTo(lang) {
+    await page.locator('[data-lang="' + lang + '"]').click();
+    assert.equal(await page.locator("html").getAttribute("lang"), lang);
+  }
+  async function assertNoLeaks() {
+    assert.equal(new URL(page.url()).search, "");
+    assert(!page.url().includes(marker));
+    assert(!await page.evaluate(token =>
+      [localStorage, sessionStorage].some(storage => JSON.stringify(storage).includes(token)), marker));
+    assert.deepEqual(await page.evaluate(() => window.fitViolations), []);
+    assert.deepEqual(errors, []);
+  }
 
   try {
     await page.goto(pageURL + "#" + language);
     assert.equal(await page.locator("html").getAttribute("lang"), language);
-    await page.locator('[data-lang="' + language + '"]').click();
-    assert.equal(await page.locator("html").getAttribute("lang"), language);
+    await switchTo(language);
     await visible("#quickStart");
     await visible("#quickCopy");
     const box = await page.locator("#quickCopy").boundingBox();
@@ -69,7 +89,7 @@ async function checkPage(browser, width, language) {
     await visible("#qOut");
     const text = await report.inputValue();
     assert(text.includes("320 CSS") && !text.includes("## 4."));
-    assert(text.includes(language === "ru" ? "Только этот проект" : "Project only"));
+    assert(text.includes(project));
     await page.locator("#quickCopy").press("Enter");
     await visible("#copyStatus");
     assert((await page.locator("#copyStatus").innerText()).trim());
@@ -77,14 +97,65 @@ async function checkPage(browser, width, language) {
     await page.evaluate(() => {document.documentElement.style.fontSize = "200%";});
     await visible("#quickCopy");
     await page.evaluate(() => {document.documentElement.style.fontSize = "";});
+    await page.locator("#myTask").fill(marker);
+    await page.locator("#moreLabel").press("Enter");
+    const python = page.locator("#extraTasks").getByRole("checkbox", { name: /Python/ });
+    await python.check();
+    await page.selectOption("#priority", "5");
+    await visible("#myContext");
+    const custom = await report.inputValue();
+    assert(custom.includes(marker) && custom.includes("Python") && custom.includes(reportOnly(language)));
+    assert(!custom.includes("## 4."));
+    await switchTo(otherLanguage);
+    assert.equal(await page.locator("#myTask").inputValue(), marker);
+    assert.equal(await page.locator("#priority").inputValue(), "5");
+    assert(await python.isChecked());
+    const translated = await report.inputValue();
+    assert(translated.includes(marker) && translated.includes(reportOnly(otherLanguage)));
+    await switchTo(language);
+    assert.equal(await report.inputValue(), custom);
+    await assertNoLeaks();
     await page.locator("#customize").press("Enter");
     await visible("#setup");
     await visible("#copy");
-    assert.equal(await page.locator("#out").inputValue(), text);
+    assert.equal(await page.locator("#out").inputValue(), custom);
     assert(text.includes("## 3."), "Missing plan");
+
+    // Both plans require an explicit choice before preparing one follow-up.
+    await action("toQuick");
+    await action("qBoth");
+    await page.locator("#follow > summary").press("Enter");
+    await visible("#flowArea");
+    const next = page.locator("#nextOut");
+    const copyNext = page.locator("#copyNext");
+    assert(await copyNext.isDisabled());
+    await page.selectOption("#flowArea", "project");
+    await action("reviewAdvice");
+    assert((await next.inputValue()).includes(reportOnly(language)));
+    await action("applyItem");
+    await page.locator("#itemNumber").fill("0");
+    assert(await copyNext.isDisabled());
+    assert.equal(await next.inputValue(), "");
+    await page.locator("#itemNumber").fill("17");
+    assert(await copyNext.isEnabled());
+    const item = await next.inputValue();
+    assert(item.includes(project) && item.includes("17"));
+    assert(item.includes(language === "ru" ? "Без установок" : "No installs"));
+    assert(!item.includes(marker));
+    await copyNext.press("Enter");
+    await visible("#nextStatus");
+    await action("checkResult");
+    assert((await next.inputValue()).includes(reportOnly(language)));
+    await action("undoItem");
+    assert((await next.inputValue()).includes("SHA256SUMS"));
+    await page.selectOption("#flowArea", "");
+    assert(await copyNext.isDisabled());
+    assert.equal(await next.inputValue(), "");
 
     await action("goUsage");
     await visible("#usage");
+    await visible("#entry");
+    assert(await page.locator("#results").isHidden());
     await action("tryDemo");
     await visible("#overall");
     assert.match(await page.locator("#overall").innerText(), /16[.,]67/);
@@ -95,15 +166,74 @@ async function checkPage(browser, width, language) {
     assert((await page.locator("#fileDiff").innerText()).includes("AGENTS.md"));
     await action("goShare");
     await visible("#sharePage");
+    await visible("#sharePrimary");
+    const pending = page.waitForEvent("download");
+    await action("savePrefs");
+    const download = await pending;
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    const file = Buffer.concat(chunks);
+    assert.deepEqual(JSON.parse(file.toString("utf8")),
+      {format:"codex-fit/preferences/1", scenario:"ui", detail:"short"});
+    await page.locator("#filePrefs").setInputFiles({
+      name: download.suggestedFilename(), mimeType: "application/json", buffer: file
+    });
+    await visible("#prefsPreview");
+    assert(!(await page.locator("#prefOut").inputValue()).includes(marker));
     await action("demoPrefs");
     await visible("#prefsPreview");
     const prompt = await page.locator("#prefOut").inputValue();
-    assert(prompt.includes(language === "ru" ? "Только отчёт" : "Report only"));
+    assert(prompt.includes(reportOnly(language)) && !prompt.includes(marker));
     assert(!prompt.includes("## 4."), "Shared choices must stop at a plan");
     await action("goSetup");
     await visible("#quickStart");
-    assert.deepEqual(await page.evaluate(() => window.fitViolations), []);
-    assert.deepEqual(errors, []);
+    assert((await report.inputValue()).includes(marker));
+    await action("clearPersonal");
+    assert.equal(await page.locator("#myTask").inputValue(), "");
+    assert.equal(await page.locator("#priority").inputValue(), "0");
+    assert(!await python.isChecked());
+    await action("qProject");
+    assert.equal(await report.inputValue(), text);
+
+    await page.selectOption("#theme", "dark");
+    await action("goHelp");
+    await visible("#helpPage");
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+    await page.locator("#helpPage details:has(#helpUsage) > summary").press("Enter");
+    await action("helpUsage");
+    await visible("#demoNote");
+    await visible("#assessment");
+    assert.match(await page.locator("#findings").innerText(), /4[.,]55/);
+    await action("goHelp");
+    await page.locator("#helpPage details:has(#helpChanges) > summary").press("Enter");
+    await action("helpChanges");
+    await visible("#settingsExample");
+    await visible("#diffView");
+    await action("goHelp");
+    await action("helpStart");
+    await visible("#quickStart");
+    await page.selectOption("#theme", "light");
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+    await assertNoLeaks();
+
+    // Open each public demo cold, then check its ordinary route in the same tab.
+    for (const [section,demo,empty,result] of [
+      ["usage","#demoNote","#entry","#overall"],
+      ["settings","#settingsExample","#snapEntry","#diffView"]
+    ]) {
+      await page.goto("about:blank");
+      const address = pageURL + "#" + language + "-" + section;
+      await page.goto(address + "-demo");
+      await visible(demo);
+      await visible(result);
+      assert(await page.locator(empty).isHidden());
+      assert.equal(await page.locator("html").getAttribute("lang"), language);
+      await page.goto(address);
+      await visible(empty);
+      assert(await page.locator(demo).isHidden());
+      assert(await page.locator(result).isHidden());
+      await assertNoLeaks();
+    }
     console.log("OK", width, language);
   } finally {
     await page.close();

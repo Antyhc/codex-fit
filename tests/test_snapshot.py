@@ -43,6 +43,7 @@ class SnapshotTests(unittest.TestCase):
         run = self.cli(self.output)
         self.assertEqual(run.returncode, 0, run.stderr)
         data = json.loads(self.output.read_bytes())
+        self.assertRegex(data["time"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
         self.assertEqual(data["files"]["AGENTS.md"], hashlib.sha256(raw).hexdigest())
         self.assertEqual(data["candidate"], "AGENTS.md")
         self.assertIsNone(data["version"])

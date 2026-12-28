@@ -190,6 +190,23 @@ const FitUsage = (() => {
     }
     return {status:run.status, quality:run.quality, source:run.source, activation, values, turns:run.turns};
   }
+  // Compare sums, so a task with several trials is removed as a whole. A flat
+  // result is a direction in its own right. An undefined ratio has no direction.
+  function sensitivity(rows) {
+    const change = delta(sum(rows.map(r => r.a.values.total)), sum(rows.map(r => r.b.values.total)));
+    const influence = [];
+    if (change == null) return {change, influence};
+    const tasks = new Set(rows.map(r => r.task));
+    if (tasks.size > 1) {
+      for (const task of tasks) {
+        const subset = rows.filter(r => r.task !== task);
+        const ratio = delta(sum(subset.map(r=>r.a.values.total)),sum(subset.map(r=>r.b.values.total)));
+        const flip = ratio != null && Math.sign(change) !== Math.sign(ratio);
+        influence.push({task, change:ratio, flip});
+      }
+    }
+    return {change, influence};
+  }
   function compare(a, b, target = "") {
     if (target && !/^[^/\s]{1,120}\/[^/\s]{1,120}$/.test(target)) fail("target");
     if (target && ![...a,...b].some(r=>r.source==="cli")) fail("target");
@@ -229,9 +246,9 @@ const FitUsage = (() => {
         if (expected === "off" && y.activation === "seen") flags.add("unexpected");
         if (expected === "unknown" || x.activation === "unknown" || y.activation === "unknown") flags.add("unknown_tool");
       }
-      for (const flag of flags) all.add(flag);
       const usable = [x,y].every(r => r.status === "ok" && r.values.total != null);
       if (usable && !x.values.total) flags.add("zero_base");
+      for (const flag of flags) all.add(flag);
       const change = usable ? delta(x.values.total,y.values.total) : null;
       rows.push({task, trial, a:x, b:y, expected, flags:[...flags], change});
     }
@@ -243,18 +260,14 @@ const FitUsage = (() => {
     const change = delta(totals.a.total,totals.b.total);
     if (totals.a.total === 0) all.add("zero_base");
     if (change < 0 && totals.a.uncached != null && totals.b.uncached > totals.a.uncached) all.add("cache");
-    const influence = [];
-    if (change != null && tasks.size > 1) {
-      for (const task of tasks.values()) {
-        const subset = rows.filter(r => r.task !== task);
-        const ratio = delta(sum(subset.map(r=>r.a.values.total)),sum(subset.map(r=>r.b.values.total)));
-        const flip = ratio != null && change !== 0 && change*ratio <= 0;
-        if (flip) all.add("sensitive");
-        influence.push({task, change:ratio, flip});
-      }
-    }
-    const matched = rows.filter(r => !r.flags.length).length;
-    return {pairs:rows.length, matched, totals, change, spread:spread(rows.map(r=>r.change)),
+    const influence = change == null ? [] : sensitivity(rows).influence;
+    if (influence.some(item => item.flip)) all.add("sensitive");
+    if (rows.some(r => r.change < 0) && rows.some(r => r.change > 0)) all.add("conflicting");
+    const clean = rows.filter(r => !r.flags.length);
+    // Keep the original result visible. A clean subset is a diagnostic only.
+    const checked = clean.length === rows.length ? {change, influence} : sensitivity(clean);
+    return {pairs:rows.length, matched:clean.length, matchedChange:checked.change,
+            matchedInfluence:checked.influence, totals, change, spread:spread(rows.map(r=>r.change)),
             flags:[...all], influence, rows};
   }
   // Four synthetic tasks. The fourth accounts for the entire reduction, yet

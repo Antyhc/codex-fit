@@ -26,7 +26,7 @@ class PublicInterfaceTests(unittest.TestCase):
                 self.assertIn(copy, intro)
                 self.assertIn(copy, read("Codex-Fit.html"))
                 self.assertNotIn("```", intro)
-                for section in ("usage", "settings", "share", "advanced"):
+                for section in ("usage", "settings", "share", "advanced", "help", "usage-demo", "settings-demo"):
                     self.assertIn("](" + SITE + lang + "-" + section + ")", doc)
                 for path in ["docs/verification.md", "docs/design.md", "Codex-Fit.html"]:
                     self.assertIn("](" + path, doc)

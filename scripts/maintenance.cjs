@@ -41,8 +41,9 @@ const FitMaintenance = (() => {
       "commands","files","candidate","mcp","skills"]) && s.format === "codex-fit/snapshot/1","snapshot");
     requireValue(["global","project"].includes(s.scope) && hash(s.location));
     requireValue(["Linux","Windows","Darwin","WSL","other"].includes(s.system));
-    requireValue(typeof s.time === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s.time) &&
-      Number.isFinite(Date.parse(s.time)) && new Date(s.time).toISOString() === s.time.replace("Z",".000Z"));
+    requireValue(typeof s.time === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(s.time) &&
+      Number.isFinite(Date.parse(s.time)) &&
+      new Date(s.time).toISOString() === (s.time.length === 20 ? s.time.replace("Z",".000Z") : s.time));
     requireValue(s.version === null || (s.scope === "global" && typeof s.version === "string" &&
       /^\d{1,5}\.\d{1,5}\.\d{1,5}(?:-[a-z]+\.\d{1,5})?$/.test(s.version)));
     requireValue(Array.isArray(s.commands) && s.commands.every(k=>commands.includes(k)) &&
@@ -91,27 +92,36 @@ const FitMaintenance = (() => {
   function compare(a,b,record=new Map()) {
     requireValue(a.scope === b.scope, "scope");
     requireValue(a.system === b.system && a.location === b.location, "location");
-    requireValue(a.time <= b.time, "order");
+    // Older snapshots only recorded whole seconds. Compare at the coarser precision.
+    const ambiguousOrder = (a.time.length === 20 || b.time.length === 20)
+      ? a.time.slice(0,19) === b.time.slice(0,19) : a.time === b.time;
+    requireValue(ambiguousOrder || Date.parse(a.time) < Date.parse(b.time), "order");
     const files = names.map(name=>{
       const x = a.files[name], y = b.files[name], entry = record.get(name);
       const state = !known(x) || !known(y) ? "unknown" : x === y ? "same" :
           x === "missing" ? "added" : y === "missing" ? "removed" : "edited";
       const proof = !entry ? "none" : state === "unknown" ? "unknown" :
-        entry.before !== x ? "baseline" : entry.after !== y ? "drift" : "match";
+        entry.before !== x ? "baseline" : entry.after !== y ? "drift" :
+        x === "missing" && y === "missing" ? "absent" : "match";
       return {name,state,proof};
     });
     const first = a.commands, last = b.commands;
     const added = last.filter(k=>!first.includes(k)), lost = first.filter(k=>!last.includes(k));
     const kept = first.filter(k=>last.includes(k));
-    const changes = files.filter(f=>!["same","unknown"].includes(f.state)).length;
-    const mismatch = files.some(f=>!["none","match"].includes(f.proof));
-    const incomplete = [a,b].some(s=>s.candidate === "unknown" || Object.values(s.skills).includes(null) ||
+    const changedFiles = files.filter(f=>!["same","unknown"].includes(f.state));
+    const changes = changedFiles.length;
+    const verified = changedFiles.filter(f=>f.proof === "match").length;
+    const unrecorded = changedFiles.filter(f=>f.proof === "none").map(f=>f.name);
+    const mismatch = files.some(f=>!["none","match","absent"].includes(f.proof));
+    const incompleteData = [a,b].some(s=>s.candidate === "unknown" || Object.values(s.skills).includes(null) ||
       (!s.mcp && s.files["config.toml"] !== "missing")) || files.some(f=>f.state === "unknown");
+    const incomplete = incompleteData || verified < changes;
     const updated = !!a.version && !!b.version && a.version !== b.version;
     const skills = Object.keys(a.skills).filter(k=>a.skills[k] != null && b.skills[k] != null &&
       a.skills[k] !== b.skills[k]);
     const duplicates = b.mcp ? b.mcp.duplicates : [];
-    return {files, changes, mismatch, incomplete, updated, skills, added, lost, kept, duplicates,
+    return {files, changes, verified, unrecorded, ambiguousOrder, incompleteData,
+      mismatch, incomplete, updated, skills, added, lost, kept, duplicates,
       changed: !!(changes || updated || added.length || lost.length || skills.length)};
   }
   function demo() {

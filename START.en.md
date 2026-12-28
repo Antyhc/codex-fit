@@ -1,4 +1,4 @@
-# Codex Fit v1.0.0 · Set up local Codex
+# Codex Fit v1.1.0 · Set up local Codex
 
 In a long chat or after compaction, briefly restate the goal, limits and approved items. Pause edits and clarify if the guide, a decision or a rollback record is missing. Use my language. Keep this guide out of persistent rules. If no mode is specified, give a report only.
 
@@ -11,16 +11,16 @@ In a long chat or after compaction, briefly restate the goal, limits and approve
 Clarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. Explain which rules it would shadow.
 
 - **Global.** Only use my CODEX_HOME profile (usually ~/.codex). Check the user config.toml and the first nonempty file, AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.
-- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. In the selected project, look at manifest names and file extensions. Reading manifest contents requires separate permission. Skip links, dependencies and build output. Never run project code during review. A .ts file alone cannot distinguish a server from a UI. Clarify the task if unsure.
+- **Project only.** Check rules from the root to the working folder, including overrides and fallback names. The active root file holds project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. In the selected project, look at manifest names and file extensions. Reading manifest contents requires separate permission. Skip links, dependencies and build output. Never run project code during review. A .ts file alone cannot distinguish a server from a UI. Clarify the task if unsure.
 - **Both.** Apply each set of limits to its own scope. Separate plans, approvals and rollback. Avoid duplicates. Skip items whose prerequisites I did not approve.
 
 ## 2. Review the current setup
 
 Run `codex --version` in the selected environment if permitted. Check the app version separately. If commands are prohibited, the CLI is unavailable, the command fails or the relevant client version is unverified, explain why and skip version-dependent suggestions. Stop at step 3 without edits or installs in any of these cases.
 
-Reference — CLI 0.172.0-alpha.2 on Linux, 2026-12-21. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.
+Reference — CLI 0.172.0 on Windows, macOS and Linux, 2026-12-28. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.
 
-Check the environment (host, WSL, container, SSH or cloud), OS, architecture, shell, CPU, memory, disk and commands. Distinguish files on disk, chat visibility and successful use of rules, skills and MCP tools. Read settings selectively. If given a profile.py report, check its scope and the source of the next_check hint.
+Identify the environment (host, WSL, container, SSH or cloud), OS and shell. Check only relevant resources and commands. Distinguish files on disk, chat visibility and successful use of rules, skills and MCP tools. Read settings selectively. If given a profile.py report, check its scope and the source of the next_check hint.
 
 Never expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties. Never elevate privileges, weaken sandboxing or approvals, or enable paid APIs. Get permission before starting extra model sessions.
 
@@ -28,7 +28,7 @@ Never expose secrets, personal paths, environment values or private endpoints. D
 
 1. Scope, mode and what stays untouched.
 2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.
-3. One first step for the task. Give the reason, test and rollback. Leave settings alone when existing tools suffice.
+3. Summarize what works, what needs checking and what to skip. Distinguish missing from unverified. If the goal is unclear, ask one question about a recurring task. Otherwise give one numbered step with a reason, check and rollback. If existing tools suffice, show how to use them.
 
 On repeat setup, compare what is already present with the proposed change. Preserve local edits. Overlapping features alone are insufficient grounds for removal.
 

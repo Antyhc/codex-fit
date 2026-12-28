@@ -190,8 +190,8 @@ class FitTests(unittest.TestCase):
     def test_first_visit_and_comparison(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         for name, lang, action, demo in (
-            ("README.ru.md", "ru", "Сравнить расход", "Посмотреть пример"),
-            ("README.md", "en", "Compare usage", "Try an example"),
+            ("README.ru.md", "ru", "Расход токенов", "Посмотреть пример"),
+            ("README.md", "en", "Token usage", "Try an example"),
         ):
             readme = (ROOT / name).read_text(encoding="utf-8")
             navigation = readme.splitlines()[2]
@@ -212,13 +212,14 @@ class FitTests(unittest.TestCase):
     def test_maintenance_navigation_matches_builder(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         for name, lang, compare, share, download in (
-            ("README.ru.md", "ru", "Сравнить настройки", "Перенести выбор", "Скачать файл · JSON"),
-            ("README.md", "en", "Compare settings", "Share preferences", "Save choice · JSON"),
+            ("README.ru.md", "ru", "Изменения", "Поделиться", "Скачать файл · JSON"),
+            ("README.md", "en", "Changes", "Share", "Save choice · JSON"),
         ):
             doc = (ROOT / name).read_text(encoding="utf-8")
             for label, anchor in ((compare, "settings"), (share, "share")):
                 self.assertIn(f"[{label}](#{anchor})", doc)
-            self.assertIn(f"{share} → {download}", doc)
+            self.assertIn(download, doc)
+            self.assertIn("той же вкладке" if lang == "ru" else "same browser tab", doc.lower())
             for label in (compare, share, download):
                 self.assertIn(label, page)
             self.assertIn(f"assets/maintenance-{lang}.webp", doc)
@@ -257,6 +258,10 @@ class FitTests(unittest.TestCase):
         for directive in ("default-src 'none'", "connect-src 'none'", "base-uri 'none'",
                           "form-action 'none'"):
             self.assertIn(directive, page)
+        # Only an explicit user click may open the source ZIP. Never auto-load it.
+        archive = 'href="https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip"'
+        self.assertEqual(page.count('<a class="zipLink" ' + archive), 1)
+        page = page.replace(archive, "", 1)
         self.assertNotRegex(page, r"(?i)https?:|@import|<link\b|\s(?:src|srcset|action)\s*=|\burl\s*\(")
         self.assertNotRegex(page, r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import)\s*\(")
         self.assertEqual(page.count("<script>"), 1)

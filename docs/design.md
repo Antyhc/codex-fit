@@ -6,7 +6,7 @@
 
 ## На GitHub
 
-- В начале README покажите пользу, переключатель языка и один очевидный способ начать. Сразу назовите результат первого запроса — план без правок. Укажите, когда расходуется лимит Codex.
+- В начале README покажите пользу, переключатель языка и один очевидный способ начать. Назовите пользу первого запроса — что уже работает, какой шаг попробовать и как проверить результат. Затем объясните, что пользователь сам выбирает правки. Укажите, когда расходуется лимит Codex.
 - Запрос поместите в один копируемый блок. Покажите, какую строку заменить своей задачей. Рядом дайте запасной путь на случай, если Codex не откроет ссылку.
 - Оставьте команды, форматы и историю версий в подробной инструкции. По названию ссылки должно быть понятно, куда она ведёт. В обеих версиях README используйте точные названия кнопок.
 - На снимке показывайте результат на вымышленных данных. Добавьте краткое текстовое описание вывода. Проверьте, что шаги понятны без картинок, а обложка и подписи читаются в светлой и тёмной темах GitHub.
@@ -17,6 +17,7 @@
 |---|---|
 | Первый экран | Один заголовок, короткая подсказка и одно главное действие на текущем шаге. Дополнительные режимы раскрываются по запросу. Начальный режим — «Только отчёт». |
 | Выбор и предпросмотр | Перед копированием покажите задачу, область и допустимые действия. Смена языка сохраняет выбор. Для одинаковых действий используйте одни и те же названия, отступы, стили кнопок и состояния. |
+| После копирования | Подскажите, куда вставить запрос. Для продолжения покажите, как проверить совет и выбрать один пункт плана. Не выдавайте выбор за разрешение на запись. |
 | Нет своих данных | Дайте пример и понятный способ вернуться к своим данным. Пометьте вымышленные значения. Неизвестные значения поясните, не подставляйте ноль. |
 | Чтение файла и результат | Покажите ход чтения и короткий итог рядом с действием. После очистки запоздалый результат не должен возвращаться. Изменения статуса объявляйте программам экранного доступа без переноса фокуса. |
 | Ошибка | Назовите проблему и способ исправления. Например, «Выбраны разные проекты. Выберите два снимка одной папки». Сохраните корректные поля. Если копирование не удалось, дайте выделить текст вручную. |
@@ -51,7 +52,7 @@ Start with a blank browser window. A first-time visitor should know **what to op
 
 ### On GitHub
 
-- Lead with the benefit, a language switch and one clear way to start. Explain that the first prompt asks for a plan without edits. Say when a step uses the Codex allowance.
+- Lead with the benefit, a language switch and one clear way to start. Explain what the plan delivers, including what works already, one step to try and how to check it. Then explain who decides on changes. Say when a step uses the Codex allowance.
 - Provide one copyable prompt. Point out the line to personalize and the fallback if Codex cannot follow the link.
 - Link to technical details and version history separately. Use exact button labels in both languages. Pair each screenshot with a short explanation of its result. Use fictional data. Check both GitHub themes and try the instructions with images hidden.
 
@@ -61,6 +62,7 @@ Start with a blank browser window. A first-time visitor should know **what to op
 |---|---|
 | First visit | Give the current step one heading, a short hint and one primary action. Put advanced options behind a clear control. Start in Report only. |
 | Preview | Show the task, scope and allowed actions before copying. Keep choices when switching languages. Reuse component styles, spacing, labels and states. |
+| After copying | Say where to paste the prompt. Show how to review the advice and select one item. Keep selection separate from approval to write. |
 | No data | Offer a labeled example and a way back. Explain missing measurements. Keep them distinct from zero. |
 | Loading and results | Give brief feedback near the action. Announce status changes to screen readers without moving focus. Ignore late results after a reset. |
 | Errors | Describe the problem and how to recover. For example, “Different projects selected. Choose two snapshots of the same folder.” Preserve valid inputs. Offer manual selection if copying fails. |
