@@ -318,5 +318,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.stdin is not None and not sys.stdin.isatty():
+        sys.stdin.reconfigure(encoding="utf-8-sig")
     sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())
