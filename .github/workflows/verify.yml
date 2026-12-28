@@ -47,3 +47,20 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/fit-ui" --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.62.1
           export NODE_PATH="$RUNNER_TEMP/fit-ui/node_modules"
           CHROME_PATH="$(command -v google-chrome)" node "$GITHUB_WORKSPACE/tests/browser.cjs"
+      - name: Check CLI scope and inspect synthetic rule markers without a model
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          cli="$(mktemp -d)"
+          npm install --prefix "$cli" --ignore-scripts --no-audit --no-fund --no-package-lock @openai/codex@0.172.0
+          export PATH="$cli/node_modules/.bin:$PATH"
+          python -I -B scripts/check_scope.py --check-input > "$cli/result.json" || {
+            code=$?
+            cat "$cli/result.json"
+            if [[ "$code" != 2 ]] || ! grep -q '"scope": "passed"' "$cli/result.json"; then
+              exit "$code"
+            fi
+            echo "::warning::CLI scope passed, but the optional input check is inconclusive."
+          }
+          cat "$cli/result.json" >> "$GITHUB_STEP_SUMMARY"
+          cat "$cli/result.json"
