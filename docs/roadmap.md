@@ -2,7 +2,31 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](../CHANGELOG.md)
 
-Сначала выясняем, какая задача отнимает время. Для каждого изменения нужен пример, на котором видно пользу, и второй пример, где оно лишнее. Основной сценарий должен работать без установки Codex Fit, регистрации и передачи проекта сторонним сервисам.
+<a id="v10"></a>
+## 1.0 · Первый запрос и проверка настроек
+
+В [конструкторе](../README.ru.md#builder) выберите «Мой профиль», «Один проект» или «Профиль и проект». Укажите задачу и нажмите «Скопировать запрос». Он попросит Codex составить план без правок. При выборе двух областей вы получите два плана.
+
+| Что проверяем | Как узнать результат |
+|---|---|
+| Легко ли начать | Пройти путь от README до копирования на обоих языках. Сверить текст и интерфейс с [правилами оформления](design.md#check). |
+| Сохраняются ли другие правки при отмене | На тестовых файлах отменить изменения профиля и проекта по отдельности. При несовпадении контрольных сумм остановиться. |
+| Где видны настройки | [Проверить CLI](verification.md) во временном профиле с двумя проектами. На Linux прошли 18 проверок. Загрузка правил осталась неподтверждённой. |
+
+[GitHub Actions](../.github/workflows/verify.yml) запускает тесты проекта на Linux, Windows и macOS, а на Linux ещё и проверяет страницу в Chrome. [Результаты для установленного Codex](verification.md#results) ведём отдельно.
+
+**Дальше** повторим проверку CLI в Windows, WSL и macOS. Отдельно проверим загрузку правил и [поведение в двух новых чатах](session.md), в том числе в Desktop.
+
+<a id="clarity"></a>
+## Понятный текст на GitHub
+
+Перед каждым выпуском проверьте обе версии README.
+
+1. Сразу ли видно, что открыть, куда вставить запрос и что получить в ответ?
+2. Можно ли попробовать сравнение без своих журналов и запуска модели? Ясно ли, когда действие может изменить файлы или израсходовать лимит?
+3. Совпадают ли подписи кнопок, снимки экрана и ссылки с текущей версией?
+
+---
 
 <a id="v07"></a>
 ## 0.7 · Помочь с конкретной проблемой
@@ -41,23 +65,6 @@
 | Перенос задачи | Файл содержит только версию формата, задачу и вид ответа. Повторный импорт сохраняет локальный выбор. Отдельный запрос заново проверяет компьютер в режиме «Только отчёт». |
 | Страница для сайта | [Сборка](../CONTRIBUTING.md#site) копирует только проверенный HTML. Все 216 запросов из файла и через локальный веб-сервер совпали. |
 
-<a id="clarity"></a>
-### Отдельная задача каждого выпуска · Понятный текст на GitHub
-
-В 0.9 на обеих главных страницах один первый запрос и таблица из четырёх задач. Для сравнения и переноса есть готовые примеры. Команды и описание форматов вынесены в отдельные инструкции.
-
-Перед публикацией повторяем три проверки на обоих языках.
-
-1. Сразу ли видно, что открыть, куда вставить запрос и что получить в ответ?
-2. Можно ли попробовать сравнение без своих журналов и запуска модели? Ясно ли, когда действие может изменить файлы или израсходовать лимит?
-3. Совпадают ли подписи кнопок, снимки экрана и ссылки с текущей версией?
-
-## 1.0 · Проверяемая настройка и отмена
-
-Проверить весь путь от первого отчёта до повторного запуска и точечной отмены на заявленных платформах. Начать с Windows, WSL и Linux. Для каждой комбинации клиента и ОС опубликовать фактический статус проверки.
-
-**Готово, когда** в двух независимых проектах отмена одной области сохраняет другую и все последующие правки. Ошибка проверки версии или отката останавливает запись. При расхождении хешей восстановление останавливается.
-
 ---
 
 <a id="english"></a>
@@ -65,9 +72,13 @@
 
 [Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../CONTRIBUTING.md#english)
 
-Keep the first run free of setup and registration. For each new suggestion, test one task that benefits and one that should skip it.
+### 1.0 · First prompt and scope checks
 
-Version 0.9 is available. [Compare settings](maintenance.md#english), [share preferences](maintenance.md#sharing) or see [verification and limits](../README.md#compatibility).
+In the [builder](../README.md#builder), choose **My profile**, **One project** or **Profile and project**. Pick a task and select **Copy prompt**. The first prompt asks for a plan without edits. Choosing both gives you separate plans.
+
+[GitHub Actions](../.github/workflows/verify.yml) covers project tests on Linux, Windows and macOS, plus Chrome on Linux. We track [installed client results](verification.md#english) separately. All 18 scope and undo checks passed on Linux. Rule loading remains unconfirmed.
+
+**Next** we’ll repeat the CLI checks on Windows, WSL and macOS, verify rule loading and try [two fresh chats](session.md#english) in the CLI and Desktop.
 
 **Clear instructions on GitHub in every release.** Check both languages. Can a first-time visitor find the prompt, see where to paste it and understand the expected reply? Can they try the example without private logs or model calls? Explain when files can change or a run can use the plan allowance. Check the links, screenshots and button names against the current app.
 
@@ -76,6 +87,4 @@ Version 0.9 is available. [Compare settings](maintenance.md#english), [share pre
 | 0.7 · Advice | Start from a problem or a task. Explain one first step, its source and how to verify it. | A server and a UI get distinct checks with an optional manifest scan. Names alone can stay inconclusive. Keep project and profile separate. Flag MCP discrepancies and possible rule conflicts without disclosing private names. Test all languages, scopes and modes offline. Flag claims of edits in report-only replies and handle negations. Text alone never certifies a pass. |
 | 0.8 · Evidence | Compare local summaries of matched runs. Record activation, quality, elapsed time, calls, tokens, missing attempts and the effect of removing one task. No automatic model runs. | Fixtures cover missing usage, mismatched conditions, regression and a gain without activation. Preserve unknowns, avoid double counting and withhold blanket recommendations in these cases. |
 | 0.9 · Maintenance | Compare snapshots, flag duplicate MCP entries and match checksums. Share a task and reply style. A separate prompt requests a fresh report on the receiving computer. | Repeated imports leave local choices untouched. Shared files exclude paths, commands, secrets, trust and permissions. All 216 prompts matched in a local web server and file test. |
-| 1.0 · Verification | Exercise setup and rollback across clients, starting with Windows, WSL and Linux. Publish the verified matrix. | Two independent projects retain unrelated edits after a single-scope undo. An unknown version or unverified rollback blocks writes. A hash mismatch stops recovery. |
-
-See the [two-chat test](session.md#english). Keep fixture results separate from live client runs.
+| 1.0 · Verification | Follow the [design checks](design.md#english) in both languages and test two projects in a temporary profile. | Undo one scope and preserve unrelated edits. Stop on a checksum mismatch. Keep simulated results separate from live client checks. |

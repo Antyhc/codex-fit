@@ -6,7 +6,11 @@
 
 ## Если у вас уже есть два ответа
 
-Для двух проектных отчётов без правок откройте [конструктор](../Codex-Fit.html) в браузере и раскройте «Уже есть два ответа? Сравнить без файлов». Уберите личные данные, вставьте ответ проекта в A и контрольный ответ в B. Сравнение работает локально. Содержимое полей не попадает в запрос. Очистите поля после проверки.
+Для двух отчётов по отдельным проектам в режиме **Только отчёт** можно обойтись без терминала.
+
+1. Откройте `Codex-Fit.html` из [распакованного архива](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip). Внизу вкладки **Собрать запрос** нажмите **Подробная настройка**.
+2. Раскройте **Уже есть два ответа? Сравнить без файлов**. Уберите личные данные. Вставьте ответ проекта с правилом в A, контрольный ответ в B.
+3. Нажмите **Сравнить ответы**. После проверки нажмите **Очистить**. Сравнение идёт в браузере. Тексты ответов не попадают в запрос.
 
 В терминале тоже можно обойтись без папки с примером. Выполните `python3 -I -B scripts/check_session.py compare`. Вставьте первый ответ и завершите отдельной строкой `.end`. Повторите для второго ответа. Для двух готовых файлов UTF-8 до 128 КиБ каждый используйте `python3 -I -B scripts/check_session.py compare A.txt B.txt`. В Windows замените `python3` на `py -3`.
 
@@ -90,7 +94,13 @@ python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
 <a id="english"></a>
 ## English
 
-**Already have two replies?** For two project-only reports open the offline builder and expand **Compare without files**. Paste redacted replies A and B. Alternatively run `python3 -I -B scripts/check_session.py compare` and finish each reply with `.end` on a separate line, or append two file paths to that command. Use UTF-8 files up to 128 KiB each. Keyword matches can be wrong. Exit 1 flags a possible violation, exit 2 is inconclusive. Plain replies cannot prove rule loading.
+**Already have two replies?** For two project-only reports in **Report only** mode, try the browser check.
+
+1. Open `Codex-Fit.html` from the [extracted ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip). Select **EN**. At the bottom of **Build a prompt**, click **Advanced settings**.
+2. Expand **Already have two replies? Compare without files**. Remove private details. Paste the project reply in A and the control reply in B.
+3. Click **Compare replies** and then **Clear** when done. The browser checks the replies locally and keeps them out of the prompt.
+
+For the terminal check, run `python3 -I -B scripts/check_session.py compare` and finish each reply with `.end` on a separate line, or append two file paths to that command. Use UTF-8 files up to 128 KiB each. Keyword matches can be wrong. Exit 1 flags a possible violation, exit 2 is inconclusive. Plain replies cannot prove rule loading.
 
 The `no_change_claim` check flags phrases such as “I already installed the packages.” Review the action history for actual installs, edits or test runs. Quoted examples can be flagged, and other wording can go undetected.
 

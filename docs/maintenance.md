@@ -74,7 +74,11 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 <a id="share"></a>
 ## Передать выбор на другой компьютер
 
-В **Собрать запрос** выберите, например, **По задаче → Журналы и данные**. На вкладке **Перенести выбор** выберите **Шаги с пояснениями** и нажмите **Скачать файл · JSON**. [Вот всё содержимое такого файла](../examples/preferences.json).
+1. На вкладке **Собрать запрос** откройте список **С чем помочь?** и выберите **Журналы и данные**.
+2. Откройте **Перенести выбор**. В поле **Формат ответа** выберите **Шаги с пояснениями**.
+3. Нажмите **Скачать файл · JSON**. Передайте только `Codex-Fit-preferences.json`.
+
+[Пример файла целиком](../examples/preferences.json)
 
 ```json
 {
@@ -137,8 +141,8 @@ A match only confirms the two versions agree with the record. If either hash dif
 <a id="sharing"></a>
 ## Share a choice with a teammate
 
-1. Open **Build a prompt → By task → Logs and data**. Select **Share preferences → Steps with explanations → Save choice · JSON**.
-2. Send only `Codex-Fit-preferences.json`. See [the complete example](../examples/preferences.json). Keep snapshots and records on your own computer.
+1. In **Build a prompt**, open **What do you need help with?** and select **Logs and data**.
+2. Open **Share preferences**. Under **Reply format**, choose **Steps with explanations** and click **Save choice · JSON**. Send only `Codex-Fit-preferences.json`. See [the complete example](../examples/preferences.json). Keep snapshots and records on your own computer.
 3. Your teammate selects **Share preferences → Choose preferences**. Compare the choices and select a local scope. Use **Copy check prompt** or **Keep my choice**.
 4. Paste the check prompt into a fresh local Codex chat. Sending it uses your allowance. It asks for a fresh assessment and a plan only.
 

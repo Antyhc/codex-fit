@@ -1,17 +1,102 @@
 # Codex Fit
 
-**[Читать на русском →](README.ru.md)** · [Start here](#start) · [Compare settings](#settings) · [Compare usage](#usage) · [Share preferences](#share)
+**[Читать на русском](README.ru.md)** · [Quick start](#start) · [Use offline](#offline)
 
-**Describe a task and get a Codex setup plan for your computer.** If your tools already cover it, leave your setup alone.
+Does Codex miss your instructions or use up your allowance too quickly? Pick a task and get a prompt that checks your local setup. **Your first reply is a plan. No edits or installs requested.**
 
-![Codex Fit. One project or all of them. You decide.](assets/cover.svg)
+[![Open Codex Fit](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
 
 <a id="start"></a>
-## Start without downloading anything
+<a id="builder"></a>
+## First run
 
-1. Open a **new local Codex chat** in an empty folder.
-2. Copy the prompt below. Replace the line about logs with your own task.
-3. Send it and read the plan. You can stop here.
+1. [Open the builder](https://codex-fit.aheadiguana64.chatgpt.site/#en). Keep **My profile** and **First setup** selected. No download needed.
+2. Select **Copy prompt**. Open an empty folder in Codex and start a new local chat.
+3. Paste and send. Read what Codex found and the first step it suggests. You can stop here.
+
+To check one folder, select **One project** and open that folder in Codex. Choose **Profile and project** for two separate plans.
+
+The builder prepares text in your browser. Sending it uses your Codex allowance. Decline any requests to edit or install during the first check.
+
+<a id="dialogue"></a>
+### What to expect
+
+> **You** · “I keep reading an entire log just to find a few errors.”
+>
+> **Sample reply** · “You already have a search tool. Start with error codes and line numbers. Check a small sample for missed errors. No installation needed.”
+
+<details>
+<summary>See the first screen and an example with two plans</summary>
+
+![First setup with shared preferences and report only.](assets/start-en.webp)
+
+![Example. Summarize logs everywhere and check a specific button in one project.](assets/plan-en.svg)
+
+</details>
+
+## What next?
+
+[Compare usage](#usage) · [Compare settings](#settings) · [Share preferences](#share) · [Check or undo a change](#profile)
+
+<a id="usage"></a>
+<details>
+<summary><strong>Did I use fewer tokens?</strong></summary>
+
+[Compare usage → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage). Usage fell 16.67% overall. Leave out one task and usage rose 4.55%. The expected tool never ran on that task, so the numbers cannot show it caused the savings.
+
+![Four fictional tasks and how each affects the result.](assets/usage-en.webp)
+
+[Compare your own runs](docs/usage.md#english)
+
+</details>
+
+<a id="settings"></a>
+<details>
+<summary><strong>What changed after the update?</strong></summary>
+
+[Compare settings → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings). In this example the `AGENTS.md` change matches the record. Two identical connections in `config.toml` deserve a closer look.
+
+![Two snapshots with a duplicate warning.](assets/maintenance-en.webp)
+
+[Take your own snapshots](docs/maintenance.md#english) and keep them private.
+
+</details>
+
+<a id="share"></a>
+<details>
+<summary><strong>Share a task with a teammate</strong></summary>
+
+Choose a task on the first screen. Select [Share preferences → Save choice · JSON](https://codex-fit.aheadiguana64.chatgpt.site/#en-share). Send only `Codex-Fit-preferences.json`. Your teammate opens the file in the same section to get a fresh prompt for their computer.
+
+![Transfer the task and reply style without paths, history or permissions.](assets/transfer-en.webp)
+
+[See what the file contains](docs/maintenance.md#sharing)
+
+</details>
+
+<a id="profile"></a>
+<details>
+<summary><strong>Approve changes, check the result or undo an edit</strong></summary>
+
+Open [Advanced settings](https://codex-fit.aheadiguana64.chatgpt.site/#en-advanced). **No installs** allows only approved settings edits. **Allow installs** requires separate approval for each install. Check which files, commands and network resources an MCP server can access.
+
+Stay in **Report only** if the client version or the undo procedure is unclear. Keep the path to the change record. If the file changed again, compare versions before restoring anything.
+
+![Advanced settings with task and mode selection.](assets/builder-en.webp)
+
+[Check your profile](docs/english.md) · [Check a project](docs/english.md#project) · [Two fresh chats](docs/session.md#english) · [Undo](docs/english.md#rollback)
+
+</details>
+
+<a id="offline"></a>
+## Use offline
+
+Download [Codex-Fit.html](Codex-Fit.html) with **Download raw file** and double-click it. The [ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) includes the scripts and examples.
+
+<details>
+<summary>Or copy a prompt directly from this page</summary>
+
+For your profile, open an empty folder. Replace the line about logs with your task. If the link fails, paste the contents of [START.en.md](START.en.md).
 
 ```text
 Global mode. Report only.
@@ -23,12 +108,7 @@ Tell me if my setup is fine. No edits or installs.
 If the link is unavailable, ask me to paste the guide.
 ```
 
-Link unavailable? Paste [START.en.md](START.en.md) into the chat. Sending a prompt uses your allowance. [Browser examples](#builder) make no model calls.
-
-<details>
-<summary><strong>Set up just one project</strong></summary>
-
-Open the project root in Codex and use this prompt instead.
+**For a single project**, open its folder and send this prompt.
 
 ```text
 Project only mode. Report only.
@@ -38,12 +118,7 @@ Give the client version, current rules and one step with a check and an undo pla
 If the link fails, ask me to paste the guide. No edits or installs.
 ```
 
-</details>
-
-<details>
-<summary><strong>Separate my shared preferences from project rules</strong></summary>
-
-Open the project. You might want short error summaries everywhere and a checkout test in this app alone.
+**For two separate plans**, open your project and use this version.
 
 ```text
 Both mode. Report only.
@@ -55,80 +130,6 @@ If the link fails, ask me to paste the guide. No edits or installs.
 
 </details>
 
-<a id="dialogue"></a>
-<details>
-<summary><strong>What will Codex suggest?</strong></summary>
-
-![Example plan for both scopes before any edits.](assets/plan-en.svg)
-
-</details>
-
-<a id="builder"></a>
-## Open the offline builder
-
-[Download the ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip), extract it, double-click **Codex-Fit.html** and select **EN**. The page works offline.
-
-| I want to… | Where to click |
-|---|---|
-| Get a prompt | **Build a prompt** → choose a task → **Copy prompt** |
-| Check an update | [Compare settings](#settings) |
-| Check token savings | [Compare usage](#usage) |
-| Help a teammate | [Share preferences](#share) |
-
-<details>
-<summary><strong>Show the builder and explain the modes</strong></summary>
-
-![The builder with both scopes, log analysis and no installs selected.](assets/builder-en.webp)
-
-Choose one project, all projects or both. Select **By problem** or **By task**. Copy your prompt into a local Codex chat.
-
-- **Report only** asks Codex to stop at the plan. Start here.
-- **No installs** allows approved settings edits. It forbids package managers, updates, downloads and PATH changes.
-- **Allow installs** requires separate approval for every install. Check which files, commands and network resources an MCP server can access.
-
-The builder prepares text. Review the actions Codex requests. If the client version or rollback is unverified, leave files untouched.
-
-For just the HTML, open [the file on GitHub](Codex-Fit.html) and click **Download raw file**. Taking a snapshot requires the script in the ZIP.
-
-</details>
-
-<a id="settings"></a>
-## What changed after an update?
-
-**Compare settings → Try an example**. Two files changed. The edit to `AGENTS.md` matches the record. Check the two identical MCP entries in `config.toml`.
-
-![Sample comparison with two matching file hashes and two identical MCP definitions.](assets/maintenance-en.webp)
-
-[Take a snapshot](docs/maintenance.md#english) before the update and another afterwards. Keep both private.
-
-<a id="share"></a>
-## How do I share a task?
-
-1. Choose a task in **Build a prompt**.
-2. Click **Share preferences → Save choice · JSON**. Send only `Codex-Fit-preferences.json`.
-3. Your teammate selects **Share preferences → Choose preferences**, clicks **Copy check prompt** and pastes it into their local Codex.
-
-The file shares only the task and reply style. [See the preview](docs/maintenance.md#sharing).
-
-<a id="usage"></a>
-## Did I use fewer tokens?
-
-**Compare usage → Try an example**. Four fictional tasks used 16.67% fewer tokens overall. Without the last task, usage rose 4.55%. The expected tool call is missing from that task.
-
-<details>
-<summary><strong>Show the numbers</strong></summary>
-
-![Fictional example. One task changes the conclusion.](assets/usage-en.webp)
-
-</details>
-
-For your own runs select **Back to my data**. [Find your numbers](docs/usage.md#english).
-
-<a id="profile"></a>
-## Check or undo a change
-
-[Profile](docs/english.md) · [Project](docs/english.md#project) · [Two-chat test](docs/session.md#english) · [Undo a change](docs/english.md#rollback)
-
 <a id="demo"></a>
 <details>
 <summary><strong>Try a 10,000-line log</strong></summary>
@@ -139,11 +140,11 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v0.9.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.0.0</strong></summary>
 
-For local Codex CLI and local sessions in the Codex app. Check `codex --version` and the app version separately. Take separate snapshots for Windows and WSL.
+For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 
-On December 27, 2026, we checked 216 prompt combinations in a browser on Linux, both from a file and via a local web server. We tested 24 sharing options, snapshot comparisons and preservation of later edits with synthetic data. We verified disabled MCP registrations and rollback in two temporary projects with CLI 0.172.0-alpha.2. The `debug prompt-input` check was unavailable. Fresh model sessions, the desktop app, Windows, WSL and macOS remain unverified.
+[What we verified in v1.0](docs/verification.md#english) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
 [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://learn.chatgpt.com/docs/extend/mcp) · [Changelog](https://learn.chatgpt.com/docs/changelog)
 

@@ -1,6 +1,13 @@
-# История инструкции Codex Fit
+# История изменений Codex Fit
 
 [English](#english) · [На главную](README.ru.md)
+
+## v1.0.0 · 28 декабря 2026
+
+- В [конструкторе](README.ru.md#builder) выберите, что проверить и с чем помочь. Первый запрос просит только план. Режимы с правками находятся в разделе «Подробная настройка».
+- [Правила для GitHub и интерфейса](docs/design.md) показывают, как проверить первый шаг, читаемость, управление с клавиатуры и восстановление после ошибки.
+- [Проверка установленного CLI](docs/verification.md#results) показала, что в Linux настройки двух тестовых проектов остаются раздельными при добавлении и отмене. Загрузку правил подтвердить не удалось. Для других систем и Desktop результат пока неизвестен.
+- Добавлены тесты отмены на вымышленных данных и [проверки GitHub Actions](.github/workflows/verify.yml) для Linux, Windows и macOS. На Linux предусмотрена проверка обеих версий страницы в Chrome.
 
 ## v0.9.0 · 27 декабря 2026
 
@@ -53,6 +60,13 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.0.0 · December 28, 2026
+
+- Choose a scope and a task in the [builder](README.md#builder). Your first prompt asks for a plan only. To review modes that allow edits, open **Advanced settings**.
+- The [GitHub and interface guidelines](docs/design.md#english) cover first use, readability, keyboard controls and recovery from errors.
+- The [installed CLI check](docs/verification.md#english) confirmed separate project settings during setup and undo on Linux. Rule loading remains unconfirmed. Other systems and Desktop still need testing.
+- Added rollback tests with synthetic data and a [GitHub Actions workflow](.github/workflows/verify.yml) for Linux, Windows and macOS. The Linux job also checks both languages in Chrome.
+
 ## v0.9.0 · December 27, 2026
 
 - [Compare settings](docs/maintenance.md#english) highlights file changes, command visibility and matching MCP entries. Compare both snapshots with a change record to spot later edits.

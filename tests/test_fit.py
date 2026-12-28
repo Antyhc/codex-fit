@@ -181,7 +181,8 @@ class FitTests(unittest.TestCase):
             readme = (ROOT / name).read_text(encoding="utf-8")
             version = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide).group(1)
             self.assertIn(version, readme)
-            self.assertLess(readme.index("assets/cover.svg"), readme.index("```text"))
+            cover = "assets/cover.svg" if lang == "en" else "assets/cover-ru.svg"
+            self.assertLess(readme.index(cover), readme.index("<details>"))
             self.assertLess(readme.index(f"assets/plan-{lang}.svg"), readme.index(f"assets/builder-{lang}.webp"))
             self.assertIn("README.ru.md" if lang == "en" else "README.md", readme.splitlines()[2])
             self.assertEqual(readme.count("assets/builder-"), 1)
@@ -195,8 +196,12 @@ class FitTests(unittest.TestCase):
             readme = (ROOT / name).read_text(encoding="utf-8")
             navigation = readme.splitlines()[2]
             self.assertIn("](#start)", navigation)
-            self.assertIn(f"[{action}](#usage)", navigation)
-            self.assertIn("```text", readme.split("<details>", 1)[0])
+            self.assertIn(f"[{action}](#usage)", readme)
+            first = readme.split("<details>", 1)[0]
+            self.assertNotIn("```", first)
+            self.assertIn("](#offline)", navigation)
+            self.assertIn("Copy prompt" if lang == "en" else "Скопировать запрос", first)
+            self.assertIn("```text", readme.split('<a id="offline">')[1])
             self.assertIn("archive/refs/heads/main.zip", readme)
             self.assertIn(f"assets/usage-{lang}.webp", readme)
             self.assertIn("docs/usage.md", readme)
@@ -212,7 +217,7 @@ class FitTests(unittest.TestCase):
         ):
             doc = (ROOT / name).read_text(encoding="utf-8")
             for label, anchor in ((compare, "settings"), (share, "share")):
-                self.assertIn(f"[{label}](#{anchor})", doc.splitlines()[2])
+                self.assertIn(f"[{label}](#{anchor})", doc)
             self.assertIn(f"{share} → {download}", doc)
             for label in (compare, share, download):
                 self.assertIn(label, page)

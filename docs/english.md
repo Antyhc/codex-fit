@@ -1,6 +1,12 @@
 # Check the setup on your computer
 
-[Quick start](../README.md) · [Standalone guide](../START.en.md) · [Offline builder](../Codex-Fit.html) · [Русский](check.md)
+[Quick start](../README.md) · [Standalone guide](../START.en.md) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) · [Русский](check.md)
+
+The first prompt asks for **Report only**. Check the chat history for unexpected actions. After you separately approve and apply a change, try the same task in your project and in another folder.
+
+- **My profile** — the rule should apply in both folders.
+- **One project** — the rule should apply only in the selected project.
+- **Profile and project** — check each rule separately.
 
 Updating Codex? [Take a snapshot first](maintenance.md#english). For a teammate use the [separate preferences file](maintenance.md#sharing). If you have two runs, [compare token usage](usage.md#english).
 

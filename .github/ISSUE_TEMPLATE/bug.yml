@@ -5,41 +5,50 @@ body:
   - type: markdown
     attributes:
       value: |
-        Пишите по-русски или по-английски. Уберите ключи, частные пути и данные проектов. Не прикладывайте журналы, снимки настроек и конфигурации.
-        Russian or English is welcome. Remove secrets, personal paths and project data. Avoid raw logs, snapshots and configuration files.
+        Пишите на русском или английском. Приведите вымышленный пример. Скройте личные пути, данные проектов и ключи. Оставьте журналы и файлы настроек у себя.
+
+        English and Russian are welcome. Use sample data. Hide private paths, project details and keys. Keep logs, snapshots and settings files private.
   - type: input
     id: environment
     attributes:
-      label: ОС, клиент и версия / OS, client and version
+      label: ОС и версия Codex или браузера / OS and Codex or browser version
       placeholder: "Linux, Codex CLI 0.x · Windows, Firefox 123"
     validations:
       required: true
   - type: input
     id: prompt_version
     attributes:
-      label: Версия инструкции / Prompt version
-      description: В начале START или под кнопками в HTML. / See the START title or the line below the buttons in the builder.
-      placeholder: "v0.9.0"
+      label: Версия Codex Fit / Codex Fit version
+      description: См. начало START или полный запрос. / See the START title or the full prompt.
+      placeholder: "v1.0.0"
   - type: dropdown
     id: scope
     attributes:
-      label: Где проявляется? / Which scope?
+      label: Где возникла проблема? / Where did it happen?
       options:
-        - Глобально / Global
-        - Только этот проект / Project only
-        - Оба / Both
+        - Мой профиль / My profile
+        - Один проект / One project
+        - Профиль и проект / Profile and project
+        - Подробная настройка / Advanced settings
         - Сравнить расход / Compare usage
         - Сравнить настройки / Compare settings
-        - Перенести выбор / Share a setup
+        - Перенести выбор / Share preferences
+        - Проверка CLI / CLI check
         - Страница или документация / Page or documentation
         - Не знаю / Unknown
     validations:
       required: true
+  - type: input
+    id: display
+    attributes:
+      label: Для ошибок интерфейса / For interface issues
+      description: Язык, ширина окна, масштаб и способ управления, если известны. / Language, window width, zoom and input method, if known.
+      placeholder: "RU · 390 px · 100% · touch"
   - type: textarea
     id: reproduce
     attributes:
       label: Как повторить? / Steps to reproduce
-      description: Укажите язык, режим и короткий пример на вымышленных данных. / Include language, mode and a small synthetic example.
+      description: С чего начали, что выбрали и на каком шаге застряли? / Where did you start, what did you choose and where did you get stuck?
     validations:
       required: true
   - type: textarea
