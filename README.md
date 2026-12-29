@@ -1,17 +1,20 @@
 # Codex Fit [![Verify Codex Fit](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
-**🌐 [Читать на русском](README.ru.md)**　·　[Quick start](#start)　·　[All recipes](#recipes)　·　[No GitHub access](#offline)
+**🌐 [Читать на русском](README.ru.md)** · [Quick start](#start) · [All 27 skills](recipes/README.md) · [Undo installation](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.en.md#manual-copy-and-undo-without-a-script) · [Measurements](docs/benefits.md#english) · [No GitHub access](#offline)
+
+<a id="how-is-this-different-from-a-skills-list"></a>
+**One prompt. Codex finds the skills you actually need.**
+
+Codex Fit checks your existing skills and tools against [**27 ready-to-use recipes**](#recipes) and recommends up to three that match your everyday work.
+
+Already have code search? Codex skips it. Still counting errors in logs by hand? It can suggest a skill for that.
+
+**The first prompt asks for recommendations only. You decide what to install.**
 
 <a id="start"></a>
-**One prompt finds Codex skills that fit your work.** Get help with recurring tasks like counting log errors or drafting pull requests. There are 27 skills to choose from.
+## Get started in one prompt
 
-[The fit shortcut and 40 runs](docs/automatic.md#english) · [Prepare locally](docs/prepare.md#english) · [How much text reaches chat](docs/benefits.md#english)
-
-## How is this different from a skills list?
-
-1. **Copy the prompt** into a new local Codex chat. No download needed.
-2. **Codex checks your setup.** If it asks, describe one frequent task. It suggests up to three skills and skips duplicates.
-3. **Reply with the numbers** you want to save across projects. If you have what you need, stop there.
+Open a new local Codex chat and paste the prompt below. No download required. If Codex asks, name one task you often do by hand.
 
 ```text
 Compare my Codex profile (skills, AGENTS.md, config.toml) and tools with this catalog
@@ -24,34 +27,61 @@ Save only my choices for all projects. Get separate approval for software.
 Verify and show how to undo.
 ```
 
-> Codex can miss a step. Decline any installation request that comes before your choice.
+**What happens next?** Codex explains each recommendation and how to verify it. Choose by number to save skills for all projects, or keep your current setup.
+
+> Codex can miss a step. Decline any installation request that comes before your choice. Additional software requires separate approval.
+
+[![Open Codex Fit on the web. Codex suggests up to three of 27 skills. You choose what to install.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+
+**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. You can also [choose skills for just one project](#builder).
+
+<a id="typical-results"></a>
+## What changes in practice?
+
+| Task | Before | After |
+|---|---|---|
+| Log analysis | 10,000 lines to inspect | Three errors identified, with exact line numbers. |
+| Code search | 102 matches for `retry_limit` | Two definitions separated from 100 test cases. |
+| Test failures | Eight failures to investigate | Six share a missing `rates.csv` file. Two are assertion failures. |
+
+*Examples use synthetic data. Results depend on the task.*
 
 <a id="dialogue"></a>
-### A sample conversation
+<a id="a-sample-conversation"></a>
+### A typical conversation
 
-> **You** · I often read error logs and write PR descriptions. I already have code search.
->
-> **Codex** · I’ll skip search. Two skills could help.<br>
-> **1. Log analysis** gives you error counts and line numbers.<br>
-> **2. PR descriptions** summarize the change, checks and risks.<br>
-> Which should I save for all projects?
->
-> **You** · Install only item 1.
+> **You** · I count log errors by hand. I already have code search.<br>
+> **Codex** · I’ll skip search. **1. Log analysis** counts errors by code and lists line numbers.<br>
+> **Codex** · Check the counts against a short log. Should I save skill 1 for all projects?<br>
+> **You** · Yes, save only item 1.
+
+<img src="assets/plan-en.svg" width="540" alt="A sample plan for a 10,000-line log. Codex skips search and waits for you to approve log analysis.">
+
+[How to check recommendations](docs/selection.md#english)
+
+### Want to send less text to Codex?
+
+Optional local tools can summarize logs, search results and Git changes before they reach the model. You can inspect the summary before sharing it.
+
+Smaller inputs do not guarantee lower token usage across an entire session.
+
+[Explore local preprocessing](docs/prepare.md#english) · [Measurements and limitations](docs/benefits.md#english)
+
+<details>
+<summary>Try a saved skill or run a local tool</summary>
 
 Once saved, try `$codex-fit-analyze-logs Find errors in app.log` in a new chat. Use your own file name. If Codex misses a skill, call it by name.
 
 Choosing a number saves the skill text only. For repeated tasks, you can also [run three optional Python tools](docs/recipes.en.md#helpers) without opening Codex.
 
-### Typical results
+[The fit shortcut and 40 runs](docs/automatic.md#english)
 
-These examples use synthetic data. [How to check recommendations](docs/selection.md#english)
+</details>
 
-| Task | Sample reply |
-|---|---|
-| 10,000 log lines | Three errors. `E_IO` on lines 1 and 5,000. `E_Карта` on line 10,000. |
-| 102 matches for `retry_limit` | `src/retry.py:1–2` sets the limits. `tests/test_retry.py:4–103` checks 100 inputs. |
-| Explain a PR | The retry limit rose from 5 to 10 at `src/retry.py:2`. 44 checks changed. Tests haven’t run. |
-| Eight test failures | Six tests couldn’t find `rates.csv`. Two expected 3 and got 5. Check for the missing file first. |
+<details>
+<summary>What the experiments measured and how to reproduce them</summary>
+
+The search example groups all 102 matches by file. The PR example reports that the retry limit rose from 5 to 10 at `src/retry.py:2`. It flags 44 changed checks and notes that the tests haven’t run.
 
 [Reproduce the measurements](docs/benefits.md#repeat-en) · The log takes 139,006 tokens in full and 35 as a summary. Those figures measure text size. [56 sessions in v1.7](docs/benchmark.md#english) showed no consistent savings over a whole task.
 
@@ -63,14 +93,12 @@ These examples use synthetic data. [How to check recommendations](docs/selection
 
 **Should you add scripts?** In our [v1.8 test](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-large), search used 11.84% fewer tokens with a script. Logs and Git checks used more. We ran just two comparisons per task. Start with the prompt above.
 
-<img src="assets/plan-en.svg" width="540" alt="A sample plan for a 10,000-line log. Codex skips search and waits for you to approve log analysis.">
+</details>
 
 <a id="builder"></a>
 ### Prefer a website?
 
-[![One prompt. Codex suggests skills for your work. Open Codex Fit.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
-
-**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. You can also pick skills for just one project.
+On the [Codex Fit website](https://codex-fit.aheadiguana64.chatgpt.site/#en), you can pick individual recipes and choose between one project and all projects. Review the plan before approving any changes.
 
 <details>
 <summary>Choose recipes manually or set up one project</summary>
