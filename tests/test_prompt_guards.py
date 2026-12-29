@@ -43,7 +43,7 @@ class PromptGuards(unittest.TestCase):
             root = Path(tmp)
             (root / "scripts").mkdir()
             shutil.copytree(ROOT / "recipes", root / "recipes")
-            for path in ("START.md", "START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
+            for path in ("README.md", "README.ru.md", "START.md", "START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
                          "scripts/usage.cjs", "scripts/maintenance.cjs", "scripts/recipes.py"):
                 shutil.copyfile(ROOT / path, root / path)
             command = [sys.executable, "-I", "-B", "scripts/sync_prompts.py"]
@@ -51,10 +51,17 @@ class PromptGuards(unittest.TestCase):
             stale = root / "REPORT.md"
             stale.write_bytes(b"edited")
             (root / "REPORT.en.md").unlink()
+            catalog = root / "recipes" / "README.md"
+            catalog.write_bytes(b"edited")
+            doc = root / "README.md"
+            doc.write_text(doc.read_text(encoding="utf-8").replace("my Codex profile", "my local Codex profile", 1), encoding="utf-8")
             result = subprocess.run([*command, "--check"], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"REPORT.md", result.stderr)
             self.assertIn(b"REPORT.en.md", result.stderr)
+            self.assertIn(b"Codex-Fit.html", result.stderr)
+            self.assertIn(b"README.md", result.stderr)
+            self.assertEqual(catalog.read_bytes(), b"edited")
             self.assertEqual(stale.read_bytes(), b"edited")
             self.assertFalse((root / "REPORT.en.md").exists())
 
@@ -78,6 +85,20 @@ class PromptGuards(unittest.TestCase):
                 with self.assertRaises(FileNotFoundError):
                     sync_prompts.read_recipes()
 
+    def test_first_prompt_uses_only_the_matching_catalog_and_stops_for_selection(self):
+        for lang, terms in (
+                ("ru", ["профиль Codex", "спроси", "до 3", "дублей", "до моего выбора", "отдельно", "отменить"]),
+                ("en", ["Codex profile", "ask me", "up to 3", "duplicates", "until I choose", "separate approval", "undo"])):
+            text = sync_prompts.welcome_prompt(lang)
+            self.assertLessEqual(len(text), 600)
+            self.assertLessEqual(len(text.splitlines()), 8)
+            for word in ["skills", "config.toml", "AGENTS.md", *terms]:
+                self.assertIn(word, text)
+            for term in ["codex-fit-", "SKILL.md", "START.md", "REPORT", "## ", "install/update"]:
+                self.assertNotIn(term, text)
+            self.assertEqual((ROOT / "recipes" / sync_prompts.CATALOGS[lang]).read_bytes(),
+                             sync_prompts.INSTALLER["catalog"](lang).encode("utf-8"))
+
     def test_short_picker_is_independent_of_standalone_guides(self):
         for lang, suffix in (("ru", ""), ("en", ".en")):
             brief = sync_prompts.BRIEF[lang]
@@ -90,7 +111,7 @@ class PromptGuards(unittest.TestCase):
 
     def test_catalog_matches_every_skill_folder_and_language(self):
         pairs = sync_prompts.read_recipes()
-        self.assertEqual({name + ext for name in pairs for ext in (".md", ".en.md")},
+        self.assertEqual({name + ext for name in pairs for ext in (".md", ".en.md")} | set(sync_prompts.CATALOGS.values()),
                          {path.name for path in (ROOT / "recipes").glob("*.md")})
         for key, pair in pairs.items():
             name = "codex-fit-" + sync_prompts.INSTALLER["NAMES"][key]

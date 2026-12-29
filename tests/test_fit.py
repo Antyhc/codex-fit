@@ -115,7 +115,7 @@ class FitTests(unittest.TestCase):
             ("README.md", "REPORT.en.md", ("Global mode", "Project only mode", "Both mode")),
         ]:
             doc = (ROOT / name).read_text(encoding="utf-8")
-            prompts = re.findall(r"```text\n(.*?)\n```", doc, re.S)
+            prompts = re.findall(r"```text\n(.*?)\n```", doc.split('<a id="offline">')[1], re.S)
             self.assertEqual(len(prompts), 3)
             for prompt, scope in zip(prompts, labels):
                 self.assertIn(scope, prompt)
@@ -164,6 +164,7 @@ class FitTests(unittest.TestCase):
         for broken in (page.replace("const base = ", "const missing = "),
                        page.replace('id="pick-trace"', 'id="pick-search"'),
                        page.replace('id="allow-coverage"', 'id="unlisted"'),
+                       page.replace("const welcomePrompt = ", "const missingWelcome = "),
                        page.replace("const recipeBrief = ", "const wrongBrief = "),
                        page.replace("// END FIT USAGE", "// END MISSING"),
                        page.replace("// END FIT MAINTENANCE", "// END MISSING"),
@@ -204,7 +205,8 @@ class FitTests(unittest.TestCase):
             self.assertIn("](#start)", navigation)
             self.assertIn(f"[{action}](#usage)", readme)
             first = readme.split("<details>", 1)[0]
-            self.assertNotIn("```", first)
+            self.assertEqual(first.count("```"), 2)
+            self.assertIn(sync_prompts.welcome_prompt(lang), first)
             self.assertIn("AGENTS.md", first.split("assets/cover")[0])
             self.assertIn(f"assets/plan-{lang}.svg", first)
             self.assertIn("can miss a step" if lang == "en" else "может пропустить шаг", first)
@@ -272,6 +274,13 @@ class FitTests(unittest.TestCase):
         archive = 'href="https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip"'
         self.assertEqual(page.count('<a class="zipLink" ' + archive), 1)
         page = page.replace(archive, "", 1)
+        # Catalog URLs appear once as inert plain text in the copied message.
+        payload = re.search(r"^const welcomePrompt = (.+);$", page, re.M).group(1)
+        for lang, prompt in json.loads(payload).items():
+            self.assertEqual(prompt, sync_prompts.welcome_prompt(lang))
+            self.assertEqual(re.findall(r"https?://\S+", prompt),
+                             ["https://github.com/Antyhc/codex-fit/blob/main/recipes/" + sync_prompts.CATALOGS[lang]])
+        page = page.replace(payload, "", 1)
         self.assertNotRegex(page, r"(?i)https?:|@import|<link\b|\s(?:src|srcset|action)\s*=|\burl\s*\(")
         self.assertNotRegex(page, r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import)\s*\(")
         self.assertEqual(page.count("<script>"), 1)

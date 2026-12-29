@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="824" height="504" viewBox="0 0 824 504" role="img" aria-labelledby="title desc" xml:lang="en">
-  <title id="title">Sample plan from Codex · Report only</title>
-  <desc id="desc">Search works, but there’s no count per code. Add log analysis to your profile for a short summary. Test three lines with E_IO, E_NET, E_IO. Expect two occurrences of E_IO on lines 1 and 3 and one of E_NET on line 2.</desc>
-  <rect width="824" height="504" rx="22" fill="#102641"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="564" viewBox="0 0 824 564" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Sample plan from Codex · 1 suggestion</title>
+  <desc id="desc">You often read large logs. Search works. You count errors by hand. 1. Log analysis for all projects. Only the error summary goes into the chat. Example with three lines. One code per line — E_IO, E_NET, E_IO. E_IO occurs twice on lines 1 and 3, E_NET once on line 2. Your reply — “Install only item 1”.</desc>
+  <rect width="824" height="564" rx="22" fill="#102641"/>
   <rect x="8" y="82" width="808" height="414" rx="16" fill="#f5f8fc"/>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
     <text x="32" y="53" font-size="34" font-weight="700" fill="#fff">Sample plan from Codex</text>
-    <rect x="544" y="17" width="253" height="48" rx="24" fill="#c6ff6a"/>
-    <text x="670" y="50" text-anchor="middle" font-size="26" font-weight="700" fill="#102641">Report only</text>
+    <rect x="544" y="17" width="253" height="48" rx="24" fill="#d2e6ff"/>
+    <text x="670" y="50" text-anchor="middle" font-size="26" font-weight="700" fill="#102641">1 suggestion</text>
     <path d="M33 188H791M33 292H791" fill="none" stroke="#cedbea" stroke-width="2"/>
     <g fill="none" stroke="#295b99" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="51" cy="124" r="12"/><path d="m60 133 10 10"/>
@@ -14,12 +14,12 @@
       <circle cx="54" cy="333" r="16"/><path d="m46 333 6 6 10-12"/>
     </g>
     <g font-size="29" font-weight="700" fill="#295b99">
-      <text x="94" y="134">What you have</text>
-      <text x="94" y="238">Add log analysis to your profile</text>
-      <text x="94" y="342">Test with three lines</text>
+      <text x="94" y="134">You often read large logs</text>
+      <text x="94" y="238">1. Log analysis for all projects</text>
+      <text x="94" y="342">Example with three lines</text>
     </g>
-    <g font-size="30" fill="#102641">
-      <text x="94" y="171">Search works. There’s no count per code.</text>
+    <g font-size="29" fill="#102641">
+      <text x="94" y="171">Search works. You count errors by hand.</text>
       <text x="94" y="275">Only the error summary goes into the chat.</text>
       <text x="94" y="379">One code per line — E_IO, E_NET, E_IO.</text>
     </g>
@@ -31,5 +31,8 @@
       <text x="613" y="428" font-weight="700">E_NET × 1</text>
       <text x="613" y="461">line 2</text>
     </g>
+    <text x="34" y="541" textLength="125" lengthAdjust="spacingAndGlyphs" fill="#d2e6ff" font-size="28">Your reply</text>
+    <path d="M191 532h28l-8-8m8 8-8 8" fill="none" stroke="#c6ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="246" y="541" fill="#fff" font-weight="700" font-size="29">“Install only item 1”</text>
   </g>
 </svg>

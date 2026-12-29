@@ -25,7 +25,10 @@ class PublicInterfaceTests(unittest.TestCase):
                 self.assertGreaterEqual(intro.count("](" + SITE + lang + ")"), 2)
                 self.assertIn(copy, intro)
                 self.assertIn(copy, read("Codex-Fit.html"))
-                self.assertNotIn("```", intro)
+                self.assertEqual(intro.count("```"), 2)
+                self.assertIn("```text\n", intro)
+                self.assertLess(intro.index("```text"), intro.index("assets/"))
+                self.assertIn("](%s%s-recipes)" % (SITE, lang), doc)
                 for section in ("usage", "settings", "share", "advanced", "help", "usage-demo", "settings-demo"):
                     self.assertIn("](" + SITE + lang + "-" + section + ")", doc)
                 for path in ["docs/verification.md", "docs/design.md", "Codex-Fit.html"]:

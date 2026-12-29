@@ -81,6 +81,21 @@ for (const guide of Object.values(guides)) {
   assert.match(elements.out.value.split("\n")[0], /Режим «Глобально»/);
   assert.equal(modes[0]["aria-pressed"], "true");
   assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
+  // The default copy action never carries a task, role or preselected recipe.
+  assert(!elements.welcomePage.hidden && elements.toolTabs.hidden && elements.recipesHome.hidden);
+  for(const language of languages){
+    language.click();
+    const file=language.dataset.lang==="en"?"README.md":"README.ru.md";
+    const prompt=readFileSync(file,"utf8").split("\x60\x60\x60text\n")[1].split("\n\x60\x60\x60")[0];
+    assert.equal(elements.welcomeOut.value,prompt);
+    assert(!elements.welcomeStatus.textContent);
+    await elements.welcomeCopy.click();
+    assert.equal(clipboard,prompt);
+    assert(elements.welcomeStatus.textContent);
+  }
+  languages[0].click();
+  elements.openRecipes.click();
+  assert(elements.welcomePage.hidden && !elements.toolTabs.hidden);
   // Exercise all 63 sets of 1–3 recipes in two languages and two scopes.
   const ids = ["logs","search","form","calls","precommit","trace","coverage"];
   const hash = s => require("node:crypto").createHash("sha256").update(s).digest("hex");
@@ -592,7 +607,23 @@ for (const guide of Object.values(guides)) {
   assert(!elements.quickStart.hidden && elements.sharePage.hidden);
   assert.equal(elements.out.value,localPrompt);
   assert.equal(elements.prefOut.value,"");
+  elements.goHome.click();
+  assert(elements.recipesHome.hidden && elements.toolTabs.hidden);
+  assert(!elements.welcomeOut.value.includes("fit-private-task"));
+  const write=navigator.clipboard.writeText;
+  let finish;
+  navigator.clipboard.writeText=()=>new Promise(resolve=>{finish=resolve;});
+  const copying=elements.welcomeCopy.click();
+  elements.openRecipes.click();
+  finish();
+  await copying;
+  assert.equal(elements.welcomeStatus.textContent,"");
+  navigator.clipboard.writeText=write;
   navigator.clipboard = null;
+  elements.goHome.click();
+  await elements.welcomeCopy.click();
+  assert(elements.welcomeReview.open && elements.welcomeOut.selected);
+  assert.match(elements.welcomeStatus.textContent,/Ctrl\+C/);
   elements.goRecipes.click();
   await elements.recipeCopy.click();
   assert(elements.recipeReview.open && elements.recipeOut.selected);

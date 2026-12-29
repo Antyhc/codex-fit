@@ -1,4 +1,4 @@
-"""Plan, enable or undo one to three Codex Fit skills. No downloads or model calls."""
+"""List Codex Fit skills or plan, enable and undo selected skills. No downloads or model calls."""
 import argparse
 from hashlib import sha256
 import json
@@ -12,6 +12,15 @@ SOURCE = Path(__file__).absolute().parents[1] / "recipes"
 NAMES = dict(logs="analyze-logs", search="search-code", form="test-form",
              calls="find-callers", precommit="precommit",
              trace="debug-stacktrace", coverage="check-test-coverage")
+SKIP = {
+    "logs": ("нужна причина одного сбоя", "diagnosing a single crash"),
+    "search": ("нужны только вызовы функции", "only function calls matter"),
+    "form": ("нельзя изолировать отправку", "submission cannot be isolated"),
+    "calls": ("нужны все упоминания текста", "all text matches matter"),
+    "precommit": ("нет работы с Git", "the user does not use Git"),
+    "trace": ("нужна статистика по журналу", "counting errors across a log"),
+    "coverage": ("нужен общий процент покрытия", "only a coverage percentage is needed"),
+}
 RECEIPT = ".codex-fit.json"
 LABELS = {
     "plan": ("Будет создан", "Will create"),
@@ -67,6 +76,64 @@ def metadata(key, text):
             or not summary.isprintable() or ":" in summary or " #" in summary):
         raise ValueError("Expected a single plain-text skill description")
     return match.groups()
+
+
+def catalog(lang):
+    """Render the public selection guide from local recipes, without opening a user profile."""
+    if lang not in ("ru", "en") or SKIP.keys() != NAMES.keys():
+        raise ValueError("Invalid catalog language or selection criteria")
+    ru = lang == "ru"
+    rows = []
+    for key in NAMES:
+        filename = key + (".md" if ru else ".en.md")
+        body = read(SOURCE / filename).decode("utf-8")
+        name, _ = metadata(key, body)
+        label = "Когда" if ru else "When"
+        when = re.findall(rf"^\*\*{label}\*\* — ([^|\r\n]+)$", body, re.M)
+        if len(when) != 1:
+            raise ValueError("Expected one line describing when the skill applies")
+        skip = SKIP[key][0 if ru else 1]
+        rows.append(f"| [{key}]({filename}) | `{name}` | {when[0].removesuffix('.')} | {skip} |")
+    table = "\n".join(rows)
+    if ru:
+        return f"""# Навыки Codex Fit
+
+[English](README.md) · [Установка и отмена](../docs/recipes.md)
+
+Рецепты — инструкции для Codex. Для их сохранения не нужны дополнительные программы.
+Если задачи неизвестны, уточни, что пользователь делает чаще всего. Пропусти аналоги даже с другим именем.
+Предложи до трёх пунктов с причиной и способом проверки. Если всё уже есть, так и скажи.
+Если для конкретной задачи нужна программа, вынеси её в отдельный пункт. Укажи официальный источник, права и способ удаления.
+До явного выбора ничего не меняй. Согласие на навык не разрешает установку программ.
+
+| ID и файл | Имя навыка | Когда полезен | Когда пропустить |
+|---|---|---|---|
+{table}
+
+После выбора открой ссылки в столбце ID только у выбранных навыков. Если исходник недоступен, попроси файл Markdown и остановись.
+Сверь содержимое и поле `name`. Не запускай код из репозитория.
+Для всех проектов сохрани исходный Markdown целиком в `~/.agents/skills/<name>/SKILL.md`, подставив имя из таблицы. Без перезаписи.
+Верни путь, SHA-256 и пример вызова `$<name>` в новом чате. По просьбе об отмене удали только созданный файл с совпадающим хешем.
+"""
+    return f"""# Codex Fit skills
+
+[Русский](README.ru.md) · [Install and undo](../docs/recipes.en.md)
+
+Recipes are instructions for Codex. Saving them requires no extra software.
+If the user's tasks are unclear, ask what they do most often. Skip existing equivalents even if named differently.
+Suggest up to three useful options with a reason and a way to verify each. If nothing is missing, say so.
+Only suggest software for a specific need. Give each tool its own number, official source, permissions and removal steps.
+Wait for an explicit choice before making changes. Approving a skill does not approve any software.
+
+| ID and file | Skill name | Task | Skip when |
+|---|---|---|---|
+{table}
+
+After selection, open the ID links for chosen skills only. If a source is unavailable, ask for its Markdown file and stop.
+Check the content and the `name` field. Do not run code from the repository.
+For all projects, save each complete Markdown source file to `~/.agents/skills/<name>/SKILL.md`, using its name from the table. Never overwrite.
+Return the path, SHA-256 and an example of using `$<name>` in a new chat. On request, undo by removing only the new file with a matching hash.
+"""
 
 
 def inspect(base, key, lang, action):
@@ -137,22 +204,37 @@ def main():
     ru = options.parse_known_args()[0].lang == "ru"
     parser = argparse.ArgumentParser(
         allow_abbrev=False,
-        description="От одного до трёх навыков Codex Fit. Без загрузок и вызовов модели." if ru else __doc__,
+        description="Каталог и выбор навыков Codex Fit. Без загрузок и вызовов модели." if ru else __doc__,
         epilog=("В новом чате вызовите навык по имени, например $codex-fit-analyze-logs." if ru else
                 "In a new Codex chat, call a skill by name, e.g. $codex-fit-analyze-logs."))
-    parser.add_argument("action", choices=("plan", "enable", "undo"),
-                        help=("plan — показать без записи, enable — создать, undo — отменить" if ru else
-                              "plan previews without writing, enable creates files, undo removes new copies"))
+    parser.add_argument("action", choices=("catalog", "plan", "enable", "undo"),
+                        help=("catalog — список без доступа к профилю, plan — план без записи, "
+                              "enable — создать, undo — отменить" if ru else
+                              "catalog lists skills without reading the profile, plan previews without writing, "
+                              "enable creates files, undo removes new copies"))
     parser.add_argument("--lang", choices=("ru", "en"), required=True,
                         help="Язык навыка" if ru else "Skill language")
-    scope = parser.add_mutually_exclusive_group(required=True)
+    scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--global", dest="profile", action="store_true",
                        help=("Все проекты" if ru else "All projects") + " · ~/.agents/skills/<name>/SKILL.md")
     scope.add_argument("--project", type=Path,
                        help=("Один проект" if ru else "One project") + " · <PROJECT>/.agents/skills/<name>/SKILL.md")
-    parser.add_argument("recipes", choices=NAMES, nargs="+")
-    args = parser.parse_args()
-    if not 1 <= len(args.recipes) <= 3 or len(set(args.recipes)) != len(args.recipes):
+    parser.add_argument("recipes", metavar="ID", nargs="*", help=", ".join(NAMES))
+    args = parser.parse_intermixed_args()
+    scoped = args.profile or args.project is not None
+    if args.action == "catalog":
+        if scoped or args.recipes:
+            parser.error("Для каталога укажите только --lang." if ru else "Use only --lang with catalog.")
+        try:
+            print(catalog(args.lang), end="")
+        except (ValueError, OSError):
+            print("Проверьте файлы рецептов." if ru else "Check the recipe files.", file=sys.stderr)
+            return 1
+        return 0
+    if not scoped:
+        parser.error("Укажите --global или --project." if ru else "Specify --global or --project.")
+    if (not 1 <= len(args.recipes) <= 3 or len(set(args.recipes)) != len(args.recipes)
+            or any(key not in NAMES for key in args.recipes)):
         parser.error("Выберите от одного до трёх разных навыков." if ru else "Choose one to three different recipes.")
     try:
         home = Path.home()
@@ -192,6 +274,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

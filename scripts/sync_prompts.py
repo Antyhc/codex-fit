@@ -1,4 +1,4 @@
-"""Sync procedure files, short plans, advanced guides and local scripts into one offline page."""
+"""Keep the README prompts, catalogs, manual recipes and offline page in sync."""
 import argparse
 import hashlib
 import json
@@ -74,12 +74,30 @@ INSTALLER = runpy.run_path(str(ROOT / "scripts" / "recipes.py"))
 RECIPES = tuple(INSTALLER["NAMES"])
 
 
+CATALOGS = {"ru": "README.ru.md", "en": "README.md"}
+
+
+def welcome_prompt(lang):
+    """The first visible code block in each README is the copy button's source."""
+    file = CATALOGS[lang]
+    intro = (ROOT / file).read_text(encoding="utf-8").split("<details>", 1)[0]
+    blocks = re.findall(r"^```text\n(.+?)\n```$", intro, re.M | re.S)
+    if len(blocks) != 1 or intro.count("```") != 2:
+        raise ValueError(f"{file}: expected one copyable text block before the first disclosure.")
+    prompt = blocks[0]
+    url = f"https://github.com/Antyhc/codex-fit/blob/main/recipes/{file}"
+    if (len(prompt) > 600 or prompt != prompt.strip() or url not in prompt.splitlines()
+            or re.findall(r"https?://\S+", prompt) != [url]):
+        raise ValueError(f"{file}: expected a short profile prompt with just its own catalog URL.")
+    return prompt
+
+
 def read_recipes():
     """Only distribute complete, paired instruction files with predictable skill names."""
     result = {}
     seen = set()
     known = {key + ext for key in RECIPES for ext in (".md", ".en.md")}
-    extra = {p.name for p in (ROOT / "recipes").glob("*.md")} - known
+    extra = {p.name for p in (ROOT / "recipes").glob("*.md")} - known - set(CATALOGS.values())
     if extra:
         raise ValueError(f"Unregistered recipes: {sorted(extra)}")
     for key in RECIPES:
@@ -125,6 +143,10 @@ def render(text, reports=None):
         if reports is not None:
             reports[ROOT / file.replace("START", "REPORT")] = report
         text = embed(text, name, guide)
+    text = embed(text, "welcomePrompt", {lang: welcome_prompt(lang) for lang in CATALOGS})
+    if reports is not None:
+        for lang, file in CATALOGS.items():
+            reports[ROOT / "recipes" / file] = INSTALLER["catalog"](lang)
     text = embed(text, "recipeBrief", BRIEF)
     skills = read_recipes()
     for prefix in ("pick-", "allow-", "allowWrap-", "name-", "allowName-"):
@@ -154,7 +176,7 @@ def main():
     outputs[PAGE] = render(PAGE.read_text(encoding="utf-8"), outputs)
     stale = [p for p, content in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != content]
     if not stale:
-        print("Both reports, skill files, short plans and offline scripts match.")
+        print("README prompts, catalogs, reports, recipes and offline scripts match.")
     elif args.check:
         names = ", ".join(p.name for p in stale)
         raise SystemExit(f"Out of sync: {names}. Run scripts/sync_prompts.py.")

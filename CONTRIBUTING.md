@@ -14,8 +14,14 @@
 
 1. Сверьте `codex --version` и локальную справку с [журналом обновлений](https://learn.chatgpt.com/docs/changelog) и нужным разделом документации — [правила](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [настройки](https://learn.chatgpt.com/docs/config-file/config-basic), [навыки](https://learn.chatgpt.com/docs/build-skills) или [MCP](https://developers.openai.com/codex/mcp/).
 2. Исправьте [START.md](START.md) и [START.en.md](START.en.md) вместе. Оставьте пять шагов, выбор области, возможность отказаться и откат. Подробности об отдельных программах лучше хранить в [каталоге](docs/tools.md). Оба запроса должны работать без него.
-3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md). В [sync_prompts.py](scripts/sync_prompts.py) правьте `BRIEF` для первого запроса и `report_only` для отдельных файлов REPORT. Синхронизация создаёт оба REPORT, а в HTML встраивает короткий запрос, рецепты, START и локальные скрипты.
+3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md).
 4. Обновляйте [результаты проверки клиента](docs/verification.md#results) только после запуска в указанной среде. Для изменений интерфейса обновите снимки экрана на обоих языках. Скройте адресную строку и личные данные.
+
+## Где править запросы
+
+- Стартовый запрос правьте в первом блоке `text` в [README.md](README.md) и [README.ru.md](README.ru.md). [Синхронизация](scripts/sync_prompts.py) переносит обе версии в HTML.
+- Для ручного выбора правьте `BRIEF` в скрипте синхронизации, для отдельных файлов REPORT — `report_only`.
+- Для таблицы `catalog` берите строку «Когда» из рецепта. Условия пропуска правьте в `SKIP` в [recipes.py](scripts/recipes.py). Синхронизация обновит [каталог на русском](recipes/README.ru.md) и [на английском](recipes/README.md).
 
 ## Проверки перед отправкой
 
@@ -35,7 +41,7 @@ git diff --check
 ### Выберите сценарии для вашей правки
 
 1. **Текст и интерфейс.** Пройдите от README до копирования по [списку проверок](docs/design.md#check) на русском и английском. Попробуйте без мыши, при ширине 320 пикселей и отдельно при увеличении до 200%. Проверьте ошибку и повторную попытку.
-2. **Собрать запрос.** Сверьте полный текст с копией. Выберите одну процедуру, затем три. В первом запросе должны быть только короткий отчёт, выбранные процедуры и введённая задача. Проверьте, что четвёртую выбрать нельзя. В подробной настройке сверьте ещё и скачанный файл. Режим «Без установок» должен исключать пакетные менеджеры.
+2. **Собрать запрос.** Сверьте первый запрос в README, на сайте и в буфере обмена. Проверьте, что он просит только план и ждёт выбора. В ручном режиме выберите один рецепт, затем три. В запрос попадут только короткая инструкция, выбранные рецепты и ваша задача. Четвёртый рецепт должен быть недоступен. В подробной настройке сверьте ещё и скачанный файл. Режим «Без установок» должен исключать пакетные менеджеры.
 3. **Расход токенов.** В [примере](docs/usage.md) ожидаются −16,67% по всем задачам и +4,55% без четвёртой. Проверьте, что выгрузка не содержит исходных текстов и путей, а очистка сохраняет запрос.
 4. **Изменения.** Сверьте [контрольные суммы](examples/rollback/SHA256SUMS) с двумя снимками. Новая строка в тестовом файле должна сохраниться и вызвать предупреждение.
 5. **Поделиться.** Дважды импортируйте [один файл](examples/preferences.json). Оба запроса должны совпасть и просить только отчёт. Локальный выбор сохраняется. Текст «Моя задача» в файл не попадает. Лишнее поле вызывает ошибку.
@@ -62,12 +68,18 @@ git diff --check
 
 **If Codex changes**, check `codex --version` and local help against the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both START files together and keep them self-contained. For a prompt change, bump the version in both START titles and both main READMEs. Update the [history](CHANGELOG.md#english) and refresh both screenshots if the page changed.
 
-**Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. In [sync_prompts.py](scripts/sync_prompts.py) edit `BRIEF` for the first prompt and `report_only` for the standalone REPORT files. The first command generates both REPORT files and embeds the short request, recipes, START guides and local scripts in HTML. Skip it for a read-only check. [GitHub Actions](.github/workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
+**Where to edit prompts**
+
+- Edit the first `text` block in [README.md](README.md) and [README.ru.md](README.ru.md). [Sync](scripts/sync_prompts.py) copies both starter prompts to HTML.
+- In the sync script, edit `BRIEF` for the manual picker and `report_only` for the standalone REPORT files.
+- The `catalog` table uses the When line from each recipe and the `SKIP` criteria in [recipes.py](scripts/recipes.py). Sync regenerates the [English](recipes/README.md) and [Russian](recipes/README.ru.md) catalogs.
+
+**Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. Skip the first command for a read-only check. [GitHub Actions](.github/workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
 
 **Pick checks for your change.**
 
 1. Follow the [design checks](docs/design.md#english) from README to copy in both languages. Try the keyboard, a 320 px viewport and 200% zoom separately. Recover from an error.
-2. Compare the preview and clipboard. Pick one recipe, then three. Check the first prompt contains only the short report, selected recipes and any custom task. Confirm a fourth selection is blocked. In advanced settings check the download too. No-install mode must exclude package managers.
+2. Compare the starter prompt in the README, on the website and on the clipboard. Check that it requests a plan and waits for a choice. In the manual picker, choose one recipe, then three. Check the prompt contains only the short instructions, selected recipes and any custom task. Confirm a fourth selection is blocked. In advanced settings check the download too. No-install mode must exclude package managers.
 3. Try the usage example. Expect −16.67% overall and +4.55% without task four. Check that the export omits raw text and paths. Clearing data should preserve the prompt.
 4. Compare [checksums](examples/rollback/SHA256SUMS) against two snapshots. A later edit should remain intact and trigger a warning.
 5. Import [the same choice](examples/preferences.json) twice. Confirm matching report-only prompts, unchanged local choices and rejection of unknown fields. Check that the file excludes free text from **My task**.

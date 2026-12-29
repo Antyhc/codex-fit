@@ -19,13 +19,15 @@ body:
     id: prompt_version
     attributes:
       label: Версия Codex Fit / Codex Fit version
-      description: См. начало START или полный запрос. / See the START title or the full prompt.
-      placeholder: "v1.3.0"
+      description: См. низ страницы или раздел «Совместимость» в README. / See the page footer or Compatibility in the README.
+      placeholder: "v1.4.0"
   - type: dropdown
     id: scope
     attributes:
       label: Где возникла проблема? / Where did it happen?
       options:
+        - Первый запрос / First prompt
+        - Ручной выбор рецептов / Manual recipe picker
         - Мой профиль / My profile
         - Один проект / One project
         - Профиль и проект / Profile and project

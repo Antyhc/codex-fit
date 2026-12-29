@@ -2,6 +2,11 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.4.0 · 29 декабря 2026
+
+- В [README](README.ru.md#start) и на сайте теперь один стартовый запрос. Codex сравнит профиль с [каталогом](recipes/README.ru.md), объяснит до трёх полезных изменений и дождётся вашего выбора.
+- Если Codex не открывает GitHub, [выберите рецепты вручную](https://codex-fit.aheadiguana64.chatgpt.site/#ru-recipes). В терминале [команда `catalog`](docs/recipes.md) показывает, когда подходит каждый навык и когда его пропустить.
+
 ## v1.3.0 · 29 декабря 2026
 
 - [Семь рецептов](README.ru.md#recipes) теперь показывают, что лучше вернуть в чат и какие подробности пропустить. Добавлены разбор стектрейса и проверка тестов для конкретной правки.
@@ -85,6 +90,11 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.4.0 · December 29, 2026
+
+- The [README](README.md#start) and website now share one starter prompt. Codex compares your profile with the [catalog](recipes/README.md), explains up to three useful changes and waits for your choice.
+- If Codex can’t open GitHub, [choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes). In a terminal, [`catalog`](docs/recipes.en.md) shows when each skill fits and when to skip it.
+
 ## v1.3.0 · December 29, 2026
 
 - [Seven recipes](README.md#recipes) show what to include in chat and what to leave out. New recipes cover stack traces and tests for a specific change.

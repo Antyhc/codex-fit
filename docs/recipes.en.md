@@ -2,13 +2,21 @@
 
 [Русский](recipes.md) · [Home](../README.md)
 
-Choose one method. If you already have a plan from [Codex Fit](https://codex-fit.aheadiguana64.chatgpt.site/#en), continue in the same chat. No terminal needed.
+## Start in a new Codex chat
 
-## Through chat
+1. Paste the prompt from the [README](../README.md#start) or [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) into a new local chat. Codex should first compare your profile with the [catalog](../recipes/README.md) without making changes. Keep keys and configuration contents private.
+2. Review the plan. Expect up to three suggestions, each with a reason. If you already have what you need, there may be none. If Codex needs more context, describe a frequent task in one sentence.
+3. In the same chat, list the item numbers you approve for installation. If log analysis is first, try “Install only item 1 — log analysis for all projects.” Keep the new file’s path and SHA-256 hash for undo. [Test the skill](#check) in a fresh chat.
 
-1. Under **Save as skills**, select **Choose skills**. Check only the recipes you want to keep.
-2. Open **Review the follow-up**. Check the names and paths. If you approve creating the files, select **Copy the follow-up** and send it in the chat with your plan.
-3. Keep the new files’ paths and SHA-256 hashes for undo. [Test the skill](#check) in a fresh chat.
+**An external tool** needs its own approval. First check its name, official source, file and network access, and how to verify and remove it. Approving a skill covers only its file. Review any linked scripts before running them.
+
+## If Codex can’t open GitHub
+
+Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes) on the website. The page already includes the recipe text.
+
+1. Pick 1–3 recipes and a scope. Select **Copy prompt** and send it in a new Codex chat.
+2. Review the plan. On the site, select **Choose skills** and check only the ones you want. Open **Review the follow-up** and check the names and paths.
+3. If you approve creating the files, select **Copy the follow-up** and send it in the same chat. Keep the paths and SHA-256 hashes for undo.
 
 ## Where the skill goes
 
@@ -41,7 +49,13 @@ Codex can choose skills automatically. Starting with 0.176.0, [Codex CLI](https:
 
 Extract the [ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) and open a terminal in the Codex Fit folder. Use Python 3.10+ with no extra packages. On Windows, replace `python3` with `py -3`.
 
-Choose a scope and run `plan` first. It writes no files. It shows the path, how to call the skill and the commands to save and undo. Replace `logs` with up to three space-separated recipe keys.
+Run `catalog` to see when each recipe fits and when to skip it. This works offline and leaves your profile untouched.
+
+```sh
+python3 -I -B scripts/recipes.py catalog --lang en
+```
+
+Choose a scope and run `plan`. It writes no files. It shows the path, how to call the skill and the commands to save and undo. Replace `logs` with up to three space-separated recipe keys.
 
 ### All projects
 

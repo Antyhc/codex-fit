@@ -2,7 +2,7 @@
 // CHROME_PATH may point to a specific browser executable. No browser downloads.
 "use strict";
 const assert = require("node:assert/strict");
-const { existsSync } = require("node:fs");
+const { existsSync, readFileSync } = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
@@ -69,6 +69,26 @@ async function checkPage(browser, width, language) {
     await page.goto(pageURL + "#" + language);
     assert.equal(await page.locator("html").getAttribute("lang"), language);
     await switchTo(language);
+    await visible("#welcomePage");
+    assert(await page.locator("#toolTabs").isHidden());
+    assert(await page.locator("#recipesHome").isHidden());
+    const readme = language === "ru" ? "README.ru.md" : "README.md";
+    const universal=readFileSync(path.resolve(__dirname,"..",readme),"utf8").split("\x60\x60\x60text\n")[1].split("\n\x60\x60\x60")[0];
+    const startCopy=page.locator("#welcomeCopy");
+    assert.equal(await page.locator("#welcomeOut").inputValue(),universal);
+    assert((await startCopy.boundingBox()).height >= 44);
+    await startCopy.press("Enter");
+    await visible("#welcomeStatus");
+    await switchTo(otherLanguage);
+    assert.notEqual(await page.locator("#welcomeOut").inputValue(),universal);
+    await switchTo(language);
+    assert.equal(await page.locator("#welcomeOut").inputValue(),universal);
+    await page.locator("html").evaluate(n=>n.style.fontSize="200%");
+    await visible("#welcomePage");
+    if (await page.locator("#welcomeOut").isHidden()) await page.locator("#welcomeReview > summary").press("Enter");
+    await visible("#welcomeOut");
+    await page.locator("html").evaluate(n=>n.style.fontSize="");
+    await action("openRecipes");
     await visible("#recipesHome");
     assert(await page.locator("#quickStart").isHidden());
     const pick = page.locator("#recipeOut"), follow = page.locator("#enableOut");
@@ -289,6 +309,15 @@ async function checkPage(browser, width, language) {
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
     await assertNoLeaks();
 
+    await page.goto("about:blank");
+    await page.goto(pageURL + "#" + language + "-recipes");
+    await visible("#recipesHome");
+    assert(await page.locator("#welcomePage").isHidden());
+    await action("goHome");
+    await visible("#welcomePage");
+    await page.locator("#moreFeatures > summary").press("Enter");
+    await action("welcomeSetup");
+    await visible("#quickStart");
     // Open each public demo cold, then check its ordinary route in the same tab.
     for (const [section,demo,empty,result] of [
       ["usage","#demoNote","#entry","#overall"],
