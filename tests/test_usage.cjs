@@ -236,3 +236,106 @@ test("the two downloadable examples reproduce the offline demo",()=>{
   const files=["A","B"].map(key=>fit.parse(fs.readFileSync("examples/usage/"+key+".json","utf8")));
   assert.deepEqual(fit.compare(...files),fit.compare(...fit.demo()));
 });
+
+// Invoke the real CLI against synthetic streams outside the project.
+function compareFiles(t, left, right=left) {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"fit-stats-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const files=[left,right].map((text,i)=>{
+    const file=path.join(dir,"private-path-"+i);
+    fs.writeFileSync(file,text);
+    return file;
+  });
+  return (...args)=>spawnSync(process.execPath,["scripts/compare.cjs",...files,...args],{encoding:"utf8"});
+}
+const stream=(...items)=>jsonl([start,turn,...items,end]);
+function stats(t, left, right=left) {
+  const r=compareFiles(t,left,right)("--output-stats");
+  assert.equal(r.status,0,r.stderr);
+  return JSON.parse(r.stdout).outputStats;
+}
+
+test("output stats are opt-in and preserve comparison and MCP results",t=>{
+  const text=stream(cmd("1"),cmd("2"),event("3","mcp_tool_call",{...mcp,status:"completed"}));
+  const invoke=compareFiles(t,text);
+  for (const flags of [[],["--mcp",name]]) {
+    const plain=invoke(...flags);
+    const expected={demo:false,...fit.compare(fit.parse(text),fit.parse(text),flags[1])};
+    assert.equal(plain.status,0);
+    assert.equal(plain.stdout,JSON.stringify(expected,null,2)+"\n");
+    const result=invoke(...flags,"--output-stats");
+    assert.equal(result.status,0);
+    const {outputStats,...rest}=JSON.parse(result.stdout);
+    assert.deepEqual(rest,expected);
+    assert.equal(outputStats.a.count,2);
+    assert.equal(rest.rows[0].a.values.repeats,1);
+    if (flags.length) assert.equal(invoke("--output-stats",...flags).stdout,result.stdout);
+  }
+});
+test("the 16 KiB boundary is exclusive and each side has its own totals",t=>{
+  const exact="x".repeat(16384);
+  const out=stats(t,stream(cmd("1","foo",exact)),stream(cmd("1","bar",exact+"x"),cmd("2","baz","abc")));
+  assert.deepEqual(out.a,{count:1,totalBytes:16384,over16KiB:0,maxBytes:16384,missing:0});
+  assert.deepEqual(out.b,{count:2,totalBytes:16388,over16KiB:1,maxBytes:16385,missing:0});
+});
+test("output size uses decoded UTF-8 bytes including newlines",t=>{
+  const input="\uFEFF"+stream(cmd("1","foo","ёж🙂\n"),cmd("2","bar","я".repeat(8193)));
+  assert.deepEqual(stats(t,input).a,{count:2,totalBytes:16395,over16KiB:1,maxBytes:16386,missing:0});
+});
+test("empty output is measured while absent and non-string values are missing",t=>{
+  const a=stream(cmd("1","foo",""),event("2","command_execution"),cmd("3","bar",null),
+                 cmd("4","baz",{text:"private-data"}));
+  assert.deepEqual(stats(t,a).a,{count:1,totalBytes:0,over16KiB:0,maxBytes:0,missing:3});
+});
+test("only completed command outputs count, including commands that exit nonzero",t=>{
+  const partial={aggregated_output:"private-draft"};
+  const a=stream(event("1","command_execution",partial,"started"),
+                 event("1","command_execution",partial,"updated"),
+                 cmd("1","test","err",{exit_code:1,status:"failed"}),
+                 event("2","mcp_tool_call",{...mcp,...partial,status:"completed"}),
+                 event("3","agent_message",partial),event("4","function_call_output",partial));
+  assert.deepEqual(stats(t,a).a,{count:1,totalBytes:3,over16KiB:0,maxBytes:3,missing:0});
+});
+test("duplicate completions are ambiguous, but IDs may be reused across turns",t=>{
+  const repeated=stream(cmd("1"),cmd("1"));
+  const valid=jsonl([start,turn,cmd("1"),end,turn,cmd("1"),end]);
+  const out=stats(t,repeated,valid);
+  assert.equal(out.a,null);
+  assert.equal(out.b.count,2);
+});
+test("partial and failed streams never present partial output totals",t=>{
+  const partial=jsonl([start,turn,cmd("1")]);
+  assert.deepEqual(stats(t,partial,partial+'\n{"type":"turn.failed"}'),{a:null,b:null});
+});
+test("summaries and demo have no output evidence, distinct from zero commands",t=>{
+  const sum=JSON.stringify({format:"codex-fit/1",runs:[record]});
+  const out=stats(t,sum,stream());
+  assert.equal(out.a,null);
+  assert.deepEqual(out.b,{count:0,totalBytes:0,over16KiB:0,maxBytes:0,missing:0});
+  const demo=(...args)=>spawnSync(process.execPath,["scripts/compare.cjs","--demo",...args],{encoding:"utf8"});
+  const expected={demo:true,...fit.compare(...fit.demo())};
+  assert.equal(demo().stdout,JSON.stringify(expected,null,2)+"\n");
+  const flagged={...expected,outputStats:{a:null,b:null}};
+  assert.equal(demo("--output-stats").stdout,JSON.stringify(flagged,null,2)+"\n");
+});
+test("output stats cannot expose command text, paths, output, IDs or MCP names",t=>{
+  const a=stream(cmd("private-id"),event("2","mcp_tool_call",{...mcp,status:"completed"}));
+  const r=compareFiles(t,a)("--mcp",name,"--output-stats");
+  assert.equal(r.status,0);
+  assert(!r.stdout.includes("private-"));
+  assert.equal(r.stderr,"");
+  for (const side of Object.values(JSON.parse(r.stdout).outputStats)) {
+    assert(Object.values(side).every(Number.isSafeInteger));
+  }
+});
+test("invalid inputs and repeated switches fail without disclosing raw values",t=>{
+  const bad=compareFiles(t,stream(cmd("1"))+"\n{private-text");
+  const plain=bad(), flagged=bad("--output-stats");
+  assert.equal(flagged.status,2);
+  assert.equal(flagged.stdout,"");
+  assert.equal(flagged.stderr,plain.stderr);
+  assert.deepEqual(JSON.parse(flagged.stderr),{error:"format"});
+  const duplicate=compareFiles(t,stream())("--output-stats","--output-stats");
+  assert.equal(duplicate.status,2);
+  assert.deepEqual(JSON.parse(duplicate.stderr),{error:"arguments"});
+});

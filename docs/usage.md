@@ -104,6 +104,27 @@ node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 
 Поля `change` и `influence` относятся ко всей выборке. Поля `matchedChange` и `matchedInfluence` пересчитываются только по парам без замечаний. Если часть запусков отсутствует, эти поля помогают разобраться в доступных данных. Общий процент остаётся неизвестным.
 
+### Размер вывода команд
+
+Чтобы сравнить объём текста, укажите два сохранённых запуска `codex exec --json` в UTF-8. Лимит каждого файла — 16 МиБ.
+
+```sh
+node scripts/compare.cjs A.jsonl B.jsonl --output-stats
+node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
+```
+
+Флаг добавляет в JSON разделы `outputStats.a` и `outputStats.b`. Без флага формат отчёта прежний. Пример для стороны A с двумя выводами по 4 000 и 20 000 байт и одной командой без данных о выводе.
+
+```json
+{"count":2,"totalBytes":24000,"over16KiB":1,"maxBytes":20000,"missing":1}
+```
+
+- `count` — число текстовых выводов, включая пустые строки. `missing` — число команд, у которых `aggregated_output` отсутствует или не является строкой.
+- `totalBytes` и `maxBytes` — сумма и максимальный размер измеренных выводов в байтах UTF-8. `over16KiB` — число выводов строго больше 16 384 байт. При `count: 0` измерений нет.
+- Учитывается только `item.completed` с типом `command_execution`, включая команды с ненулевым кодом выхода. Сообщения, промежуточный вывод и результаты MCP пропускаются. Флаг `--mcp` по-прежнему проверяет вызов инструмента отдельно.
+
+Для сводок, демо, оборванного или неудачного запуска и неоднозначного учёта вызовов соответствующая сторона получает `null`. Повреждённый JSON остаётся ошибкой. Расчёт выполняется локально. В статистику не попадают пути, команды и содержимое вывода. Порог служит ориентиром для проверки. Скрипт ничего не обрезает и не переводит байты в токены.
+
 [События Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) · [Поля событий](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs) · [Расчёт расхода за ход](https://github.com/openai/codex/blob/main/codex-rs/exec/src/event_processor_with_jsonl_output.rs)
 
 ---
@@ -147,3 +168,25 @@ Use `quality` values `pass`, `fail` or `unknown`. Set `expected` to `on`, `off` 
 For a terminal workflow use the [CLI examples](#cli) above with Node.js 20+. Exit 0 means the report was generated. Review `flags` and `rows`. Exit 2 indicates an input, format or argument error. See the [official CLI event guide](https://learn.chatgpt.com/docs/non-interactive-mode).
 
 In the JSON report, `zero_base` flags a zero baseline, `conflicting` flags opposite changes across pairs and `sensitive` flags a change in direction after removing a task, including a shift to or from zero. Compare `change` and `influence` for the whole sample with `matchedChange` and `matchedInfluence` for unflagged pairs only. Those extra fields help diagnose partial data. The overall change stays unknown if any run is missing.
+
+<a id="command-output-sizes"></a>
+### Command output sizes
+
+Use two saved UTF-8 `codex exec --json` streams, up to 16 MiB per file.
+
+```sh
+node scripts/compare.cjs A.jsonl B.jsonl --output-stats
+node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
+```
+
+The flag adds `outputStats.a` and `outputStats.b` to the JSON report. Omitting it preserves the original format. Here is side A with two outputs of 4,000 and 20,000 bytes and one command with no recorded output.
+
+```json
+{"count":2,"totalBytes":24000,"over16KiB":1,"maxBytes":20000,"missing":1}
+```
+
+- `count` includes every text output, even an empty string. `missing` counts commands whose `aggregated_output` is absent or not a string.
+- `totalBytes` and `maxBytes` give the sum and maximum of measured UTF-8 byte lengths. `over16KiB` counts outputs strictly larger than 16,384 bytes. A zero `count` means no measurements.
+- Only `item.completed` events of type `command_execution` count, including commands with a nonzero exit code. Messages, intermediate output and MCP results are skipped. The `--mcp` flag still checks tool use separately.
+
+Summaries, the demo, partial or failed runs and ambiguous call counts yield `null` for the affected side. Malformed JSON still causes an error. The analysis runs locally and exports no paths, commands or output text. The threshold is a review aid. The script never clips output or converts bytes to tokens.

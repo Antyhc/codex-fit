@@ -2,6 +2,10 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v2.1.1 · В подготовке
+
+- [Сравнение в терминале](docs/usage.md#cli) с флагом `--output-stats` показывает объём вывода команд в байтах UTF-8 для A и B. Отдельно учитываются выводы свыше 16 КиБ и команды без данных о выводе. Без флага отчёт не меняется.
+
 ## v2.1.0 · 29 декабря 2026
 
 - [Разработка на Python](docs/development.md). Проверка временной папки, выбор функций по задаче, пропуск повторного вывода и компактные отчёты unittest с кодом завершения.
@@ -139,6 +143,10 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v2.1.1 · Unreleased
+
+- The [terminal comparison](docs/usage.md#command-output-sizes) now accepts `--output-stats` to measure command output in UTF-8 bytes for A and B. It counts outputs over 16 KiB and missing results separately. The default report is unchanged.
+
 ## v2.1.0 · December 29, 2026
 
 - [Python development](docs/development.md#english). Probe temporary storage, select relevant definitions, skip unchanged output and compact unittest failures with the exit status.
