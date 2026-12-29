@@ -2,6 +2,11 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.9.0 · 29 декабря 2026
+
+- [Подготовка запроса](docs/prepare.md) до открытия Codex. Скрипт обрабатывает JSONL, результаты поиска и состояние Git локально. По умолчанию заменяет имена и пути обозначениями. Лимит в байтах проверяется до вывода.
+- [Сценарий A/B](scripts/compare_prepared.py) разделяет замер текста и полноценные сессии Codex. Вариант со сводкой проходит проверку только при правильном ответе без команд.
+
 ## v1.8.0 · 29 декабря 2026
 
 - Оставили один стартовый запрос и выбор по номеру. Уточнили описания трёх навыков на русском и английском.
@@ -123,6 +128,11 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.9.0 · December 29, 2026
+
+- [Prepare a prompt](docs/prepare.md#english) from JSONL, search results or Git before starting Codex. Local processing replaces paths and error codes with aliases by default and checks the byte limit before printing.
+- [Paired runner](scripts/compare_prepared.py) separates payload measurements from live Codex sessions. The prepared arm must answer correctly without running commands.
+
 ## v1.8.0 · December 29, 2026
 
 - Kept the single prompt and numbered choice. Refined three skill descriptions in English and Russian.

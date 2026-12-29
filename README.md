@@ -5,7 +5,7 @@
 <a id="start"></a>
 **One prompt finds Codex skills that fit your work.** Get help with recurring tasks like counting log errors or drafting pull requests. There are 27 skills to choose from.
 
-[36 runs on larger tasks](docs/large.md#english) · [How much text reaches chat](docs/benefits.md#english)
+[Prepare data before chat](docs/prepare.md#english) · [36 runs on larger tasks](docs/large.md#english) · [How much text reaches chat](docs/benefits.md#english)
 
 ## How is this different from a skills list?
 
@@ -54,6 +54,8 @@ These examples use synthetic data. [How to check recommendations](docs/selection
 | Eight test failures | Six tests couldn’t find `rates.csv`. Two expected 3 and got 5. Check for the missing file first. |
 
 [Reproduce the measurements](docs/benefits.md#repeat-en) · The log takes 139,006 tokens in full and 35 as a summary. Those figures measure text size. [56 sessions in v1.7](docs/benchmark.md#english) showed no consistent savings over a whole task.
+
+**Working with a large file?** [Prepare the first message locally](docs/prepare.md#english). A million synthetic log lines became an 83-token English prompt. Inspect it before sharing. This measures the text you paste, not total session usage.
 
 **Should you add scripts?** In our [v1.8 test](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-large), search used 11.84% fewer tokens with a script. Logs and Git checks used more. We ran just two comparisons per task. Start with the prompt above.
 
@@ -266,7 +268,7 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v1.8.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.9.0</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 

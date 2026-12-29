@@ -77,6 +77,8 @@ Codex can choose skills automatically. Starting with 0.176.0, [Codex CLI](https:
 <a id="helpers"></a>
 ## Get a compact summary
 
+To [prepare a question before opening chat](prepare.md#english), use `tools/prepare.py` from the full checkout. It hides paths and error codes by default. It is separate from the skill installer.
+
 The default installer saves just instructions and an undo receipt. Three optional Python 3.10+ scripts produce compact JSON. Review the script you pick and approve execution separately. It inherits the caller’s permissions.
 
 | Script and arguments | What it returns |

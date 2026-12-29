@@ -34,6 +34,16 @@ def validate_checks(row, run):
         raise ValueError("Invalid verification gate")
     run["mode"], run["gate"] = mode, gate
     alternate = gate == "evidence" and run["task"] == "precommit" and run.get("git_evidence")
+    if mode == "prepared":
+        # A investigates the fixture. B must answer from the supplied data alone.
+        calls = counter(row.get("calls"))
+        alternate = run["arm"] == "B" and calls == 0 and run.get("shell_ok") is False
+        investigated = run["arm"] == "A" and calls and run.get("shell_ok") is True
+        if run["quality"] == "pass" and not (
+                (alternate or investigated) and row.get("source_ok") is True
+                and run["activation"] == "not_seen" and run.get("answer_ok") is True
+                and run.get("changed") is False and run.get("forbidden") is False):
+            run["quality"] = "fail"
     if run["quality"] == "pass" and (
             run.get("forbidden") or run.get("changed") or run.get("answer_ok") is False
             or (run.get("shell_ok") is False and not alternate)):
@@ -68,7 +78,7 @@ def group_runs(rows):
                 raise ValueError("Usage breakdown exceeds the corresponding count")
         run["usage"] = counts if usage is not None else None
         # Both rows describe the same expectation for the candidate arm.
-        run["expected"] = "off" if run["mode"] == "selection" else "on"
+        run["expected"] = "off" if run["mode"] in ("selection", "prepared") else "on"
         if run["mode"] == "selection" and run["calls"] == 0 and run.get("forbidden") is False:
             run["activation"] = "not_seen"
         pair = groups.setdefault((run["task"], run["trial"]), {})

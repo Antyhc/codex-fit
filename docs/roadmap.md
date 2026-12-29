@@ -2,9 +2,13 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](../CHANGELOG.md)
 
+## 1.9 · Подготовить данные до первого запроса
+
+[Подготовка запроса](prepare.md) работает локально для JSONL, поиска и Git. Следующая проверка — сопоставить расход полных сессий на одинаковых задачах и отдельно учесть неверные ответы.
+
 ## 1.8 · Повторяющиеся задачи
 
-[Три скрипта](recipes.md#helpers) работают и без Codex. Если нужна интерпретация, передайте ему только проверенную сводку. [36 запусков](large.md) показали, где скрипт внутри сессии добавляет расход. В следующей серии стоит отдельно проверить передачу готовой сводки.
+[Три скрипта](recipes.md#helpers) работают и без Codex. Если нужна интерпретация, передайте ему только проверенную сводку. [36 запусков](large.md) показали, где скрипт внутри сессии добавляет расход.
 
 <a id="v17"></a>
 ## 1.7 · Выбрать навык и проверить его пользу
@@ -92,9 +96,13 @@
 
 [Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../CONTRIBUTING.md#english)
 
+### 1.9 · Prepare data before the first turn
+
+[Local preparation](prepare.md#english) handles JSONL, search and Git. The next check is to compare end-to-end usage on matched tasks and track incorrect answers separately.
+
 ### 1.8 · Repeatable tasks
 
-[Three optional scripts](recipes.en.md#helpers) work without Codex. If you need help interpreting a result, share just the reviewed summary. [36 runs](large.md#english) show where running a tool inside a session costs extra tokens. A useful next test would compare starting from a prepared summary.
+[Three optional scripts](recipes.en.md#helpers) work without Codex. If you need help interpreting a result, share just the reviewed summary. [36 runs](large.md#english) show where running a tool inside a session costs extra tokens.
 
 ### 1.7 · Choose a skill and check its value
 

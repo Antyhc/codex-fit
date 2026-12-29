@@ -34,13 +34,15 @@ def git(*args):
     return subprocess.run(cmd, check=True, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=60).stdout
 
 
-def search(needle, folder):
+def search(needle, folder, *, details=False):
     if not needle or "\n" in needle or "\r" in needle:
         raise ValueError
     check_path(Path(".git"), True)
     check_path(folder, True)
     files = git("ls-files", "-z", "--cached", "--", folder.as_posix())
     total, matched, first = 0, 0, {}
+    skipped = dict(binary=0, missing=0, non_utf8=0)
+    earliest = []
     for name in sorted(set(files.decode("utf-8").split("\0")) - {""}):
         path = Path(name)
         if not path.is_relative_to(folder):
@@ -51,19 +53,31 @@ def search(needle, folder):
             with path.open("rb") as source:
                 for number, line in enumerate(source, 1):
                     if b"\0" in line:
+                        skipped["binary"] += 1
                         hits = 0
                         break
                     if needle in line.decode("utf-8"):
                         if not hits:
                             start = number
                         hits += 1
-        except (FileNotFoundError, UnicodeDecodeError):
+        except FileNotFoundError:
+            skipped["missing"] += 1
+            continue
+        except UnicodeDecodeError:
+            skipped["non_utf8"] += 1
             continue
         if hits:
             total += hits
             matched += 1
-            if matched <= 5:
+            if details:
+                earliest.append((start, name))
+                earliest.sort()
+                del earliest[5:]
+            elif matched <= 5:
                 first[name] = start
+    if details:
+        first = {name: n for n, name in earliest}
+        return dict(matching_lines=total, first=first, omitted=matched - len(first), skipped=skipped)
     return dict(matching_lines=total, first=first, omitted=matched - len(first))
 
 

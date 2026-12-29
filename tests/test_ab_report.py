@@ -26,6 +26,18 @@ def run(arm, trial=1, **overrides):
 
 
 class ReportTests(unittest.TestCase):
+    def test_prepared_pairs_require_investigation_only_in_control(self):
+        flags = dict(mode="prepared", source_ok=True, answer_ok=True, changed=False,
+                     forbidden=False, activation="not_seen")
+        a = run("A", calls=1, shell_ok=True, **flags)
+        b = run("B", calls=0, shell_ok=False, **flags)
+        self.assertEqual(summarize([a, b])["all"]["valid_pairs"], 1)
+        self.assertEqual(module["group_runs"]([a, b])[("logs", 1)]["B"]["expected"], "off")
+        for bad in [dict(calls=1), dict(shell_ok=True), dict(changed=True), dict(source_ok=False),
+                    dict(activation="seen"), dict(answer_ok=False), dict(forbidden=True)]:
+            self.assertEqual(summarize([a, {**b, **bad}])["all"]["valid_pairs"], 0)
+        self.assertEqual(summarize([{**a, "calls": 0}, b])["all"]["valid_pairs"], 0)
+
     def test_quality_order_and_unequal_groups(self):
         rows = [run("A"), run("B", activation="not_seen"),
                 run("B", 2, usage=dict(input_tokens=100, output_tokens=10, cached_input_tokens=50)),
