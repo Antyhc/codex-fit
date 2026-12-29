@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 # Use the same CLI lookup and isolated environment as the MCP scope check, even with -I.
@@ -43,7 +44,9 @@ def catalog(cli, projects, env):
 
 
 def check(cli, projects, env, expected, report):
+    report["stage"] = "catalog"
     entries = catalog(cli, projects, env)
+    report["stage"] = "metadata"
     if len(entries) != 2 or {Path(x["cwd"]) for x in entries} != set(projects):
         raise CheckError("projects_mismatch")
     for entry in entries:
@@ -81,6 +84,7 @@ def verify(root, report):
     targets = {home: ["logs", "search"], a: ["form"], b: ["calls", "precommit"]}
 
     def run(action, lang):
+        report["stage"] = action + "_" + lang
         for target, keys in targets.items():
             where = ["--global"] if target == home else ["--project", str(target)]
             scope["invoke"]([*python, str(ROOT / "scripts/recipes.py"), action, "--lang", lang,
@@ -90,6 +94,7 @@ def verify(root, report):
     check(cli, projects, env, empty, report)
     for lang, suffix in (("ru", ".md"), ("en", ".en.md")):
         run("enable", lang)
+        report["stage"] = "verify_files_" + lang
         expected = {a: {}, b: {}}
         for target, keys in targets.items():
             for key in keys:
@@ -109,7 +114,7 @@ def verify(root, report):
         if any(path.parent.exists() for group in expected.values() for path, _, _ in group.values()):
             raise CheckError("undo_mismatch")
         check(cli, projects, env, empty, report)
-    report["discovery"] = "passed"
+    report["stage"] = "cleanup"
 
 
 def main():
@@ -118,14 +123,21 @@ def main():
     try:
         with tempfile.TemporaryDirectory(prefix="fit-recipes-") as directory:
             verify(Path(directory).resolve(), report)
+        report.pop("stage")
+        report["discovery"] = "passed"
         code = 0
     except CheckError as error:
         report["reason"] = str(error)
         code = 1 if str(error).endswith("_mismatch") else 2
         if code == 1:
             report["discovery"] = "failed"
-    except (OSError, KeyError, TypeError, ValueError, AttributeError, subprocess.SubprocessError):
-        report["reason"] = "command_file_or_format_error"
+    except (OSError, KeyError, TypeError, ValueError, AttributeError, subprocess.SubprocessError) as error:
+        # Keep CI useful on other operating systems without logging paths or skill text.
+        report["reason"] = type(error).__name__
+        report["lines"] = [line for frame, line in traceback.walk_tb(error.__traceback__)
+                           if frame.f_code.co_filename == __file__]
+        if isinstance(error, OSError):
+            report["errno"] = getattr(error, "winerror", None) or error.errno
         code = 2
     print(json.dumps(report, indent=2))
     return code
