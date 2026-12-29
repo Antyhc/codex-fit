@@ -36,3 +36,14 @@ class RecipeScopeTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 probe.remove_fixture("fixture")
             self.assertEqual(remove.call_count, 9)
+
+    def test_windows_probe_rejects_regular_profiles(self):
+        env = dict(GITHUB_ACTIONS="true", RUNNER_ENVIRONMENT="github-hosted", RUNNER_OS="Windows")
+        with patch.dict(probe.os.environ, env, clear=True):
+            with self.assertRaises(probe.CheckError):
+                probe.windows_home(False)
+            with patch.object(probe.os.path, "lexists", return_value=True), self.assertRaises(probe.CheckError):
+                probe.windows_home(True)
+            for key in env:
+                with patch.dict(probe.os.environ, {key: ""}), self.assertRaises(probe.CheckError):
+                    probe.windows_home(True)

@@ -1,6 +1,7 @@
 """Check skill discovery in two disposable repositories. Never start a model."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -70,12 +71,29 @@ def check(cli, projects, env, expected, report):
         report["checks"] += 1
 
 
-def verify(root, report):
+def windows_home(opt_in):
+    # Codex on Windows uses the OS profile folder even after USERPROFILE is
+    # changed. Limit this test to a fresh GitHub-hosted VM, never a user's PC.
+    if not opt_in:
+        raise CheckError("windows_requires_disposable_runner")
+    if (os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_OS") != "Windows"
+            or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
+        raise CheckError("disposable_runner_required")
+    profile = Path.home()
+    if not profile.is_absolute() or os.path.lexists(profile / ".agents"):
+        raise CheckError("disposable_profile_not_empty")
+    return profile
+
+
+def verify(root, report, hosted_windows=False):
     if any((folder / ".git").exists() for folder in root.parents):
         raise CheckError("temporary_directory_inside_project")
     home = root / "home"
     (home / ".codex").mkdir(parents=True)
     env = scope["environment"](root, home)
+    if sys.platform == "win32":
+        home = windows_home(hosted_windows)
+        env.update(HOME=str(home), USERPROFILE=str(home))
     cli, git = map(scope["program"], ("codex", "git"))
     version = scope["invoke"]([cli, "--version"], root, env, "version").strip()
     match = re.fullmatch(rb"codex(?:-cli)? (\d{1,5}\.\d{1,5}\.\d{1,5}(?:-[a-z]+\.\d{1,5})?)", version)
@@ -138,12 +156,14 @@ def remove_fixture(directory):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--hosted-windows", action="store_true", help="Only for the disposable GitHub Windows VM")
+    args = parser.parse_args()
     report = dict(version=None, discovery="unverified", checks=0, model_run=False)
     try:
         directory = tempfile.mkdtemp(prefix="fit-recipes-")
         try:
-            verify(Path(directory).resolve(), report)
+            verify(Path(directory).resolve(), report, args.hosted_windows)
         finally:
             try:
                 remove_fixture(directory)

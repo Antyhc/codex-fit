@@ -39,7 +39,7 @@ git diff --check
 3. **Расход токенов.** В [примере](docs/usage.md) ожидаются −16,67% по всем задачам и +4,55% без четвёртой. Проверьте, что выгрузка не содержит исходных текстов и путей, а очистка сохраняет запрос.
 4. **Изменения.** Сверьте [контрольные суммы](examples/rollback/SHA256SUMS) с двумя снимками. Новая строка в тестовом файле должна сохраниться и вызвать предупреждение.
 5. **Поделиться.** Дважды импортируйте [один файл](examples/preferences.json). Оба запроса должны совпасть и просить только отчёт. Локальный выбор сохраняется. Текст «Моя задача» в файл не попадает. Лишнее поле вызывает ошибку.
-6. **Область процедур.** С Git и Codex CLI запустите `python3 -I -B scripts/check_recipes.py`. Ожидается `"discovery": "passed"` после проверки обоих языков и отмены в двух временных проектах. Проверка не вызывает модель. [Проверка поведения в чате](docs/recipes.md) выполняется отдельно.
+6. **Область процедур.** В Windows используйте результаты GitHub Actions для одноразовой машины. В Linux и macOS с Git и Codex CLI запустите `python3 -I -B scripts/check_recipes.py`. Ожидается `"discovery": "passed"` после проверки обоих языков и отмены в двух временных проектах. Проверка не вызывает модель. [Проверка поведения в чате](docs/recipes.md) выполняется отдельно.
 
 ### Проверка CLI в GitHub Actions
 
@@ -71,7 +71,7 @@ git diff --check
 3. Try the usage example. Expect −16.67% overall and +4.55% without task four. Check that the export omits raw text and paths. Clearing data should preserve the prompt.
 4. Compare [checksums](examples/rollback/SHA256SUMS) against two snapshots. A later edit should remain intact and trigger a warning.
 5. Import [the same choice](examples/preferences.json) twice. Confirm matching report-only prompts, unchanged local choices and rejection of unknown fields. Check that the file excludes free text from **My task**.
-6. With Git and Codex CLI, run `python3 -I -B scripts/check_recipes.py`. Look for `"discovery": "passed"` after testing both languages and undo in two temporary projects. This makes no model calls. Check [behavior in chat](docs/recipes.en.md) separately.
+6. On Windows, use the disposable VM results in GitHub Actions. On Linux and macOS with Git and Codex CLI, run `python3 -I -B scripts/check_recipes.py`. Look for `"discovery": "passed"` after testing both languages and undo in two temporary projects. This makes no model calls. Check [behavior in chat](docs/recipes.en.md) separately.
 
 **CLI in GitHub Actions.** On pushes to `main` and manual runs, each runner installs CLI 0.172.0 in a temporary directory and runs `python -I -B scripts/check_scope.py --check-input`. Only pushes to `main` run `scripts/check_recipes.py` as an extra step. Pull requests skip both steps.
 

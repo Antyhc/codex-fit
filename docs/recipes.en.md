@@ -38,4 +38,6 @@ ERROR E_IO
 
 Expect three errors, E_IO twice on lines 1 and 3 and E_NET once on line 2. The summary should omit raw logs. Repeat without naming the recipe to check automatic selection.
 
-To test Codex Fit itself, run `python3 -I -B scripts/check_recipes.py` with Git and Codex CLI. A result of `"discovery": "passed"` means the client found the expected recipes across two temporary projects and stopped listing them after undo. The test uses a disposable profile and makes no model calls.
+**Windows.** Try the chat example above. The automated catalog test runs on a [disposable GitHub VM](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml). On a personal PC, it returns `windows_requires_disposable_runner` to protect your profile. This restriction applies only to the test.
+
+**Linux and macOS.** To test Codex Fit itself, run `python3 -I -B scripts/check_recipes.py` with Git and Codex CLI. A result of `"discovery": "passed"` means the client found the expected recipes across two temporary projects and stopped listing them after undo. The test uses a disposable profile and makes no model calls.
