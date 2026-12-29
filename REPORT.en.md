@@ -1,4 +1,4 @@
-# Codex Fit v1.9.0 · Ready-to-use recipes
+# Codex Fit v2.0.0 · Ready-to-use recipes
 
 **Before any action, even a check, confirm in one chat line** — goal · scope · mode · where you will stop.
 

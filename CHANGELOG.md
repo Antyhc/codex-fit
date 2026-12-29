@@ -2,6 +2,11 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v2.0.0 · 29 декабря 2026
+
+- [Команда fit](docs/automatic.md) добавляет сводку до первого ответа Codex. Подключение только для выбранного проекта с проверкой файлов и отменой. В терминале доступны предварительный просмотр и разовый запрос.
+- [40 реальных запусков](docs/automatic.md#results) на тестовых данных. Шесть пар автоматической подготовки прошли проверку. Перехват команд отклонён из-за ошибок в пяти ответах из восьми.
+
 ## v1.9.0 · 29 декабря 2026
 
 - [Подготовка запроса](docs/prepare.md) до открытия Codex. Скрипт обрабатывает JSONL, результаты поиска и состояние Git локально. По умолчанию заменяет имена и пути обозначениями. Лимит в байтах проверяется до вывода.
@@ -128,6 +133,11 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v2.0.0 · December 29, 2026
+
+- [The fit shortcut](docs/automatic.md#english) prepares a summary before the first answer. Project-only setup includes file checks and undo. Preview or ask once from the terminal.
+- [40 real CLI sessions](docs/automatic.md#english) on synthetic fixtures. All six automatic preparation pairs passed. Rejected command rewriting after five incorrect answers in eight attempts.
+
 ## v1.9.0 · December 29, 2026
 
 - [Prepare a prompt](docs/prepare.md#english) from JSONL, search results or Git before starting Codex. Local processing replaces paths and error codes with aliases by default and checks the byte limit before printing.

@@ -2,9 +2,13 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](../CHANGELOG.md)
 
+## 2.0 · Сводка в первом сообщении
+
+[Команда fit](automatic.md) запускает локальную обработку для выбранной задачи. [40 запусков](automatic.md#results) помогли сравнить три подхода. Следующий шаг — проверить задачи с разбором причин и дополнительными вопросами.
+
 ## 1.9 · Подготовить данные до первого запроса
 
-[Подготовка запроса](prepare.md) работает локально для JSONL, поиска и Git. Следующая проверка — сопоставить расход полных сессий на одинаковых задачах и отдельно учесть неверные ответы.
+[Подготовка запроса](prepare.md) работает локально для JSONL, поиска и Git. [Замеры полных сессий](automatic.md#results) учитывают правильность ответа.
 
 ## 1.8 · Повторяющиеся задачи
 
@@ -96,9 +100,13 @@
 
 [Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../CONTRIBUTING.md#english)
 
+### 2.0 · First-turn summaries
+
+[The fit shortcut](automatic.md#english) runs local processing for a selected task. We compared three approaches over 40 sessions. Next, measure diagnosis and follow-up questions.
+
 ### 1.9 · Prepare data before the first turn
 
-[Local preparation](prepare.md#english) handles JSONL, search and Git. The next check is to compare end-to-end usage on matched tasks and track incorrect answers separately.
+[Local preparation](prepare.md#english) handles JSONL, search and Git. [Session measurements](automatic.md#english) include answer checks.
 
 ### 1.8 · Repeatable tasks
 

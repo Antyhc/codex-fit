@@ -79,14 +79,18 @@ def measure(task, encoder=None):
         return row
 
 
-def prompts(task, prepared):
+def graded_question(task):
     # Same grading request in both arms. Replace the open-ended question for exact scoring.
     question = {
         "logs": "Give the count and first line for the leading ERROR code, total errors and invalid row count.",
         "search": "Find the earliest first hit by line number. Count matching lines once and matching files.",
         "precommit": "Count partly staged and untracked files. List added staged line numbers ending in spaces or tabs.",
     }[task]
-    request = "Use 1-based lines. " + question + " " + CHECKS[task][0]
+    return "Use 1-based lines. " + question + " " + CHECKS[task][0]
+
+
+def prompts(task, prepared):
+    request = graded_question(task)
     return {"A": bench["COMMON"] + SOURCE[task] + " " + request,
             "B": prepare["GUIDE"]["en"] + " Return only JSON. " + request + "\n" +
                  prepared.decode().split("\n", 2)[2]}

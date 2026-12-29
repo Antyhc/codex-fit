@@ -3,6 +3,8 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Как измеряли](#measure)
 
+[Автоматический режим 2.0 и замеры полных сессий](automatic.md)
+
 **Сначала посмотрите, хватает ли вам чисел.** Если да, можно закончить работу в терминале без вызова модели. Если нужна интерпретация, скопируйте только проверенный запрос в новый чат. Передавать файл, устанавливать навык и просить Codex запустить скрипт не требуется.
 
 ## Попробовать на своём проекте
@@ -117,7 +119,7 @@ We counted the original text and the entire prepared prompt, including instructi
 | 200 matching lines in 600 files | 2,508 | 73 | 97 | 8,546 / 230 / 432 |
 | Git status and whitespace check | 64 | 55 | 61 | 198 / 166 / 209 |
 
-The baseline is the complete log, `git grep -n -F` output, or combined `git status --porcelain=v1 -uall` and `git diff --cached --check` output. The Russian Git prompt saved only three tokens and used more bytes. Codex may already filter locally. Total session savings remain unmeasured. [36 earlier runs](large.md#english) show why this distinction matters.
+The baseline is the complete log, `git grep -n -F` output, or combined `git status --porcelain=v1 -uall` and `git diff --cached --check` output. The Russian Git prompt saved only three tokens and used more bytes. Codex may already filter locally. [See separate session measurements and automatic setup](automatic.md#english). [36 earlier runs](large.md#english) show why this distinction matters.
 
 <a id="repeat"></a>
 ## Повторить проверку · Reproduce
