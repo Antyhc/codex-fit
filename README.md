@@ -55,7 +55,9 @@ These examples use synthetic data. [How to check recommendations](docs/selection
 
 [Reproduce the measurements](docs/benefits.md#repeat-en) · The log takes 139,006 tokens in full and 35 as a summary. Those figures measure text size. [56 sessions in v1.7](docs/benchmark.md#english) showed no consistent savings over a whole task.
 
-**New in 2.0.** [Enable fit for one project](docs/automatic.md#english), then type `fit logs app.jsonl` in a new chat. The summary reaches the model on the first turn. Across three synthetic tasks all six pairs used fewer tokens. [Results and limitations](docs/automatic.md#english).
+**Editing Python?** [Development mode in 2.1](docs/development.md#english) selects functions before you share code and groups repeated unittest failures. Start with a local environment check. In our pilot, overall token usage rose 1.67%. [Four editing tasks compared](docs/development.md#results).
+
+**For questions about data.** [Enable fit for one project](docs/automatic.md#english), then type `fit logs app.jsonl` in a new chat. The summary reaches the model on the first turn. Across three synthetic tasks all six pairs used fewer tokens. [Results and limitations](docs/automatic.md#english).
 
 **Working with a large file?** [Prepare the first message locally](docs/prepare.md#english). A million synthetic log lines became an 83-token English prompt. Inspect it before sharing. This measures the text you paste, not total session usage.
 
@@ -270,7 +272,7 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v2.0.0</strong></summary>
+<summary><strong>Compatibility and verification · v2.1.0</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 

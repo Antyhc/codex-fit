@@ -1,13 +1,15 @@
 <a id="ru"></a>
-# Codex Fit 2.0 · Сводка до первого ответа
+# Codex Fit · Сводка до первого ответа
 
 [English](#english) · [На главную](../README.ru.md) · [40 запусков](#results) · [Отмена](#undo)
+
+Для правок кода откройте [режим разработки](development.md). Там же описана проверка доверия к команде.
 
 **Если достаточно чисел, остановитесь на предварительном просмотре.** Чтобы получить рекомендацию, используйте `ask` один раз или подключите команду `fit` для локального чата в одном проекте. Обычные команды терминала остаются без изменений.
 
 ## Попробовать без установки
 
-Распакуйте [копию проекта](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) в отдельную папку. Проверьте [fit.py](../tools/fit.py), [prepare.py](../tools/prepare.py) и [три обработчика](recipes.md#helpers). В корне доверенного проекта подставьте свой путь к Codex Fit и имя файла.
+Распакуйте [копию проекта](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) в отдельную папку. Проверьте [fit.py](../tools/fit.py), [prepare.py](../tools/prepare.py), [dev.py](../tools/dev.py) и [три обработчика](recipes.md#helpers). В корне доверенного проекта подставьте свой путь к Codex Fit и имя файла.
 
 ```powershell
 py -3 -I -B "C:\codex-fit\tools\fit.py" preview "fit ru logs app.jsonl"
@@ -40,7 +42,7 @@ py -3 -I -B "C:\codex-fit\tools\fit.py" ask "fit ru logs app.jsonl" --codex $cli
 Пути относительные, с прямыми слешами, без пробелов, скрытых каталогов и переходов вверх. Для поиска подойдёт простой литерал. Для логов нужен UTF-8 JSONL. Действуют [ограничения обработчиков](recipes.md#helpers). Нужны Python 3.10+ и Git, для `ask` на Windows — Python 3.11+. Пакеты Python не требуются. Код Apache-2.0. Если нужен полный текст или причина сбоя, отдельно проверьте исходные строки.
 
 <a id="undo"></a>
-**Отмена.** Запустите ту же команду с `undo` в корне проекта. Удаляется только совпадающее определение. При изменении пяти скриптов проверка контрольной суммы остановит обработку. После проверки обновления повторите `undo`, `plan`, `enable` и проверку доверия. При переносе проекта или смене пути к Python проверьте старый файл вручную. Глобальные настройки Codex не меняются.
+**Отмена.** Запустите ту же команду с `undo` в корне проекта. Удаляется только совпадающее определение. При изменении шести скриптов проверка контрольной суммы остановит обработку. После проверки обновления повторите `undo`, `plan`, `enable` и проверку доверия. При переносе проекта или смене пути к Python проверьте старый файл вручную. Глобальные настройки Codex не меняются.
 
 <a id="results"></a>
 ## Что показали 40 запусков
@@ -61,7 +63,10 @@ Windows, Codex CLI `0.180.0-alpha.5.1`, `gpt-6.3-astra`, low, 29 декабря 
 - [Перехват вывода](../examples/ab/rewrite.json) отклонили. В тесте PreToolUse строки сжимались в диапазоны, пути группировались. Правильных ответов 3 из 8 против 8 из 8 в контроле. На одном логе модель посчитала восемь строк представления вместо 360 исходных. В поставке перехвата нет.
 
 <a id="english"></a>
-# Codex Fit 2.0 · Local summaries before the first turn
+
+For Python edits or to verify hook trust, see [development mode](development.md#english).
+
+# Codex Fit · Local summaries before the first turn
 
 [Русский](#ru) · [Home](../README.md) · [Repeat the tests](#repeat)
 
@@ -69,7 +74,7 @@ Windows, Codex CLI `0.180.0-alpha.5.1`, `gpt-6.3-astra`, low, 29 декабря 
 
 ### Try it once
 
-Extract [Codex Fit](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) outside your project. Review [fit.py](../tools/fit.py), [prepare.py](../tools/prepare.py) and the [three helpers](recipes.en.md#helpers). In a trusted project root, substitute your path and file name.
+Extract [Codex Fit](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) outside your project. Review [fit.py](../tools/fit.py), [prepare.py](../tools/prepare.py), [dev.py](../tools/dev.py) and the [three helpers](recipes.en.md#helpers). In a trusted project root, substitute your path and file name.
 
 ```sh
 python3 -I -B "$HOME/codex-fit/tools/fit.py" preview "fit logs app.jsonl"
@@ -96,7 +101,7 @@ An optional second line in the same chat message can ask a specific question. Us
 
 Use simple project-relative slash paths without spaces, hidden folders or parent traversal. Use a simple search literal and UTF-8 JSONL logs. [Helper restrictions](recipes.en.md#helpers) apply. Requires Python 3.10+ and Git, Python 3.11+ for Windows `ask`. No Python packages. Apache-2.0. For diagnosis inspect the original lines separately.
 
-**Undo** with the same command and `undo`. Only the matching definition is removed. Changes to the five scripts invalidate the fingerprint. Review updates before running `undo`, `plan`, `enable` and checking trust again. Review the old file manually if the project or interpreter moved. The installer leaves global settings alone.
+**Undo** with the same command and `undo`. Only the matching definition is removed. Changes to the six scripts invalidate the fingerprint. Review updates before running `undo`, `plan`, `enable` and checking trust again. Review the old file manually if the project or interpreter moved. The installer leaves global settings alone.
 
 ### Results from 40 sessions
 

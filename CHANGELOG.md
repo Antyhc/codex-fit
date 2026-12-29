@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v2.1.0 · 29 декабря 2026
+
+- [Разработка на Python](docs/development.md). Проверка временной папки, выбор функций по задаче, пропуск повторного вывода и компактные отчёты unittest с кодом завершения.
+- В чате команда `fit ru dev` передаёт номера строк. Проверка `status --codex` показывает доверие к обработчику отдельно от наличия файла. После обновления перепроверьте шесть скриптов и обновите локальное подключение.
+- [Парные запуски на четырёх задачах](docs/development.md#results) с независимой проверкой исправлений.
+
 ## v2.0.0 · 29 декабря 2026
 
 - [Команда fit](docs/automatic.md) добавляет сводку до первого ответа Codex. Подключение только для выбранного проекта с проверкой файлов и отменой. В терминале доступны предварительный просмотр и разовый запрос.
@@ -133,6 +139,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v2.1.0 · December 29, 2026
+
+- [Python development](docs/development.md#english). Probe temporary storage, select relevant definitions, skip unchanged output and compact unittest failures with the exit status.
+- The `fit dev` chat command supplies line ranges. `status --codex` checks hook trust separately from file presence. Review the six scripts and refresh the local installation after updating.
+- [Paired editing sessions on four tasks](docs/development.md#results) with independent checks of each patch.
+
 ## v2.0.0 · December 29, 2026
 
 - [The fit shortcut](docs/automatic.md#english) prepares a summary before the first answer. Project-only setup includes file checks and undo. Preview or ask once from the terminal.

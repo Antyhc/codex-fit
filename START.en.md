@@ -1,4 +1,4 @@
-# Codex Fit v2.0.0 · Set up local Codex
+# Codex Fit v2.1.0 · Set up local Codex
 
 **Before any action, even a check, confirm in one chat line** — goal · scope · mode · where you will stop.
 
@@ -31,6 +31,8 @@ Never expose secrets, personal paths, environment values or private endpoints. D
 1. Scope, mode and what stays untouched.
 2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.
 3. What works, what to check and what to skip. Distinguish missing from unverified. If unsure, ask one question about a recurring task. Otherwise give one numbered step with a reason, check and rollback. If existing tools suffice, show how to use them.
+
+For a Python project with noisy unittest reports, consider checking temporary storage and grouping failures locally. Show the plan first. Get permission before running tests or sharing source.
 
 On repeat setup, check what changed and preserve local edits. Overlap alone does not justify removal.
 
