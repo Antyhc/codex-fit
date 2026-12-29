@@ -2,6 +2,13 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.5.0 · 29 декабря 2026
+
+- В [каталоге](recipes/README.ru.md) теперь 17 навыков. Добавили разбор PR, поиск лишнего кода, проверку правки на утечку секретов, подготовку коммита и списка изменений, диагностику замедлений и сбоев тестов, план обновления зависимостей, сравнение настроек и проверку совместимости API.
+- Сохранён [один стартовый запрос](README.ru.md#start). В ручном выборе появились четыре группы. У каждого навыка есть условие пропуска и пример короткого ответа.
+- [План установки](docs/recipes.md#terminal) показывает новые файлы, вызов и команду отмены. Английские версии также доступны для [стандартных установщиков](docs/recipes.md#installers).
+- [Три примера](docs/benefits.md) сравнивают размер полного текста и сводки в байтах и токенах.
+
 ## v1.4.0 · 29 декабря 2026
 
 - В [README](README.ru.md#start) и на сайте теперь один стартовый запрос. Codex сравнит профиль с [каталогом](recipes/README.ru.md), объяснит до трёх полезных изменений и дождётся вашего выбора.
@@ -90,6 +97,13 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.5.0 · December 29, 2026
+
+- The [catalog](recipes/README.md) now has 17 skills. New recipes cover PR summaries, unused code, diff safety, commit messages, changelogs, performance, failing tests, dependency upgrades, configuration comparisons and API compatibility.
+- The [start page](README.md#start) keeps one prompt. Manual selection has four groups. Each skill explains when to skip it and shows a concise answer.
+- The [install plan](docs/recipes.en.md#terminal) shows new files, invocation and undo. English copies also support [standard installers](docs/recipes.en.md#installers).
+- [Three examples](docs/benefits.md#english) compare full text with summaries in bytes and tokens.
+
 ## v1.4.0 · December 29, 2026
 
 - The [README](README.md#start) and website now share one starter prompt. Codex compares your profile with the [catalog](recipes/README.md), explains up to three useful changes and waits for your choice.

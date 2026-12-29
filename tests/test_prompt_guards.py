@@ -48,6 +48,10 @@ class PromptGuards(unittest.TestCase):
                 shutil.copyfile(ROOT / path, root / path)
             command = [sys.executable, "-I", "-B", "scripts/sync_prompts.py"]
             subprocess.run(command, cwd=root, capture_output=True, check=True)
+            bundle = root / "skills" / "codex-fit-explain-diff"
+            target = bundle / "SKILL.md"
+            self.assertEqual(target.read_bytes(), (root / "recipes/diff.en.md").read_bytes())
+            target.write_bytes(b"edited")
             stale = root / "REPORT.md"
             stale.write_bytes(b"edited")
             (root / "REPORT.en.md").unlink()
@@ -57,6 +61,8 @@ class PromptGuards(unittest.TestCase):
             doc.write_text(doc.read_text(encoding="utf-8").replace("my Codex profile", "my local Codex profile", 1), encoding="utf-8")
             result = subprocess.run([*command, "--check"], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"skills/codex-fit-explain-diff/SKILL.md", result.stderr)
+            self.assertEqual(target.read_bytes(), b"edited")
             self.assertIn(b"REPORT.md", result.stderr)
             self.assertIn(b"REPORT.en.md", result.stderr)
             self.assertIn(b"Codex-Fit.html", result.stderr)
@@ -64,6 +70,9 @@ class PromptGuards(unittest.TestCase):
             self.assertEqual(catalog.read_bytes(), b"edited")
             self.assertEqual(stale.read_bytes(), b"edited")
             self.assertFalse((root / "REPORT.en.md").exists())
+            (bundle / "unexpected.txt").write_text("stray file", encoding="utf-8")
+            self.assertNotEqual(subprocess.run(command, cwd=root, capture_output=True).returncode, 0)
+            self.assertEqual(target.read_bytes(), b"edited")
 
     def test_recipe_integrity(self):
         from unittest.mock import patch
@@ -73,9 +82,9 @@ class PromptGuards(unittest.TestCase):
             sample = root / "recipes" / "form.en.md"
             good = sample.read_text(encoding="utf-8")
             with patch.object(sync_prompts, "ROOT", root):
-                self.assertEqual(len(sync_prompts.read_recipes()), 7)
+                self.assertEqual(len(sync_prompts.read_recipes()), 17)
                 for bad in (good.replace("test-form", "new-name"), good.replace("**Check**", ""),
-                            good.replace("**Bad**", ""), good.replace("**Good**", ""),
+                            good.replace("**Skip**", ""), good.replace("**Bad**", ""), good.replace("**Good**", ""),
                             good.replace("description: ", "description: key: "),
                             good.replace("\n", "\r\n"), good + "extra\n" * 25, good + "\x60\x60\x60\n"):
                     sample.write_text(bad, encoding="utf-8")
@@ -109,6 +118,22 @@ class PromptGuards(unittest.TestCase):
             for source in ("START", "REPORT"):
                 self.assertNotIn(brief, (ROOT / f"{source}{suffix}.md").read_text(encoding="utf-8"))
 
+    def test_readmes_link_every_recipe_and_document_real_install_targets(self):
+        names = sync_prompts.INSTALLER["NAMES"]
+        for lang, suffix in (("ru", ""), ("en", ".en")):
+            readme = (ROOT / sync_prompts.CATALOGS[lang]).read_text(encoding="utf-8")
+            section = readme.split('<a id="recipes"></a>')[1].split('<a id="faq"></a>')[0]
+            paths = re.findall(r"\]\(recipes/([^/)]+)\)", section)
+            self.assertCountEqual([k + suffix + ".md" for k in names],
+                                  [p for p in paths if not p.startswith("README")])
+            guide = (ROOT / f"docs/recipes{suffix}.md").read_text(encoding="utf-8")
+            for key, name in names.items():
+                self.assertIn(f"](../recipes/{key}{suffix}.md) | `{key}` | `$codex-fit-{name}`", guide)
+            for doc in (guide, section):
+                self.assertIn(f"plan --lang {lang} --global logs", doc)
+                self.assertIn("npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs -a codex", doc)
+            self.assertIn("tree/main/skills/codex-fit-analyze-logs", guide)
+
     def test_catalog_matches_every_skill_folder_and_language(self):
         pairs = sync_prompts.read_recipes()
         self.assertEqual({name + ext for name in pairs for ext in (".md", ".en.md")} | set(sync_prompts.CATALOGS.values()),
@@ -116,6 +141,9 @@ class PromptGuards(unittest.TestCase):
         for key, pair in pairs.items():
             name = "codex-fit-" + sync_prompts.INSTALLER["NAMES"][key]
             self.assertEqual(pair["name"], name)
+            folder = ROOT / "skills" / name
+            self.assertEqual(list(folder.iterdir()), [folder / "SKILL.md"])
+            self.assertEqual((folder / "SKILL.md").read_bytes(), pair["en"].encode("utf-8"))
             for lang in ("ru", "en"):
                 self.assertIn(f"\nname: {name}\ndescription: ", pair[lang])
                 self.assertLessEqual(len(pair[lang].splitlines()), 25)

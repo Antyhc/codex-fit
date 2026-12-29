@@ -42,13 +42,18 @@ class CatalogTests(unittest.TestCase):
                     body = (ROOT / "recipes" / filename).read_text(encoding="utf-8")
                     name, _ = MODULE["metadata"](key, body)
                     when = body.split(f"**{marker}** — ")[1].splitlines()[0].removesuffix(".")
-                    self.assertTrue(row.startswith(f"| [{key}]({filename}) | `{name}` | {when} | "))
-                    self.assertTrue(row.split("|")[-2].strip(), "Missing skip criterion")
+                    skip_marker = "Пропустить" if lang == "ru" else "Skip"
+                    skip = body.split(f"**{skip_marker}** — ")[1].splitlines()[0].removesuffix(".")
+                    self.assertTrue(skip.strip(), "Missing skip criterion")
+                    self.assertEqual(row, f"| [{key}]({filename}) | `{name}` | {when} | {skip} |")
 
     def test_catalog_rejects_bad_sources(self):
         data = (ROOT / "recipes" / "logs.md").read_bytes()
         for bad in (data.replace(b"analyze-logs", b"unexpected"), data.replace("Когда".encode(), b"When"),
-                    data + "\n**Когда** — ещё один вариант\n".encode()):
+                    data + "\n**Когда** — ещё один вариант\n".encode(),
+                    data.replace("Пропустить".encode(), b"Skip"),
+                    data + "\n**Пропустить** — дубль\n".encode(),
+                    data.replace("**Пропустить** — ".encode(), "**Пропустить** — |".encode())):
             def read(path):
                 return bad if path.name == "logs.md" else path.read_bytes()
 

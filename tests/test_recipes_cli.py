@@ -115,6 +115,44 @@ class RecipeCommands(unittest.TestCase):
         self.assertNotIn(" undo ", self.call("plan", "logs"))
         self.assertIn("codex-fit-analyze-logs", self.call("enable", "logs", lang="en", code=1))
 
+    def test_plan_distinguishes_existing_and_new_skills(self):
+        self.call("enable", "diff")
+        plan = self.call("plan", "diff", "unused")
+        self.assertIn("новых навыков 1 из 2", plan)
+        self.assertIn("1. ", plan)
+        self.assertIn("(diff)", plan)
+        self.assertIn("2. ", plan)
+        self.assertIn("(unused)", plan)
+        self.assertIn("enable --lang ru --global unused", plan)
+        self.assertIn("undo --lang ru --global unused", plan)
+        self.assertNotIn("--global diff", plan)
+        self.assertIn("Установка не нужна", self.call("plan", "diff"))
+        self.assertFalse((self.home / ".agents/skills/codex-fit-find-unused-code").exists())
+
+    def test_all_recipes_in_batches_in_a_profile_and_a_project(self):
+        names = runpy.run_path(str(SCRIPT))["NAMES"]
+        self.assertEqual(len(names), 17)
+        keys = list(names)
+        for lang, suffix, project in (("ru", ".md", False), ("en", ".en.md", True)):
+            base = (self.project if project else self.home) / ".agents/skills"
+            for start in range(0, len(keys), 3):
+                batch = keys[start:start + 3]
+                with self.subTest(lang=lang, batch=batch):
+                    options = dict(lang=lang, project=project)
+                    plan = self.call("plan", *batch, **options)
+                    self.assertFalse(list(base.glob("*/SKILL.md")))
+                    self.call("enable", *batch, **options)
+                    folders = {"codex-fit-" + names[key] for key in batch}
+                    self.assertEqual({p.name for p in base.iterdir()}, folders)
+                    for key in batch:
+                        name = "codex-fit-" + names[key]
+                        self.assertIn("$" + name, plan)
+                        self.assertIn(f".agents/skills/{name}/SKILL.md", plan)
+                        source = ROOT / "recipes" / (key + suffix)
+                        self.assertEqual((base / name / "SKILL.md").read_bytes(), source.read_bytes())
+                    self.call("undo", *batch, **options)
+                    self.assertFalse(list(base.iterdir()))
+
     def test_all_skill_names_and_bilingual_headers(self):
         script = runpy.run_path(str(SCRIPT))
         names, metadata = script["NAMES"], script["metadata"]

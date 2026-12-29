@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="824" height="166" viewBox="0 0 824 166" role="img" aria-labelledby="heading desc" xml:lang="ru">
   <title id="heading">Открыть Codex Fit</title>
-  <desc id="desc">Один запрос. Codex сравнит ваш профиль с семью навыками. Вы выберете, что добавить после просмотра плана.</desc>
+  <desc id="desc">Один запрос. Codex сравнит ваш профиль с 17 навыками. Вы выберете, что добавить после просмотра плана.</desc>
   <rect width="824" height="166" rx="22" fill="#102641"/>
   <clipPath id="grid"><rect width="824" height="166" rx="22"/></clipPath>
   <g fill="none" stroke="#315479" stroke-width="1.5">
@@ -10,7 +10,7 @@
   </g>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
     <text x="34" y="51" font-weight="700" font-size="35" textLength="504" lengthAdjust="spacingAndGlyphs" fill="#fff">Один запрос. Вы выбираете.</text>
-    <text x="34" y="93" font-size="29" fill="#d2e6ff">7 навыков для повседневных задач</text>
+    <text x="34" y="93" font-size="29" fill="#d2e6ff">17 навыков. До 3 предложений.</text>
     <text x="34" y="139" textLength="248" lengthAdjust="spacingAndGlyphs" fill="#c6ff6a" font-weight="700" font-size="28">Открыть на сайте</text>
     <path d="M299 137l16-16m-14 0h14v14" fill="none" stroke="#c6ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>

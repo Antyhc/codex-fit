@@ -3,7 +3,7 @@
 **🌐 [Читать на русском](README.ru.md)**　·　[Quick start](#start)　·　[All recipes](#recipes)　·　[No GitHub access](#offline)
 
 <a id="start"></a>
-**Which skills would help you most?** Codex checks what you already have on your computer and suggests improvements for your work. No download needed.
+**Find Codex skills that fit your work with one prompt.** Codex checks your setup against 17 short recipes and suggests up to three you’re missing. You choose what to install. No download needed.
 
 1. Copy the prompt using the button in the top right of the block.
 2. Paste it into a new local Codex chat. If asked about your work, give one example.
@@ -42,24 +42,44 @@ Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#e
 </details>
 
 <a id="recipes"></a>
-## Seven ready-to-use recipes
+## 17 Codex recipes
 
-Once installed, try `$codex-fit-analyze-logs Find frequent errors in app.log` in a new chat. For one-off tasks, paste a recipe directly.
+| Task | Skills |
+|---|---|
+| Debugging and performance | [Logs](recipes/logs.en.md) · [Stack traces](recipes/trace.en.md) · [Failing tests](recipes/failed.en.md) · [Slow code and N+1 queries](recipes/perf.en.md) |
+| Search and comparison | [Code search](recipes/search.en.md) · [Call sites](recipes/calls.en.md) · [Unused code](recipes/unused.en.md) · [JSON and XML](recipes/config.en.md) |
+| Review and commits | [Explain a PR](recipes/diff.en.md) · [Diff safety](recipes/secrets.en.md) · [Precommit](recipes/precommit.en.md) · [Commit message](recipes/commit.en.md) · [Changelog](recipes/changelog.en.md) |
+| Testing and compatibility | [Forms](recipes/form.en.md) · [Coverage gaps](recipes/coverage.en.md) · [API changes](recipes/api.en.md) · [Dependency upgrades](recipes/deps.en.md) |
 
-- [Analyze logs](recipes/logs.en.md) — error codes, counts and line numbers.
-- [Search code](recipes/search.en.md) — when to use `git grep` or `rg`.
-- [Test a form](recipes/form.en.md) — submit, handle errors and cancel using test data.
-- [Find call sites](recipes/calls.en.md) — where a function or method is actually called.
-- [Review staged changes](recipes/precommit.en.md) — catch unintended files before a commit.
-- [Read a stack trace](recipes/trace.en.md) — locate the error and test a likely cause.
-- [Check test coverage](recipes/coverage.en.md) — see which changes have tests and what still needs checking.
+[When to use or skip each skill](recipes/README.md) · For a one-off task, paste just the recipe into Codex.
+
+**How token-efficient skills help.** A synthetic log of 10,000 lines takes 139,006 tokens. A summary with counts and line numbers takes 35. These are text sizes in `o200k_base`. Total session usage varies. [Reproduce all three examples](docs/benefits.md#english)
 
 ## Why skills instead of AGENTS.md
 
-- Keep rules that apply to every task in `AGENTS.md`.
-- Codex starts with a list of skills and reads the full `SKILL.md` when it picks a skill.
-- Everyday chats use fewer tokens for instructions because they skip the full text of unused recipes.
-- Total usage depends on the task. [How Codex skills work](https://developers.openai.com/codex/skills/)
+- Keep rules for every task in `AGENTS.md`.
+- Codex uses progressive disclosure. It can discover a skill before loading its full instructions.
+- When Codex selects the skill, it reads `SKILL.md`. You can also call it by name.
+- This leaves more context for your work than including every recipe in every chat. [How Codex skills work](https://developers.openai.com/codex/skills/)
+
+## How to install
+
+1. **Chat** · [Copy the prompt](#start) and approve only the items you want across your projects.
+2. **Terminal** · [Preview with the local script](docs/recipes.en.md#terminal). From a downloaded copy, run `python3 -I -B scripts/recipes.py plan --lang en --global logs`. Review the paths and undo command before running `enable`.
+3. **Other installers** · [Check the source and scope first](docs/recipes.en.md#installers). For English skills you can use `npx skills` or `$skill-installer` if available.
+
+<details>
+<summary>Install one English skill with npx</summary>
+
+This runs a third-party CLI and installs log analysis for Codex in the current project. Only run it if you chose this skill and trust the CLI.
+
+```sh
+npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs -a codex
+```
+
+</details>
+
+In a new chat, try `$codex-fit-analyze-logs Find frequent errors in app.log`.
 
 <a id="faq"></a>
 ## FAQ
@@ -194,7 +214,7 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v1.4.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.5.0</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 
@@ -209,3 +229,5 @@ For the local Codex CLI and local chats in the app. Check each client version se
 [Roadmap](docs/roadmap.md#english) · [What’s new](CHANGELOG.md#english) · [Contributing](CONTRIBUTING.md#english) · [Report an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
 
 Independent community project. Third-party tools keep their own licenses.
+
+**Topics** · `codex-skills` · `codex-recipes` · `optimize-codex` · `token-efficient-skills` · `openai-codex` · `codex-cli` · `agents-md`

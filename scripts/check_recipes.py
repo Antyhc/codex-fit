@@ -110,14 +110,18 @@ def verify(root, report, hosted_windows=False):
     python = [sys.executable, "-I", "-B"]
     guard = "import sys,pathlib; sys.exit(not pathlib.Path.home().samefile(sys.argv[1]))"
     scope["invoke"]([*python, "-c", guard, str(home)], root, env, "home")
-    targets = {home: ["logs", "search", "trace"], a: ["form", "coverage"], b: ["calls", "precommit"]}
+    # Exercise every registered recipe in each language, split across the three scopes.
+    script = ROOT / "scripts/recipes.py"
+    registered = list(runpy.run_path(str(script))["NAMES"])
+    targets = {home: registered[::3], a: registered[1::3], b: registered[2::3]}
 
     def run(action, lang):
         report["stage"] = action + "_" + lang
         for target, keys in targets.items():
             where = ["--global"] if target == home else ["--project", str(target)]
-            scope["invoke"]([*python, str(ROOT / "scripts/recipes.py"), action, "--lang", lang,
-                             *where, *keys], root, env, action)
+            for start in range(0, len(keys), 3):
+                scope["invoke"]([*python, str(script), action, "--lang", lang, *where,
+                                 *keys[start:start + 3]], root, env, action)
 
     empty = {a: {}, b: {}}
     check(cli, projects, env, empty, report)

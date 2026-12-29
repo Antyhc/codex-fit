@@ -5,14 +5,16 @@ description: Use to check whether existing tests cover a specific code change an
 
 # Check tests for a change
 
-**When** — assess whether tests would catch a regression in the changed behavior.
+**When** — check tests for changed behavior.
+
+**Skip** — a failing test needs diagnosis.
 
 **How**
 1. Read the relevant diff for changed conditions, boundary cases and expected outcomes.
 2. Match each case to a test. Check that its input reaches the branch and its assertion would catch a wrong result.
 3. If safe, run only those tests with the existing project runner. Report skips and setup failures separately.
 
-**Return** — covered behavior, test names, run results and up to 3 gaps with inputs and expected outcomes.
+**Return** — covered behavior, test names, run results and up to 3 gaps with inputs and expected outcomes. Omit full coverage reports.
 
 **Check** — tie each coverage claim to a specific assertion. A coverage percentage alone is insufficient.
 

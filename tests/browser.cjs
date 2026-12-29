@@ -101,6 +101,15 @@ async function checkPage(browser, width, language) {
     assert((await installBox.innerText()).includes("$codex-fit-analyze-logs"));
     assert(recipeText.includes(await installBox.locator("p").innerText()));
     assert(recipeText.includes(await page.locator("#sampleBody").innerText()));
+    assert.equal(await page.locator(".skillGroup .recipePick").count(),17);
+    for(const id of ["git","code","quality"]) await page.locator("#group-"+id+" > summary").press("Enter");
+    await action("pick-diff");
+    assert((await pick.inputValue()).includes("codex-fit-explain-diff"));
+    await page.locator("#group-git > summary").press("Enter");
+    await visible("#group-git summary small");
+    await page.locator("#group-git > summary").press("Enter");
+    await action("pick-diff");
+    assert.equal(await pick.inputValue(),recipeText);
     await action("pick-logs");
     assert(await page.locator("#skillPanel").isHidden());
     assert(await page.locator("#recipeCopy").isDisabled());

@@ -11,16 +11,11 @@ import sys
 SOURCE = Path(__file__).absolute().parents[1] / "recipes"
 NAMES = dict(logs="analyze-logs", search="search-code", form="test-form",
              calls="find-callers", precommit="precommit",
-             trace="debug-stacktrace", coverage="check-test-coverage")
-SKIP = {
-    "logs": ("нужна причина одного сбоя", "diagnosing a single crash"),
-    "search": ("нужны только вызовы функции", "only function calls matter"),
-    "form": ("нельзя изолировать отправку", "submission cannot be isolated"),
-    "calls": ("нужны все упоминания текста", "all text matches matter"),
-    "precommit": ("нет работы с Git", "the user does not use Git"),
-    "trace": ("нужна статистика по журналу", "counting errors across a log"),
-    "coverage": ("нужен общий процент покрытия", "only a coverage percentage is needed"),
-}
+             trace="debug-stacktrace", coverage="check-test-coverage",
+             diff="explain-diff", unused="find-unused-code", secrets="check-diff-safety",
+             changelog="draft-changelog", commit="draft-commit", perf="review-performance",
+             failed="triage-test-failures", deps="plan-dependency-update",
+             config="compare-configs", api="check-api-compatibility")
 RECEIPT = ".codex-fit.json"
 LABELS = {
     "plan": ("Будет создан", "Will create"),
@@ -78,22 +73,28 @@ def metadata(key, text):
     return match.groups()
 
 
+def criterion(body, label):
+    """Use one unambiguous single-line cell from the actual skill."""
+    marker = f"**{label}**"
+    match = re.search(rf"^{re.escape(marker)} — ([^|\r\n]+)$", body, re.M)
+    if body.count(marker) != 1 or not match or not match[1].removesuffix(".").strip():
+        raise ValueError(f"Expected one {label} criterion")
+    return match[1].removesuffix(".")
+
+
 def catalog(lang):
     """Render the public selection guide from local recipes, without opening a user profile."""
-    if lang not in ("ru", "en") or SKIP.keys() != NAMES.keys():
-        raise ValueError("Invalid catalog language or selection criteria")
+    if lang not in ("ru", "en"):
+        raise ValueError("Invalid catalog language")
     ru = lang == "ru"
     rows = []
     for key in NAMES:
         filename = key + (".md" if ru else ".en.md")
         body = read(SOURCE / filename).decode("utf-8")
         name, _ = metadata(key, body)
-        label = "Когда" if ru else "When"
-        when = re.findall(rf"^\*\*{label}\*\* — ([^|\r\n]+)$", body, re.M)
-        if len(when) != 1:
-            raise ValueError("Expected one line describing when the skill applies")
-        skip = SKIP[key][0 if ru else 1]
-        rows.append(f"| [{key}]({filename}) | `{name}` | {when[0].removesuffix('.')} | {skip} |")
+        when = criterion(body, "Когда" if ru else "When")
+        skip = criterion(body, "Пропустить" if ru else "Skip")
+        rows.append(f"| [{key}]({filename}) | `{name}` | {when} | {skip} |")
     table = "\n".join(rows)
     if ru:
         return f"""# Навыки Codex Fit
@@ -101,7 +102,7 @@ def catalog(lang):
 [English](README.md) · [Установка и отмена](../docs/recipes.md)
 
 Рецепты — инструкции для Codex. Для их сохранения не нужны дополнительные программы.
-Если задачи неизвестны, уточни, что пользователь делает чаще всего. Пропусти аналоги даже с другим именем.
+Если задачи неизвестны, уточни, что пользователь делает чаще всего. Пропусти аналоги даже с другим именем. Для одной задачи выбирай самый подходящий навык.
 Предложи до трёх пунктов с причиной и способом проверки. Если всё уже есть, так и скажи.
 Если для конкретной задачи нужна программа, вынеси её в отдельный пункт. Укажи официальный источник, права и способ удаления.
 До явного выбора ничего не меняй. Согласие на навык не разрешает установку программ.
@@ -120,7 +121,7 @@ def catalog(lang):
 [Русский](README.ru.md) · [Install and undo](../docs/recipes.en.md)
 
 Recipes are instructions for Codex. Saving them requires no extra software.
-If the user's tasks are unclear, ask what they do most often. Skip existing equivalents even if named differently.
+If the user's tasks are unclear, ask what they do most often. Skip existing equivalents even under another name. Pick the closest match per task.
 Suggest up to three useful options with a reason and a way to verify each. If nothing is missing, say so.
 Only suggest software for a specific need. Give each tool its own number, official source, permissions and removal steps.
 Wait for an explicit choice before making changes. Approving a skill does not approve any software.
@@ -180,20 +181,23 @@ def apply(base, key, lang, operation):
 
 def next_steps(args, added):
     """Only show undo for new copies. Never interpolate a user's path into shell commands."""
-    if not added:
-        return
     ru = args.lang == "ru"
+    if not added:
+        if args.action == "plan":
+            print("\nВыбранные навыки уже сохранены. Установка не нужна." if ru else
+                  "\nAll selected files are already on disk. No installation needed.")
+        return
     python = "py -3" if os.name == "nt" else "python3"
     where = "--global" if args.profile else ('--project "<путь к проекту>"' if ru else '--project "<project path>"')
-    print("Рядом с каждым новым SKILL.md — запись для отмены .codex-fit.json." if ru else
-          "Each new SKILL.md gets a .codex-fit.json receipt for undo.")
+    print("\nРядом с каждым новым SKILL.md — запись для отмены .codex-fit.json." if ru else
+          "\nEach new SKILL.md gets a .codex-fit.json receipt for undo.")
     if not args.profile:
         print("Подставьте тот же путь к проекту." if ru else "Substitute the same project path.")
     if args.action == "plan":
-        print("Чтобы включить" if ru else "To enable")
+        print("\nУстановить после проверки плана" if ru else "\nInstall after reviewing the plan")
         print(f"{python} -I -B scripts/recipes.py enable --lang {args.lang} {where} {' '.join(added)}")
-    print("Отмена удалит только новые копии без изменений и с совпадающей записью." if ru else
-          "Undo removes only unchanged new copies with matching receipts.")
+    print("\nОтменить установку · только новые файлы с совпадающим хешем и записью" if ru else
+          "\nUndo this installation · only new files with matching hashes and receipts")
     print(f"{python} -I -B scripts/recipes.py undo --lang {args.lang} {where} {' '.join(added)}")
 
 
@@ -251,14 +255,21 @@ def main():
                 print(("Проверьте навык" if ru else "Check skill"), "codex-fit-" + NAMES[key], file=sys.stderr)
                 raise
         if args.action == "plan":
-            print("План без записи" if ru else "Plan only, no files written")
+            new = sum(item[0] == "plan" for item in jobs.values())
+            print(f"План без записи · новых навыков {new} из {len(jobs)}" if ru else
+                  f"Plan only, no files written · {new} of {len(jobs)} skills to add")
         print(("Все проекты" if ru else "All projects") if args.profile else
               ("Только выбранный проект" if ru else "Selected project only"))
         added = []
-        for key, operation in jobs.items():
+        for number, (key, operation) in enumerate(jobs.items(), 1):
             apply(base, key, args.lang, operation)
-            action, folder, _ = operation
+            action, folder, data = operation
             label = LABELS[action][0 if ru else 1]
+            if args.action == "plan":
+                title = data.decode("utf-8").split("\n# ", 1)[1].splitlines()[0]
+                caption = f"{title} ({key})" if title.isprintable() and len(title) <= 80 else key
+                print(f"\n{number}. {caption}")
+                label = "  " + label
             print(label, "·", root_label + (folder / "SKILL.md").relative_to(base).as_posix())
             if action in ("plan", "enable"):
                 added.append(key)

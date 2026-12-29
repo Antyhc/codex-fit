@@ -4,7 +4,7 @@
 
 [Сообщите об ошибке](https://github.com/Antyhc/codex-fit/issues/new?template=bug.yml) или [предложите идею](https://github.com/Antyhc/codex-fit/issues/new?template=idea.yml). Покажите на вымышленном примере, что вы сделали и какой результат ожидали. Оставьте ключи, частные пути, настройки и журналы у себя.
 
-- **Процедура.** Правьте обе версии вместе, например [logs.md](recipes/logs.md) и [logs.en.md](recipes/logs.en.md). До 25 строк на язык. Сохраните общее имя `name`, переведите `description`. Укажите, когда применять процедуру, что делать, что вернуть в чат и как проверить результат. Завершите парой «Плохо / Хорошо». Сверьте имя папки с каталогом в [recipes.py](scripts/recipes.py).
+- **Процедура.** Правьте обе версии вместе, например [logs.md](recipes/logs.md) и [logs.en.md](recipes/logs.en.md). До 25 строк на язык. Сохраните общее имя `name`, переведите `description`. Опишите задачу, действия и проверку результата. Покажите на примере «Плохо / Хорошо», что вернуть в чат и что исключить. Для нового навыка добавьте ID и суффикс имени в `NAMES` в [recipes.py](scripts/recipes.py), затем обновите таблицы вызовов на [русском](docs/recipes.md) и [английском](docs/recipes.en.md).
 - **Текст и интерфейс.** Начните с [правил оформления](docs/design.md). Покажите, на каком шаге человек терялся и что поможет ему продолжить.
 - **Новый инструмент.** Укажите источник, лицензию, ОС, стоимость, доступ к файлам и сети, область действия и способ отключения. Приведите случай, когда он лишний.
 - **Экономия токенов.** Приложите [сопоставимые замеры](docs/usage.md). Время и размер текста укажите отдельно.
@@ -21,7 +21,8 @@
 
 - Стартовый запрос правьте в первом блоке `text` в [README.md](README.md) и [README.ru.md](README.ru.md). [Синхронизация](scripts/sync_prompts.py) переносит обе версии в HTML.
 - Для ручного выбора правьте `BRIEF` в скрипте синхронизации, для отдельных файлов REPORT — `report_only`.
-- Для таблицы `catalog` берите строку «Когда» из рецепта. Условия пропуска правьте в `SKIP` в [recipes.py](scripts/recipes.py). Синхронизация обновит [каталог на русском](recipes/README.ru.md) и [на английском](recipes/README.md).
+- Для таблицы `catalog` в каждом рецепте укажите `**Когда** — …` и `**Пропустить** — …`, в английской версии `**When** — …` и `**Skip** — …`. На каждое условие отведите одну строку без символа `|`.
+- Синхронизация обновит [русский](recipes/README.ru.md) и [английский](recipes/README.md) каталоги и создаст английские копии `skills/<name>/SKILL.md` для [других установщиков](docs/recipes.md#installers). Правьте исходники в `recipes/`.
 
 ## Проверки перед отправкой
 
@@ -64,7 +65,7 @@ git diff --check
 
 [Report a bug or suggest an idea](https://github.com/Antyhc/codex-fit/issues/new/choose). Show a small synthetic example and the expected outcome. Keep secrets, private paths, settings and logs private. For a tool, include its source, license, OS, cost, file and network access, scope, rollback and a case that should skip it. Back token savings with [matched runs](docs/usage.md#english).
 
-**Recipes.** Edit the pair together, for example [logs.md](recipes/logs.md) and [logs.en.md](recipes/logs.en.md). Keep each file within 25 lines. Share the same `name`, translate the `description` and cover when to use it, how to proceed, what to return and how to check the result. Add a Bad / Good pair. Check the folder name against the catalog in [recipes.py](scripts/recipes.py).
+**Recipes.** Edit the pair together, for example [logs.md](recipes/logs.md) and [logs.en.md](recipes/logs.en.md). Keep each file within 25 lines. Keep the same `name` and translate the `description`. Describe the task, steps and verification. Use a Bad / Good pair to show what to include in chat and what to omit. For a new skill, register its ID and name suffix in `NAMES` in [recipes.py](scripts/recipes.py) and update the [English](docs/recipes.en.md) and [Russian](docs/recipes.md) invocation tables.
 
 **If Codex changes**, check `codex --version` and local help against the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both START files together and keep them self-contained. For a prompt change, bump the version in both START titles and both main READMEs. Update the [history](CHANGELOG.md#english) and refresh both screenshots if the page changed.
 
@@ -72,7 +73,8 @@ git diff --check
 
 - Edit the first `text` block in [README.md](README.md) and [README.ru.md](README.ru.md). [Sync](scripts/sync_prompts.py) copies both starter prompts to HTML.
 - In the sync script, edit `BRIEF` for the manual picker and `report_only` for the standalone REPORT files.
-- The `catalog` table uses the When line from each recipe and the `SKIP` criteria in [recipes.py](scripts/recipes.py). Sync regenerates the [English](recipes/README.md) and [Russian](recipes/README.ru.md) catalogs.
+- For `catalog`, include `**When** — …` and `**Skip** — …` in each recipe, with `**Когда** — …` and `**Пропустить** — …` in Russian. Use one line per condition and omit the `|` character.
+- Sync regenerates the [English](recipes/README.md) and [Russian](recipes/README.ru.md) catalogs and English `skills/<name>/SKILL.md` copies for [other installers](docs/recipes.en.md#installers). Edit the sources in `recipes/`.
 
 **Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. Skip the first command for a read-only check. [GitHub Actions](.github/workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
 

@@ -2,6 +2,8 @@
 
 [English](recipes.en.md) · [На главную](../README.ru.md)
 
+В Codex Fit 17 навыков. Для подбора начните с чата. Если уже знаете, что нужно, [скрипт Codex Fit](#terminal) покажет план, после вашего подтверждения сохранит навыки на выбранном языке и даст команду отмены. Для английских копий есть и [другие способы](#installers).
+
 ## Начните в новом чате Codex
 
 1. Скопируйте [запрос из README](../README.ru.md#start) или [с сайта](https://codex-fit.aheadiguana64.chatgpt.site/#ru) в новый локальный чат. Сначала Codex должен только сравнить ваш профиль с [каталогом](../recipes/README.ru.md). Не отправляйте ключи или содержимое настроек.
@@ -42,9 +44,20 @@
 | [Перед коммитом](../recipes/precommit.md) | `precommit` | `$codex-fit-precommit` |
 | [Стектрейс](../recipes/trace.md) | `trace` | `$codex-fit-debug-stacktrace` |
 | [Покрытие изменения тестами](../recipes/coverage.md) | `coverage` | `$codex-fit-check-test-coverage` |
+| [Что меняет PR](../recipes/diff.md) | `diff` | `$codex-fit-explain-diff` |
+| [Неиспользуемый код](../recipes/unused.md) | `unused` | `$codex-fit-find-unused-code` |
+| [Безопасность правки](../recipes/secrets.md) | `secrets` | `$codex-fit-check-diff-safety` |
+| [Черновик CHANGELOG](../recipes/changelog.md) | `changelog` | `$codex-fit-draft-changelog` |
+| [Сообщение коммита](../recipes/commit.md) | `commit` | `$codex-fit-draft-commit` |
+| [Причина замедления](../recipes/perf.md) | `perf` | `$codex-fit-review-performance` |
+| [Почему упали тесты](../recipes/failed.md) | `failed` | `$codex-fit-triage-test-failures` |
+| [План обновления пакета](../recipes/deps.md) | `deps` | `$codex-fit-plan-dependency-update` |
+| [Сравнение JSON и XML](../recipes/config.md) | `config` | `$codex-fit-compare-configs` |
+| [Совместимость API](../recipes/api.md) | `api` | `$codex-fit-check-api-compatibility` |
 
 Codex может подобрать навык сам. Начиная с версии 0.176.0, [Codex CLI](https://developers.openai.com/codex/skills/) по умолчанию видит в начальном списке имена и пути без описаний. Если важен конкретный навык, вызовите его по имени.
 
+<a id="terminal"></a>
 ## Через терминал
 
 Распакуйте [ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) и откройте терминал в папке Codex Fit. Нужен Python 3.10+ без дополнительных пакетов. В Windows вместо `python3` используйте `py -3`.
@@ -55,7 +68,7 @@ Codex может подобрать навык сам. Начиная с вер�
 python3 -I -B scripts/recipes.py catalog --lang ru
 ```
 
-Выберите область и выполните `plan`. Команда ничего не записывает. Она покажет путь, вызов навыка и команды для сохранения и отмены. Вместо `logs` можно указать до трёх рецептов через пробел.
+Выберите область и выполните `plan`. Команда ничего не записывает. В плане видно, какие файлы появятся, что уже есть и как вызвать каждый навык. Для новых файлов скрипт покажет команды установки и отмены. Вместо `logs` можно указать до трёх рецептов через пробел.
 
 ### Все проекты
 
@@ -108,6 +121,37 @@ python3 -I -B scripts/recipes.py undo --lang ru --project "/path/to/project" log
 `enable` создаст новый `SKILL.md` и запись `.codex-fit.json` рядом. При совпадении скрипт пропустит существующую копию, при конфликте остановится.
 
 **Для отмены используйте команду из вывода `enable`.** В неё войдут только новые копии. `undo` проверит запись и целостность файлов. Для проекта подставьте тот же путь.
+
+<a id="installers"></a>
+## Другие способы установки
+
+Оба способа берут английский файл [`skills/<name>/SKILL.md`](../skills/codex-fit-analyze-logs/SKILL.md) из GitHub. Для русского текста используйте [скрипт](#terminal) с `--lang ru`. Выберите один способ. Команда `recipes.py undo` работает только с записями своего установщика.
+
+### Через npx
+
+Даже для просмотра списка `npx` может скачать и запустить [стороннюю программу skills](https://github.com/vercel-labs/skills). Сначала проверьте источник и требования к Node.js. Если доверяете программе, откройте терминал в корне нужного проекта и запросите список.
+
+```sh
+npx skills add Antyhc/codex-fit --list
+```
+
+Если выбрали разбор логов, установите только этот навык для Codex. Для всех проектов добавьте `-g`. Сверьте имя и область до запуска. В некоторых средах установка начинается сразу.
+
+```sh
+npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs -a codex
+```
+
+Перед удалением убедитесь, что именно эту копию вы установили через `npx` и с тех пор не меняли. Выполните `npx skills remove codex-fit-analyze-logs -a codex` в том же проекте. Если ставили с `-g`, добавьте его и при удалении.
+
+### Через $skill-installer в Codex
+
+Если в чате доступен [установщик OpenAI](https://github.com/openai/skills/blob/main/skills/.system/skill-installer/SKILL.md), отправьте запрос после выбора навыка и проверки его текста. Это уже установка в профиль.
+
+```text
+$skill-installer install https://github.com/Antyhc/codex-fit/tree/main/skills/codex-fit-analyze-logs
+```
+
+Сохраните путь и SHA-256 созданного файла. Установщик использует `$CODEX_HOME/skills/`, по умолчанию это `~/.codex/skills/`. Перезапустите Codex. Для отмены следуйте правилам ручного удаления ниже.
 
 ## Ручная установка и отмена
 

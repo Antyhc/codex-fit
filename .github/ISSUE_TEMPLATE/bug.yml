@@ -20,7 +20,7 @@ body:
     attributes:
       label: Версия Codex Fit / Codex Fit version
       description: См. низ страницы или раздел «Совместимость» в README. / See the page footer or Compatibility in the README.
-      placeholder: "v1.4.0"
+      placeholder: "v1.5.0"
   - type: dropdown
     id: scope
     attributes:

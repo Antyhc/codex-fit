@@ -22,7 +22,6 @@ function node(tag = "span") {
     },
     remove() {}
   };
-  nodes.push(item);
   return item;
 }
 
@@ -30,6 +29,7 @@ function node(tag = "span") {
 for (const [,id] of html.matchAll(/\bid="([^"]+)"/g)) elements[id] = node();
 for (const [,group,value] of html.matchAll(/<button class="(scope|mode|lang|view)" data-\1="([^"]+)"/g)) {
   const b = node("button");
+  nodes.push(b); // Only static button groups are queried. Do not retain detached previews.
   b.className = group;
   b.dataset[group] = value;
 }
@@ -96,8 +96,9 @@ for (const guide of Object.values(guides)) {
   languages[0].click();
   elements.openRecipes.click();
   assert(elements.welcomePage.hidden && !elements.toolTabs.hidden);
-  // Exercise all 63 sets of 1–3 recipes in two languages and two scopes.
-  const ids = ["logs","search","form","calls","precommit","trace","coverage"];
+  // Exercise all 833 sets of 1–3 recipes in two languages and two scopes.
+  const ids = ["logs","search","form","calls","precommit","trace","coverage",
+    "diff","unused","secrets","changelog","commit","perf","failed","deps","config","api"];
   const hash = s => require("node:crypto").createHash("sha256").update(s).digest("hex");
   const isOn = k => elements["pick-"+k]["aria-pressed"] === "true";
   assert(!elements.recipesHome.hidden && elements.quickStart.hidden && elements.setup.hidden);
@@ -114,9 +115,14 @@ for (const guide of Object.values(guides)) {
     assert(header.length < 240 && header.includes(en?"Report only":"Только отчёт"));
     for (const global of [true,false]) {
       elements[global?"recipeGlobal":"recipeProject"].click();
-      for(let bits=1;bits<(1<<ids.length);bits++) {
-        const picked=ids.filter((k,i)=>bits & (1<<i));
-        if(picked.length>3)continue;
+      function* selections(keys, picked=[]) {
+        for(const [i,key] of keys.entries()){
+          const next=[...picked,key];
+          yield next;
+          if(next.length<3)yield* selections(keys.slice(i+1),next);
+        }
+      }
+      for(const picked of selections(ids)) {
         picked.forEach(k=>elements["pick-"+k].click());
         const content=elements.recipeOut.value;
         assert(!elements.recipeCopy.disabled && content.startsWith(header+"\n\n"));
@@ -166,7 +172,7 @@ for (const guide of Object.values(guides)) {
       }
     }
   }
-  assert.equal(total,252);
+  assert.equal(total,3332);
   languages[0].click();
   elements["pick-logs"].click();
   elements["pick-trace"].click();elements["pick-coverage"].click();
@@ -639,5 +645,5 @@ for (const guide of Object.values(guides)) {
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("252 recipe plans, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
+  console.log("3332 recipe plans, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

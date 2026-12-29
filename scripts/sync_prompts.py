@@ -106,8 +106,8 @@ def read_recipes():
             path = ROOT / "recipes" / (key + suffix + ".md")
             raw = path.read_bytes().decode("utf-8")
             name, _ = INSTALLER["metadata"](key, raw)
-            labels = (("Когда", "Как", "В чат", "Проверка", "Плохо", "Хорошо") if lang == "ru"
-                      else ("When", "How", "Return", "Check", "Bad", "Good"))
+            labels = (("Когда", "Пропустить", "Как", "В чат", "Проверка", "Плохо", "Хорошо") if lang == "ru"
+                      else ("When", "Skip", "How", "Return", "Check", "Bad", "Good"))
             if (len(raw.splitlines()) > 25 or not raw.endswith("\n") or "\r" in raw
                     or "```" in raw or any(raw.count(f"**{label}**") != 1 for label in labels)
                     or any(not re.search(rf"^\*\*{label}\*\* — \S", raw, re.M) for label in labels[-2:])):
@@ -149,6 +149,22 @@ def render(text, reports=None):
             reports[ROOT / "recipes" / file] = INSTALLER["catalog"](lang)
     text = embed(text, "recipeBrief", BRIEF)
     skills = read_recipes()
+    if reports is not None:
+        # Keep a single discoverable name for third-party installers.
+        # The bilingual Markdown in recipes/ is the editable source.
+        folders = {pair["name"] for pair in skills.values()}
+        root = ROOT / "skills"
+        if root.is_symlink():
+            raise ValueError("The distribution root cannot be a link.")
+        if root.exists():
+            for folder in root.iterdir():
+                if folder.is_symlink() or folder.name not in folders or not folder.is_dir():
+                    raise ValueError(f"Unexpected distribution path: {folder.name}")
+                for item in folder.iterdir():
+                    if item.is_symlink() or item.name != "SKILL.md" or not item.is_file() or item.stat().st_nlink != 1:
+                        raise ValueError(f"Unexpected file in {folder.name}. Ship only SKILL.md.")
+        for pair in skills.values():
+            reports[root / pair["name"] / "SKILL.md"] = pair["en"]
     for prefix in ("pick-", "allow-", "allowWrap-", "name-", "allowName-"):
         ids = re.findall(rf'id="{prefix}([a-z0-9-]+)"', text)
         if sorted(ids) != sorted(skills):
@@ -174,14 +190,15 @@ def main():
     args = parser.parse_args()
     outputs = {}
     outputs[PAGE] = render(PAGE.read_text(encoding="utf-8"), outputs)
-    stale = [p for p, content in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != content]
+    stale = [p for p, content in outputs.items() if not p.exists() or p.read_bytes() != content.encode("utf-8")]
     if not stale:
-        print("README prompts, catalogs, reports, recipes and offline scripts match.")
+        print("README prompts, catalogs, reports, recipes, SKILL.md files and offline scripts match.")
     elif args.check:
-        names = ", ".join(p.name for p in stale)
+        names = ", ".join(p.relative_to(ROOT).as_posix() for p in stale)
         raise SystemExit(f"Out of sync: {names}. Run scripts/sync_prompts.py.")
     else:
         for path in stale:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(outputs[path], encoding="utf-8", newline="\n")
             print(f"Updated {path.name}.")
 

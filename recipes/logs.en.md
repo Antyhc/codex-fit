@@ -7,6 +7,8 @@ description: Use to summarize errors in a large log or JSONL file, count occurre
 
 **When** — you need error counts and locations.
 
+**Skip** — you need the cause of one crash from a stack trace.
+
 **How**
 1. Identify the error marker and code field from a sample. Ask if the format is unclear.
 2. Stream the local file line by line to the end. Parse each JSONL line as JSON.

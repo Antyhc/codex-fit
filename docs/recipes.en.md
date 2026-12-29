@@ -2,6 +2,8 @@
 
 [Русский](recipes.md) · [Home](../README.md)
 
+Codex Fit has 17 skills. Start in chat for suggestions. If you already know what you need, the [Codex Fit script](#terminal) previews the changes. Once you approve, it saves the skills in your chosen language and gives you an undo command. English copies also support [other installers](#installers).
+
 ## Start in a new Codex chat
 
 1. Paste the prompt from the [README](../README.md#start) or [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) into a new local chat. Codex should first compare your profile with the [catalog](../recipes/README.md) without making changes. Keep keys and configuration contents private.
@@ -42,9 +44,20 @@ Type the name starting with `$` in Codex chat, followed by your task. For exampl
 | [Before a commit](../recipes/precommit.en.md) | `precommit` | `$codex-fit-precommit` |
 | [Stack trace](../recipes/trace.en.md) | `trace` | `$codex-fit-debug-stacktrace` |
 | [Test coverage for a change](../recipes/coverage.en.md) | `coverage` | `$codex-fit-check-test-coverage` |
+| [Explain a diff or PR](../recipes/diff.en.md) | `diff` | `$codex-fit-explain-diff` |
+| [Unused code](../recipes/unused.en.md) | `unused` | `$codex-fit-find-unused-code` |
+| [Diff safety check](../recipes/secrets.en.md) | `secrets` | `$codex-fit-check-diff-safety` |
+| [Draft a changelog](../recipes/changelog.en.md) | `changelog` | `$codex-fit-draft-changelog` |
+| [Draft a commit message](../recipes/commit.en.md) | `commit` | `$codex-fit-draft-commit` |
+| [Performance review](../recipes/perf.en.md) | `perf` | `$codex-fit-review-performance` |
+| [Why tests failed](../recipes/failed.en.md) | `failed` | `$codex-fit-triage-test-failures` |
+| [Dependency upgrade plan](../recipes/deps.en.md) | `deps` | `$codex-fit-plan-dependency-update` |
+| [Compare JSON or XML](../recipes/config.en.md) | `config` | `$codex-fit-compare-configs` |
+| [API compatibility](../recipes/api.en.md) | `api` | `$codex-fit-check-api-compatibility` |
 
 Codex can choose skills automatically. Starting with 0.176.0, [Codex CLI](https://developers.openai.com/codex/skills/) lists names and paths without descriptions by default. If you need a specific skill, call it by name.
 
+<a id="terminal"></a>
 ## From a terminal
 
 Extract the [ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) and open a terminal in the Codex Fit folder. Use Python 3.10+ with no extra packages. On Windows, replace `python3` with `py -3`.
@@ -55,7 +68,7 @@ Run `catalog` to see when each recipe fits and when to skip it. This works offli
 python3 -I -B scripts/recipes.py catalog --lang en
 ```
 
-Choose a scope and run `plan`. It writes no files. It shows the path, how to call the skill and the commands to save and undo. Replace `logs` with up to three space-separated recipe keys.
+Choose a scope and run `plan`. It writes no files. The plan lists new and existing files, how to call each skill and the commands to install and undo new copies. Replace `logs` with up to three space-separated recipe keys.
 
 ### All projects
 
@@ -108,6 +121,37 @@ python3 -I -B scripts/recipes.py undo --lang en --project "/path/to/project" log
 `enable` creates a new `SKILL.md` with a `.codex-fit.json` receipt beside it. The script skips identical copies and stops on conflicts.
 
 **Use the undo command printed by `enable`.** It includes only new copies. `undo` checks the receipt and file integrity. For a project, supply the same path again.
+
+<a id="installers"></a>
+## Other installers
+
+Both options use the English [`skills/<name>/SKILL.md`](../skills/codex-fit-analyze-logs/SKILL.md) from GitHub. For Russian, use the [script](#terminal) with `--lang ru`. Pick one method. The `recipes.py undo` command only handles copies with its own receipt.
+
+### Using npx
+
+Even listing skills can make `npx` download and run the [third-party skills CLI](https://github.com/vercel-labs/skills). Check the source and Node.js requirements first. If you trust the CLI, open a terminal at the project root and list the available skills.
+
+```sh
+npx skills add Antyhc/codex-fit --list
+```
+
+If you chose log analysis, install just that skill for Codex. Add `-g` for all projects. Check the name and scope before running the command. Some environments install immediately.
+
+```sh
+npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs -a codex
+```
+
+Before removing a skill, check that you installed this copy with `npx` and it is unchanged. Run `npx skills remove codex-fit-analyze-logs -a codex` in the same project. If you installed with `-g`, use it for removal too.
+
+### Using $skill-installer in Codex
+
+If your chat has the [OpenAI installer](https://github.com/openai/skills/blob/main/skills/.system/skill-installer/SKILL.md), send this only after choosing the skill and reading its contents. This installs the skill in your profile.
+
+```text
+$skill-installer install https://github.com/Antyhc/codex-fit/tree/main/skills/codex-fit-analyze-logs
+```
+
+Record the new file’s path and SHA-256 hash. The installer uses `$CODEX_HOME/skills/`, usually `~/.codex/skills/`. Restart Codex. For undo, follow the manual removal steps below.
 
 ## Manual copy and undo without a script
 
