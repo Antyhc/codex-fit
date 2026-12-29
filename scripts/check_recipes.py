@@ -79,7 +79,10 @@ def windows_home(opt_in):
     if (os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_OS") != "Windows"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
         raise CheckError("disposable_runner_required")
-    profile = Path.home()
+    try:
+        profile = Path.home()
+    except RuntimeError:
+        raise CheckError("unknown_runner_profile") from None
     if not profile.is_absolute() or os.path.lexists(profile / ".agents"):
         raise CheckError("disposable_profile_not_empty")
     return profile

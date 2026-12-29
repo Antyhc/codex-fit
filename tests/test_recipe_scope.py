@@ -42,8 +42,13 @@ class RecipeScopeTests(unittest.TestCase):
         with patch.dict(probe.os.environ, env, clear=True):
             with self.assertRaises(probe.CheckError):
                 probe.windows_home(False)
-            with patch.object(probe.os.path, "lexists", return_value=True), self.assertRaises(probe.CheckError):
+            with patch.object(Path, "home", side_effect=RuntimeError), self.assertRaisesRegex(
+                    probe.CheckError, "unknown_runner_profile"):
                 probe.windows_home(True)
+            with patch.object(Path, "home", return_value=Path(__file__).resolve().parent):
+                with patch.object(probe.os.path, "lexists", return_value=True), self.assertRaisesRegex(
+                        probe.CheckError, "disposable_profile_not_empty"):
+                    probe.windows_home(True)
             for key in env:
                 with patch.dict(probe.os.environ, {key: ""}), self.assertRaises(probe.CheckError):
                     probe.windows_home(True)
