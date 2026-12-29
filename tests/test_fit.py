@@ -162,6 +162,9 @@ class FitTests(unittest.TestCase):
     def test_broken_embedding_fails_closed(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         for broken in (page.replace("const base = ", "const missing = "),
+                       page.replace('id="pick-trace"', 'id="pick-search"'),
+                       page.replace('id="allow-coverage"', 'id="unlisted"'),
+                       page.replace("const recipeBrief = ", "const wrongBrief = "),
                        page.replace("// END FIT USAGE", "// END MISSING"),
                        page.replace("// END FIT MAINTENANCE", "// END MISSING"),
                        page + '\n// BEGIN FIT MAINTENANCE\n',

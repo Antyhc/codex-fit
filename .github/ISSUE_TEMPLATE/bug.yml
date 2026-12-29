@@ -20,7 +20,7 @@ body:
     attributes:
       label: Версия Codex Fit / Codex Fit version
       description: См. начало START или полный запрос. / See the START title or the full prompt.
-      placeholder: "v1.2.0"
+      placeholder: "v1.3.0"
   - type: dropdown
     id: scope
     attributes:

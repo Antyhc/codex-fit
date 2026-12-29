@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.3.0 · 29 декабря 2026
+
+- [Семь рецептов](README.ru.md#recipes) теперь показывают, что лучше вернуть в чат и какие подробности пропустить. Добавлены разбор стектрейса и проверка тестов для конкретной правки.
+- [На первом экране](README.ru.md#start) видны имя навыка и путь к файлу. Первый запрос просит короткий план. После проверки можно сохранить выбранные навыки во всех проектах или в одном.
+- [Команда `plan`](docs/recipes.md) показывает, какие файлы появятся, как вызвать навык и как его убрать.
+
 ## v1.2.0 · 29 декабря 2026
 
 - [Выберите 1–3 процедуры](README.ru.md#start) для разбора логов, поиска по коду, проверки формы, поиска вызовов или проверки перед коммитом. Можно добавить описание своей задачи.
@@ -79,6 +85,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.3.0 · December 29, 2026
+
+- [Seven recipes](README.md#recipes) show what to include in chat and what to leave out. New recipes cover stack traces and tests for a specific change.
+- [The first screen](README.md#start) previews the skill name and file path. The first prompt requests a short plan. After review, save selected skills for all projects or one.
+- [The `plan` command](docs/recipes.en.md) shows which files will be created, how to call each skill and how to undo setup.
+
 ## v1.2.0 · December 29, 2026
 
 - [Pick 1–3 recipes](README.md#start) for log analysis, code search, form testing, finding call sites or reviewing staged changes. Add a task description if you like.

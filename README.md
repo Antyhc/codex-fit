@@ -1,22 +1,26 @@
 # Codex Fit
 
-**🌐 [Читать на русском](README.ru.md)**　·　[Quick start](#start)　·　[Use offline](#offline)
+**🌐 [Читать на русском](README.ru.md)**　·　[Quick start](#start)　·　[All recipes](#recipes)　·　[Use offline](#offline)
 
-**Codex Fit is a collection of ready-to-use recipes for Codex. Setup is optional.** For example, Codex can scan a log and return just the error counts and line numbers. No need to write your own `AGENTS.md` rules.
+**Pick recipes, review a plan and save the skills you want across all your projects.** For example, Codex can scan a log and return just error codes, counts and line numbers. No `AGENTS.md` edits required.
 
-[![Build a prompt in Codex Fit · Choose 1–3 of 5 ready-to-use recipes](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
-
-> **Read the plan first.** Codex can miss a step. If it immediately asks to edit files or install something, decline the request.
+[![7 ready-to-use Codex skills](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
 
 <a id="start"></a>
 <a id="builder"></a>
 ## Quick start
 
-1. [Open Codex Fit](https://codex-fit.aheadiguana64.chatgpt.site/#en). Log analysis is already selected. Pick 1–3 recipes and optionally describe your task.
-2. Choose **All projects** or **One project** and select **Copy prompt**.
-3. In the Codex app or Codex CLI, open an empty folder to check your profile or the project folder to check one project. Send the prompt in a new local chat.
+1. **Pick 1–3 recipes** in [Codex Fit](https://codex-fit.aheadiguana64.chatgpt.site/#en). Log analysis is preselected. Keep **All projects** or choose **One project**, then select **Copy prompt**.
+2. **Get a plan.** In Codex, open an empty folder for your profile or the project folder for one project. Paste the prompt into a new local chat. Codex will suggest what to add and how to check it.
+3. **Save as skills.** Select **Choose skills**, check the ones you want and review the destination. If you approve creating the files, select **Copy the follow-up** and send it in **the same chat**.
 
-In **Report only** mode, Codex checks what already works, suggests recipes to add and explains how to test them. There’s no need to install Codex Fit. Sending the prompt uses your Codex allowance.
+> Codex can miss a step. Decline any request to make changes before you’ve reviewed the plan.
+
+To test log analysis, try `$codex-fit-analyze-logs Find frequent errors in app.log` in a new chat. Codex may also select the skill automatically.
+
+Codex Fit needs no installation. Sending prompts uses your Codex allowance.
+
+[Where skills go and how to verify or remove them](docs/recipes.en.md)
 
 <a id="dialogue"></a>
 ### Sample plan
@@ -24,32 +28,31 @@ In **Report only** mode, Codex checks what already works, suggests recipes to ad
 ![Add log analysis to your profile. The chat shows only a summary — E_IO twice on lines 1 and 3, E_NET once on line 2.](assets/plan-en.svg)
 
 <details>
-<summary>See the first screen of Codex Fit</summary>
+<summary>See how to choose recipes and where to save skills</summary>
 
-![Recipe picker with log analysis selected.](assets/start-en.webp)
+![Log analysis is selected. The skill preview shows its invocation and file path.](assets/start-en.webp)
 
 </details>
 
-## Reuse recipes in future chats
-
-1. Return to Codex Fit and expand **Got a plan? Save recipes in Codex**.
-2. Select only the recipes you want to keep. Open **Review the follow-up** and check the destination folder.
-3. If you approve creating the files, select **Copy the follow-up** and send it in **the same chat**. Keep the undo instructions.
-
-Codex saves recipes as skills in `~/.agents/skills/` for all projects or `.agents/skills/` inside one project. Codex may pick a skill automatically in a new chat. If it misses one, ask for it by name, such as `$codex-fit-analyze-logs`.
-
-[Verify, save via the command line or undo](docs/recipes.en.md) · [Advanced settings](https://codex-fit.aheadiguana64.chatgpt.site/#en-advanced)
-
 <a id="recipes"></a>
-## Five ready-to-use recipes
+## Seven ready-to-use recipes
 
 For a one-off task, copy the recipe text directly into your chat.
 
-- [Analyze logs](recipes/logs.en.md) — error counts by code and the first few matching line numbers.
+- [Analyze logs](recipes/logs.en.md) — error codes, counts and line numbers.
 - [Search code](recipes/search.en.md) — when to use `git grep` or `rg`.
 - [Test a form](recipes/form.en.md) — submit, handle errors and cancel using test data.
 - [Find call sites](recipes/calls.en.md) — where a function or method is actually called.
 - [Review staged changes](recipes/precommit.en.md) — catch unintended files before a commit.
+- [Read a stack trace](recipes/trace.en.md) — locate the error and test a likely cause.
+- [Check test coverage](recipes/coverage.en.md) — see which changes have tests and what still needs checking.
+
+## Why skills instead of AGENTS.md
+
+- Keep rules that apply to every task in `AGENTS.md`.
+- Codex starts with a list of skills and reads the full `SKILL.md` when it picks a skill.
+- Everyday chats use fewer tokens for instructions because they skip the full text of unused recipes.
+- Total usage depends on the task. [How Codex skills work](https://developers.openai.com/codex/skills/)
 
 <a id="faq"></a>
 ## FAQ
@@ -59,7 +62,7 @@ For a one-off task, copy the recipe text directly into your chat.
 <details>
 <summary><strong>Should I choose my profile or a project?</strong></summary>
 
-Pick **All projects** for tasks you repeat across projects on this computer. Choose **One project** for rules specific to a repository. For two separate plans, open [profile setup](https://codex-fit.aheadiguana64.chatgpt.site/#en-profile) and select **Profile and project**.
+Pick **All projects** to save skills in `~/.agents/skills/`. Choose **One project** for `.agents/skills/` under the repository root. For two separate plans, open [profile setup](https://codex-fit.aheadiguana64.chatgpt.site/#en-profile) and select **Profile and project**.
 
 </details>
 
@@ -140,7 +143,7 @@ Download [Codex-Fit.html](Codex-Fit.html) with **Download raw file** and double-
 <details>
 <summary>Or build a prompt by hand</summary>
 
-Pick one option below. In the same message, paste the text of [REPORT.en.md](REPORT.en.md) and 1–3 [recipes from the list](#recipes). The URL in each prompt identifies the source. There’s no need to open it.
+Pick one option below. Include 1–3 [recipes](#recipes) in the same message. See [REPORT.en.md](REPORT.en.md) for the standalone guide.
 
 **For your profile**, open an empty folder. Replace the line about logs with your task.
 
@@ -148,7 +151,7 @@ Pick one option below. In the same message, paste the text of [REPORT.en.md](REP
 Global mode. Report only.
 I often look for errors in large logs.
 Evaluate the attached recipes for my profile. Stay out of my projects.
-Use the attached text. Ask me to paste it if missing. Stay offline.
+Ask for missing recipes. No writes, network or execution. Give a plan and stop.
 Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 ```
 
@@ -157,7 +160,7 @@ Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 ```text
 Project only mode. Report only.
 Evaluate the attached recipes for this project. Leave my profile and other projects alone.
-Use the attached text. Ask me to paste it if missing. Stay offline.
+Ask for missing recipes. No writes, network or execution. Give a plan and stop.
 Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 ```
 
@@ -166,7 +169,7 @@ Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 ```text
 Both mode. Report only.
 Evaluate the attached recipes separately for my profile and this project. Avoid duplicates.
-Use the attached text. Ask me to paste it if missing. Stay offline.
+Ask for missing recipes. No writes, network or execution. Give a plan and stop.
 Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 ```
 
@@ -182,13 +185,13 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v1.2.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.3.0</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 
 [Verification results](docs/verification.md#english) · [Full guide](START.en.md) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
-[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://learn.chatgpt.com/docs/build-skills) · [MCP](https://learn.chatgpt.com/docs/extend/mcp) · [Changelog](https://learn.chatgpt.com/docs/changelog)
+[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://developers.openai.com/codex/skills/) · [MCP](https://learn.chatgpt.com/docs/extend/mcp) · [Changelog](https://learn.chatgpt.com/docs/changelog)
 
 </details>
 

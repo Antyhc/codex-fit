@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import shutil
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,9 @@ class RecipeCommands(unittest.TestCase):
                                 cwd=self.root, env=self.env, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, code, result.stderr)
         self.assertNotIn(str(self.root).encode(), result.stdout + result.stderr)
+        self.assertNotIn(self.home.name.encode(), result.stdout + result.stderr)
+        self.assertNotIn(self.project.name.encode(), result.stdout + result.stderr)
+        return (result.stderr if code else result.stdout).decode("utf-8")
 
     def test_scopes_and_idempotence(self):
         self.call("plan", "logs", "search", "form")
@@ -83,3 +87,46 @@ class RecipeCommands(unittest.TestCase):
             self.skipTest("Symlinks not available on this runner")
         self.call("enable", "logs", code=1)
         self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_plan_paths_commands_and_invocation(self):
+        plan = self.call("plan", "logs", "trace")
+        self.assertIn("План без записи", plan)
+        self.assertIn("Будет создан · ~/.agents/skills/codex-fit-analyze-logs/SKILL.md", plan)
+        self.assertIn("$codex-fit-analyze-logs", plan)
+        self.assertIn("$codex-fit-debug-stacktrace", plan)
+        self.assertIn(".codex-fit.json", plan)
+        for action in ("enable", "undo"):
+            self.assertIn(f"scripts/recipes.py {action} --lang ru --global logs trace", plan)
+        self.assertEqual(list(self.home.iterdir()), [])
+        local = self.call("plan", "coverage", project=True, lang="en")
+        self.assertIn("Will create · <project>/.agents/skills/codex-fit-check-test-coverage/SKILL.md", local)
+        self.assertIn('undo --lang en --project "<project path>" coverage', local)
+        self.assertNotIn("--global", local)
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_undo_instructions_only_cover_new_copies(self):
+        self.call("enable", "logs")
+        for action in ("plan", "enable"):
+            output = self.call(action, "logs", "form")
+            self.assertIn("Уже есть", output)
+            self.assertIn("$codex-fit-test-form", output)
+            self.assertIn("undo --lang ru --global form", output)
+            self.assertNotIn("--global logs", output)
+        self.assertNotIn(" undo ", self.call("plan", "logs"))
+        self.assertIn("codex-fit-analyze-logs", self.call("enable", "logs", lang="en", code=1))
+
+    def test_all_skill_names_and_bilingual_headers(self):
+        script = runpy.run_path(str(SCRIPT))
+        names, metadata = script["NAMES"], script["metadata"]
+        self.assertEqual(len(set(names.values())), len(names))
+        for key, suffix in names.items():
+            for language in ("", ".en"):
+                raw = (ROOT / "recipes" / (key + language + ".md")).read_text(encoding="utf-8")
+                name, description = metadata(key, raw)
+                self.assertEqual(name, "codex-fit-" + suffix)
+                self.assertTrue(description)
+        for invalid in ("", " ", "true", "- list", "value: field", "summary # part", "x\nname: duplicate"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                metadata("logs", f"---\nname: codex-fit-analyze-logs\ndescription: {invalid}\n---\n\n# Logs")
+        with self.assertRaises(ValueError):
+            metadata("form", (ROOT / "recipes/logs.md").read_text(encoding="utf-8"))

@@ -110,7 +110,7 @@ def verify(root, report, hosted_windows=False):
     python = [sys.executable, "-I", "-B"]
     guard = "import sys,pathlib; sys.exit(not pathlib.Path.home().samefile(sys.argv[1]))"
     scope["invoke"]([*python, "-c", guard, str(home)], root, env, "home")
-    targets = {home: ["logs", "search"], a: ["form"], b: ["calls", "precommit"]}
+    targets = {home: ["logs", "search", "trace"], a: ["form", "coverage"], b: ["calls", "precommit"]}
 
     def run(action, lang):
         report["stage"] = action + "_" + lang

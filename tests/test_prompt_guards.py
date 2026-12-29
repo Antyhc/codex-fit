@@ -44,7 +44,7 @@ class PromptGuards(unittest.TestCase):
             (root / "scripts").mkdir()
             shutil.copytree(ROOT / "recipes", root / "recipes")
             for path in ("START.md", "START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
-                         "scripts/usage.cjs", "scripts/maintenance.cjs"):
+                         "scripts/usage.cjs", "scripts/maintenance.cjs", "scripts/recipes.py"):
                 shutil.copyfile(ROOT / path, root / path)
             command = [sys.executable, "-I", "-B", "scripts/sync_prompts.py"]
             subprocess.run(command, cwd=root, capture_output=True, check=True)
@@ -66,12 +66,35 @@ class PromptGuards(unittest.TestCase):
             sample = root / "recipes" / "form.en.md"
             good = sample.read_text(encoding="utf-8")
             with patch.object(sync_prompts, "ROOT", root):
-                self.assertEqual(len(sync_prompts.read_recipes()), 5)
+                self.assertEqual(len(sync_prompts.read_recipes()), 7)
                 for bad in (good.replace("test-form", "new-name"), good.replace("**Check**", ""),
-                            good + "extra\\n" * 25, good + "```\\n"):
+                            good.replace("**Bad**", ""), good.replace("**Good**", ""),
+                            good.replace("description: ", "description: key: "),
+                            good.replace("\n", "\r\n"), good + "extra\n" * 25, good + "\x60\x60\x60\n"):
                     sample.write_text(bad, encoding="utf-8")
                     with self.assertRaises(ValueError):
                         sync_prompts.read_recipes()
                 sample.unlink()
                 with self.assertRaises(FileNotFoundError):
                     sync_prompts.read_recipes()
+
+    def test_short_picker_is_independent_of_standalone_guides(self):
+        for lang, suffix in (("ru", ""), ("en", ".en")):
+            brief = sync_prompts.BRIEF[lang]
+            self.assertLessEqual(len(brief), 240)
+            self.assertEqual(re.findall(r"^## (\d+)\.", brief, re.M), ["1", "2", "3"])
+            self.assertIn("Без запуска" if lang == "ru" else "No recipe execution", brief)
+            self.assertIn("Остановись" if lang == "ru" else "Stop there", brief)
+            for source in ("START", "REPORT"):
+                self.assertNotIn(brief, (ROOT / f"{source}{suffix}.md").read_text(encoding="utf-8"))
+
+    def test_catalog_matches_every_skill_folder_and_language(self):
+        pairs = sync_prompts.read_recipes()
+        self.assertEqual({name + ext for name in pairs for ext in (".md", ".en.md")},
+                         {path.name for path in (ROOT / "recipes").glob("*.md")})
+        for key, pair in pairs.items():
+            name = "codex-fit-" + sync_prompts.INSTALLER["NAMES"][key]
+            self.assertEqual(pair["name"], name)
+            for lang in ("ru", "en"):
+                self.assertIn(f"\nname: {name}\ndescription: ", pair[lang])
+                self.assertLessEqual(len(pair[lang].splitlines()), 25)

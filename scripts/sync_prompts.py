@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "Codex-Fit.html"
@@ -55,25 +56,44 @@ def report_only(guide, file):
 """
 
 
-RECIPES = ("logs", "search", "form", "calls", "precommit")
+# The picker needs only a short plan. The standalone REPORT files remain
+# available separately for manual use and never supply the picker's text.
+BRIEF = {
+    "ru": """Только отчёт. Без запуска процедур, правок, установок, сети и секретов.
+## 1. Подтверди область и проверь, что уже есть.
+## 2. Предложи нужные навыки без дублей.
+## 3. Дай короткий план с проверкой. Остановись.""",
+    "en": """Report only. No recipe execution, writes, installs, network or secrets.
+## 1. Confirm scope and check what exists.
+## 2. Recommend useful skills without duplicates.
+## 3. Give a short plan with a check. Stop there.""",
+}
+
+# Share the installer's names and frontmatter rules, also under python -I.
+INSTALLER = runpy.run_path(str(ROOT / "scripts" / "recipes.py"))
+RECIPES = tuple(INSTALLER["NAMES"])
 
 
 def read_recipes():
     """Only distribute complete, paired instruction files with predictable skill names."""
     result = {}
     seen = set()
+    known = {key + ext for key in RECIPES for ext in (".md", ".en.md")}
+    extra = {p.name for p in (ROOT / "recipes").glob("*.md")} - known
+    if extra:
+        raise ValueError(f"Unregistered recipes: {sorted(extra)}")
     for key in RECIPES:
         pair = {}
         for lang, suffix in (("ru", ""), ("en", ".en")):
             path = ROOT / "recipes" / (key + suffix + ".md")
-            raw = path.read_text(encoding="utf-8")
-            labels = (("Когда", "Как", "В чат", "Проверка") if lang == "ru"
-                      else ("When", "How", "Return", "Check"))
-            meta = re.match(r"---\nname: (codex-fit-[a-z0-9-]+)\ndescription: [^\n]+\n---\n\n# ([^\n]+)\n", raw)
-            if (not meta or len(raw.splitlines()) > 25 or not raw.endswith("\n")
-                    or "```" in raw or any(f"**{label}**" not in raw for label in labels)):
-                raise ValueError(f"{path.name}: malformed recipe or longer than 25 lines.")
-            name = meta.group(1)
+            raw = path.read_bytes().decode("utf-8")
+            name, _ = INSTALLER["metadata"](key, raw)
+            labels = (("Когда", "Как", "В чат", "Проверка", "Плохо", "Хорошо") if lang == "ru"
+                      else ("When", "How", "Return", "Check", "Bad", "Good"))
+            if (len(raw.splitlines()) > 25 or not raw.endswith("\n") or "\r" in raw
+                    or "```" in raw or any(raw.count(f"**{label}**") != 1 for label in labels)
+                    or any(not re.search(rf"^\*\*{label}\*\* — \S", raw, re.M) for label in labels[-2:])):
+                raise ValueError(f"{path.name}: incomplete recipe, unsafe markup or more than 25 lines.")
             if name in seen or name != pair.setdefault("name", name):
                 raise ValueError(f"{path.name}: duplicate or mismatched skill name.")
             pair[lang] = raw
@@ -95,7 +115,6 @@ def embed(text, name, data):
 
 def render(text, reports=None):
     version = None
-    short = {}
     for name, file in (("base", "START.md"), ("englishBase", "START.en.md")):
         guide = (ROOT / file).read_text(encoding="utf-8")
         heading = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide)
@@ -105,10 +124,14 @@ def render(text, reports=None):
         report = report_only(guide, file)
         if reports is not None:
             reports[ROOT / file.replace("START", "REPORT")] = report
-        short["ru" if name == "base" else "en"] = report
         text = embed(text, name, guide)
-    text = embed(text, "recipeBrief", short)
-    text = embed(text, "recipeFiles", read_recipes())
+    text = embed(text, "recipeBrief", BRIEF)
+    skills = read_recipes()
+    for prefix in ("pick-", "allow-", "allowWrap-", "name-", "allowName-"):
+        ids = re.findall(rf'id="{prefix}([a-z0-9-]+)"', text)
+        if sorted(ids) != sorted(skills):
+            raise ValueError(f"Recipe controls do not match the catalog: {prefix}")
+    text = embed(text, "recipeFiles", skills)
     for name in ("usage", "maintenance"):
         engine = (ROOT / f"scripts/{name}.cjs").read_text(encoding="utf-8").rstrip()
         start, end = f"// BEGIN FIT {name.upper()}", f"// END FIT {name.upper()}"
@@ -131,7 +154,7 @@ def main():
     outputs[PAGE] = render(PAGE.read_text(encoding="utf-8"), outputs)
     stale = [p for p, content in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != content]
     if not stale:
-        print("Both reports, recipe files, embedded prompts and offline scripts match.")
+        print("Both reports, skill files, short plans and offline scripts match.")
     elif args.check:
         names = ", ".join(p.name for p in stale)
         raise SystemExit(f"Out of sync: {names}. Run scripts/sync_prompts.py.")

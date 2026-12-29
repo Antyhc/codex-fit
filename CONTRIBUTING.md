@@ -4,7 +4,7 @@
 
 [Сообщите об ошибке](https://github.com/Antyhc/codex-fit/issues/new?template=bug.yml) или [предложите идею](https://github.com/Antyhc/codex-fit/issues/new?template=idea.yml). Покажите на вымышленном примере, что вы сделали и какой результат ожидали. Оставьте ключи, частные пути, настройки и журналы у себя.
 
-- **Процедура.** Правьте обе версии вместе, например [logs.md](recipes/logs.md) и [logs.en.md](recipes/logs.en.md). До 25 строк на язык. Сохраните общее имя `name`, переведите `description`. Укажите, когда применять процедуру, что делать, что вернуть в чат и как проверить результат.
+- **Процедура.** Правьте обе версии вместе, например [logs.md](recipes/logs.md) и [logs.en.md](recipes/logs.en.md). До 25 строк на язык. Сохраните общее имя `name`, переведите `description`. Укажите, когда применять процедуру, что делать, что вернуть в чат и как проверить результат. Завершите парой «Плохо / Хорошо». Сверьте имя папки с каталогом в [recipes.py](scripts/recipes.py).
 - **Текст и интерфейс.** Начните с [правил оформления](docs/design.md). Покажите, на каком шаге человек терялся и что поможет ему продолжить.
 - **Новый инструмент.** Укажите источник, лицензию, ОС, стоимость, доступ к файлам и сети, область действия и способ отключения. Приведите случай, когда он лишний.
 - **Экономия токенов.** Приложите [сопоставимые замеры](docs/usage.md). Время и размер текста укажите отдельно.
@@ -14,7 +14,7 @@
 
 1. Сверьте `codex --version` и локальную справку с [журналом обновлений](https://learn.chatgpt.com/docs/changelog) и нужным разделом документации — [правила](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [настройки](https://learn.chatgpt.com/docs/config-file/config-basic), [навыки](https://learn.chatgpt.com/docs/build-skills) или [MCP](https://developers.openai.com/codex/mcp/).
 2. Исправьте [START.md](START.md) и [START.en.md](START.en.md) вместе. Оставьте пять шагов, выбор области, возможность отказаться и откат. Подробности об отдельных программах лучше хранить в [каталоге](docs/tools.md). Оба запроса должны работать без него.
-3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md). С версии 1.2.0 короткие REPORT.md и REPORT.en.md собираются из начала START и шаблонов `report_only` в [sync_prompts.py](scripts/sync_prompts.py). Правьте эти исходники. Первая команда ниже пересобирает оба отчёта и встраивает их вместе с процедурами, START и локальными скриптами в HTML.
+3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](CHANGELOG.md). В [sync_prompts.py](scripts/sync_prompts.py) правьте `BRIEF` для первого запроса и `report_only` для отдельных файлов REPORT. Синхронизация создаёт оба REPORT, а в HTML встраивает короткий запрос, рецепты, START и локальные скрипты.
 4. Обновляйте [результаты проверки клиента](docs/verification.md#results) только после запуска в указанной среде. Для изменений интерфейса обновите снимки экрана на обоих языках. Скройте адресную строку и личные данные.
 
 ## Проверки перед отправкой
@@ -58,11 +58,11 @@ git diff --check
 
 [Report a bug or suggest an idea](https://github.com/Antyhc/codex-fit/issues/new/choose). Show a small synthetic example and the expected outcome. Keep secrets, private paths, settings and logs private. For a tool, include its source, license, OS, cost, file and network access, scope, rollback and a case that should skip it. Back token savings with [matched runs](docs/usage.md#english).
 
-**Recipes.** Edit the pair together, for example [logs.md](recipes/logs.md) and [logs.en.md](recipes/logs.en.md). Keep each file within 25 lines. Share the same `name`, translate the `description` and cover when to use it, how to proceed, what to return and how to check the result.
+**Recipes.** Edit the pair together, for example [logs.md](recipes/logs.md) and [logs.en.md](recipes/logs.en.md). Keep each file within 25 lines. Share the same `name`, translate the `description` and cover when to use it, how to proceed, what to return and how to check the result. Add a Bad / Good pair. Check the folder name against the catalog in [recipes.py](scripts/recipes.py).
 
 **If Codex changes**, check `codex --version` and local help against the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both START files together and keep them self-contained. For a prompt change, bump the version in both START titles and both main READMEs. Update the [history](CHANGELOG.md#english) and refresh both screenshots if the page changed.
 
-**Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. Since v1.2.0, the first command generates REPORT.md and REPORT.en.md from the START introductions and the `report_only` templates in [sync_prompts.py](scripts/sync_prompts.py). Edit those sources. The same command embeds both reports, recipes, START guides and local scripts in HTML. Skip it for a read-only check. [GitHub Actions](.github/workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
+**Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. In [sync_prompts.py](scripts/sync_prompts.py) edit `BRIEF` for the first prompt and `report_only` for the standalone REPORT files. The first command generates both REPORT files and embeds the short request, recipes, START guides and local scripts in HTML. Skip it for a read-only check. [GitHub Actions](.github/workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
 
 **Pick checks for your change.**
 

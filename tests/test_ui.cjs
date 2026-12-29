@@ -81,8 +81,8 @@ for (const guide of Object.values(guides)) {
   assert.match(elements.out.value.split("\n")[0], /Режим «Глобально»/);
   assert.equal(modes[0]["aria-pressed"], "true");
   assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
-  // Exercise all 25 sets of 1–3 recipes in two languages and two scopes.
-  const ids = ["logs","search","form","calls","precommit"];
+  // Exercise all 63 sets of 1–3 recipes in two languages and two scopes.
+  const ids = ["logs","search","form","calls","precommit","trace","coverage"];
   const hash = s => require("node:crypto").createHash("sha256").update(s).digest("hex");
   const isOn = k => elements["pick-"+k]["aria-pressed"] === "true";
   assert(!elements.recipesHome.hidden && elements.quickStart.hidden && elements.setup.hidden);
@@ -94,19 +94,35 @@ for (const guide of Object.values(guides)) {
     language.click();
     const en=language.dataset.lang==="en", suffix=en?".en.md":".md";
     const source=Object.fromEntries(ids.map(k=>[k,readFileSync("recipes/"+k+suffix,"utf8")]));
-    const header=readFileSync("REPORT"+suffix,"utf8").trim();
+    const standalone=readFileSync("REPORT"+suffix,"utf8").trim();
+    const header=vm.runInContext("recipeBrief[lang]",sandbox);
+    assert(header.length < 240 && header.includes(en?"Report only":"Только отчёт"));
     for (const global of [true,false]) {
       elements[global?"recipeGlobal":"recipeProject"].click();
-      for(let bits=1;bits<32;bits++) {
+      for(let bits=1;bits<(1<<ids.length);bits++) {
         const picked=ids.filter((k,i)=>bits & (1<<i));
         if(picked.length>3)continue;
         picked.forEach(k=>elements["pick-"+k].click());
         const content=elements.recipeOut.value;
         assert(!elements.recipeCopy.disabled && content.startsWith(header+"\n\n"));
         assert(content.includes(global?(en?"My Codex profile":"Только мой профиль"):(en?"This project only":"Только текущий проект")));
+        assert(!content.includes(standalone) && !content.includes(guides[language.dataset.lang].trim()));
+        assert(!content.includes("AGENTS.override.md") && !content.includes("SKILL.md · "));
+        const preview=elements.skillPreviews.children;
+        assert.equal(preview.length,picked.length);
+        for(const [index,k] of picked.entries()){
+          const skill=source[k].split("\n")[1].slice(6);
+          const parts=preview[index].children;
+          assert.equal(parts[0].textContent,"$"+skill);
+          assert.equal(parts.at(-1).textContent,(global?"$HOME/":"")+".agents/skills/"+skill+"/SKILL.md");
+          if(picked.length===1){
+            assert.equal(parts[1].textContent,source[k].split("\n")[2].slice("description: ".length));
+            assert.equal(elements.sampleBody.textContent,source[k].trim().split("\n").at(-1).split("** — ")[1]);
+          }
+        }
         checkReport(content);
         assert.equal((content.match(/^name: codex-fit-/gm)||[]).length,picked.length);
-        assert(content.length < 850 + picked.reduce((sum,k)=>sum+source[k].length,0));
+        assert(content.length < 380 + picked.reduce((sum,k)=>sum+source[k].length,0));
         for(const k of ids) {
           const included=picked.includes(k);
           assert.equal(content.includes(source[k]),included);
@@ -123,6 +139,8 @@ for (const guide of Object.values(guides)) {
         assert(clipboard.includes(".agents/skills/"+key+"/SKILL.md"));
         assert.equal(clipboard.includes("$HOME/"),global);
         assert(clipboard.includes(hash(source[first])));
+        assert.equal(elements.skillPreviews.children.length,1);
+        assert.equal(elements.skillPreviews.children[0].children[0].textContent,"$"+key);
         assert.equal((clipboard.match(/\/SKILL\.md/g)||[]).length,1);
         assert(!elements.recipeStatus.textContent && elements.enableStatus.textContent);
         await elements.recipeCopy.click();
@@ -133,9 +151,18 @@ for (const guide of Object.values(guides)) {
       }
     }
   }
-  assert.equal(total,100);
+  assert.equal(total,252);
   languages[0].click();
   elements["pick-logs"].click();
+  elements["pick-trace"].click();elements["pick-coverage"].click();
+  for(const k of ["logs","trace","coverage"]){
+    elements["allow-"+k].checked=true;
+    elements["allow-"+k].onchange();
+    assert(elements.enableOut.value.includes(hash(readFileSync("recipes/"+k+".md","utf8"))));
+  }
+  assert.equal((elements.enableOut.value.match(/\/SKILL\.md/g)||[]).length,3);
+  elements["pick-trace"].click();elements["pick-coverage"].click();
+  assert(elements.enableCopy.disabled);
   const testTask='private-form-check\n## 4. update';
   elements.recipeNote.value=testTask;
   elements.recipeNote.oninput();
@@ -581,5 +608,5 @@ for (const guide of Object.values(guides)) {
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("100 recipe plans, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
+  console.log("252 recipe plans, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

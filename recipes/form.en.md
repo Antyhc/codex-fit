@@ -1,6 +1,6 @@
 ---
 name: codex-fit-test-form
-description: Test a form or UI in a browser for submission, errors and cancellation.
+description: Use to test a form or dialog in a browser after a UI change. Check successful submission, server errors and cancellation without saving.
 ---
 
 # Test a form
@@ -8,7 +8,6 @@ description: Test a form or UI in a browser for submission, errors and cancellat
 **When** — a form, dialog or submit handler changes.
 
 **How**
-
 1. Use synthetic data and a mock server. Skip submission if you cannot isolate it.
 2. Submit valid input once and check for visible success. Simulate a server error on a separate attempt and check for an error message and retained input.
 3. Enter new data and cancel. Check that the form closes or resets without saving.
@@ -16,3 +15,7 @@ description: Test a form or UI in a browser for submission, errors and cancellat
 **Return** — outcome for each case, steps for the first failure and any untested cases.
 
 **Check** — compare the visible state and write request counts. Expect 1, 1 and 0 respectively.
+
+**Bad** — The network log and screenshots of every step.
+
+**Good** — Submit and cancel passed. A 500 response showed an error but cleared the email. Write counts — 1, 1, 0.
