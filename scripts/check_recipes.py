@@ -147,15 +147,18 @@ def verify(root, report, hosted_windows=False):
 
 
 def remove_fixture(directory):
-    # On Windows, a CLI helper can briefly hold a shared file after stdio closes.
-    for delay in (0, 0.1, 0.25, 0.5, 1, 2):
-        time.sleep(delay)
+    # A Windows helper may keep a handle after the CLI has closed stdio.
+    # Retry only temporary locks, with a bounded wait and no delay on success.
+    delays = iter((0.25, 0.75, 2, 5, 10))
+    while True:
         try:
             shutil.rmtree(directory)
             return
         except PermissionError as error:
-            if getattr(error, "winerror", None) not in (5, 32) or delay == 2:
+            delay = next(delays, None)
+            if getattr(error, "winerror", None) not in (5, 32) or delay is None:
                 raise
+            time.sleep(delay)
 
 
 def main():
