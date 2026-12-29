@@ -4,11 +4,13 @@ import json
 from pathlib import Path
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import traceback
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 # Use the same CLI lookup and isolated environment as the MCP scope check, even with -I.
@@ -53,6 +55,12 @@ def check(cli, projects, env, expected, report):
         found = [s for s in entry["skills"] if s["name"].startswith("codex-fit-")]
         wanted = expected[Path(entry["cwd"])]
         if entry["errors"] or len(found) != len(wanted) or {s["name"] for s in found} != set(wanted):
+            # Report counts only. Avoid revealing the names of other installed skills.
+            names = {s["name"] for s in found}
+            report["missing"] = {level: sum(name not in names and spec[1] == level
+                                           for name, spec in wanted.items()) for level in ("user", "repo")}
+            report["unexpected"] = len(names - set(wanted))
+            report["catalog_errors"] = len(entry["errors"])
             raise CheckError("visibility_mismatch")
         for skill in found:
             path, level, summary = wanted[skill["name"]]
@@ -117,12 +125,32 @@ def verify(root, report):
     report["stage"] = "cleanup"
 
 
+def remove_fixture(directory):
+    # On Windows, a CLI helper can briefly hold a shared file after stdio closes.
+    for delay in (0, 0.1, 0.25, 0.5, 1, 2):
+        time.sleep(delay)
+        try:
+            shutil.rmtree(directory)
+            return
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (5, 32) or delay == 2:
+                raise
+
+
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     report = dict(version=None, discovery="unverified", checks=0, model_run=False)
     try:
-        with tempfile.TemporaryDirectory(prefix="fit-recipes-") as directory:
+        directory = tempfile.mkdtemp(prefix="fit-recipes-")
+        try:
             verify(Path(directory).resolve(), report)
+        finally:
+            try:
+                remove_fixture(directory)
+            except OSError:
+                report["cleanup"] = "incomplete"
+                if report.get("stage") == "cleanup":
+                    raise
         report.pop("stage")
         report["discovery"] = "passed"
         code = 0

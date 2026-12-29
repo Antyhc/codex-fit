@@ -20,3 +20,19 @@ class RecipeScopeTests(unittest.TestCase):
             data = [dict(cwd="A", skills=left, errors=[]), dict(cwd="B", skills=right, errors=[])]
             with patch.object(probe, "catalog", return_value=data), self.assertRaises(probe.CheckError):
                 probe.check(None, (a, b), {}, expected, {"checks": 0})
+
+    def test_only_transient_windows_cleanup_is_retried(self):
+        locked = PermissionError()
+        locked.winerror = 32
+        with patch.object(probe.time, "sleep"), patch.object(probe.shutil, "rmtree") as remove:
+            remove.side_effect = [locked, None]
+            probe.remove_fixture("fixture")
+            self.assertEqual(remove.call_count, 2)
+            remove.side_effect = locked
+            with self.assertRaises(PermissionError):
+                probe.remove_fixture("fixture")
+            self.assertEqual(remove.call_count, 8)
+            remove.side_effect = PermissionError()
+            with self.assertRaises(PermissionError):
+                probe.remove_fixture("fixture")
+            self.assertEqual(remove.call_count, 9)
