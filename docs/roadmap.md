@@ -2,6 +2,15 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](../CHANGELOG.md)
 
+<a id="v17"></a>
+## 1.7 · Выбрать навык и проверить его пользу
+
+- **Подбор.** [Начните с одного запроса](../README.ru.md#start). Если задача неясна, Codex спросит, что вы часто делаете вручную. [Проверьте на примерах](selection.md), когда лучше пропустить навык.
+- **Обновление.** [Сравните установленный навык с копией из репозитория](recipes.md#updates). Просмотр отличий оставляет ваши файлы на месте. Решение об обновлении принимаете вы.
+- **Польза.** [Откройте готовый тест A/B](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-real). Сначала проверьте правильность ответов и факт чтения навыка. Затем [сравните расход и время](benchmark.md).
+
+## Ранее в проекте
+
 <a id="v11"></a>
 ## 1.1 · От задачи до первого решения
 
@@ -78,6 +87,14 @@
 ## Roadmap
 
 [Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../CONTRIBUTING.md#english)
+
+### 1.7 · Choose a skill and check its value
+
+- **Selection.** [Start with one prompt](../README.md#start). If the task is unclear, Codex asks what you often do by hand. [Try the selection examples](selection.md#english) to see when to skip a skill.
+- **Updates.** [Compare your installed skill with a repository copy](recipes.en.md#updates). Previewing changes leaves your files untouched. You choose whether to update.
+- **Results.** [Open the saved A/B test](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-real). Check answer quality and evidence that the skill was read before [comparing usage and time](benchmark.md#english).
+
+## Earlier releases
 
 ### 1.1 · From a task to a decision
 

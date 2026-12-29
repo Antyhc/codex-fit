@@ -7,7 +7,7 @@ description: Use to check whether existing tests cover a specific code change an
 
 **When** — you need to find changed behavior that tests miss.
 
-**Skip** — you need a failure diagnosis or just a coverage percentage.
+**Skip** — you need missed lines from a coverage report, a percentage or a failure diagnosis.
 
 **How**
 1. Read the relevant diff for changed conditions, boundary cases and expected outcomes.

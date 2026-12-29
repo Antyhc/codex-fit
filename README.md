@@ -3,22 +3,22 @@
 **🌐 [Читать на русском](README.ru.md)**　·　[Quick start](#start)　·　[All recipes](#recipes)　·　[No GitHub access](#offline)
 
 <a id="start"></a>
-**One prompt finds Codex skills that fit your work.** Choose from 27 ready-to-use recipes for debugging, SQL, pull requests and tests.
+**One prompt finds Codex skills that fit your work.** Get help with recurring tasks like counting log errors or drafting pull requests. There are 27 skills to choose from.
 
-**[Six reproducible examples](docs/benefits.md#english)** · Full text → summary in tokens for a sample log **139,006 → 35** and code search **2,033 → 30**. These counts cover only the text sent to chat.
+[Real Codex A/B results](docs/benchmark.md#english) · [How much text reaches chat](docs/benefits.md#english)
 
 ## How is this different from a skills list?
 
-1. **Copy the prompt** into a new local Codex chat using the button on the code block. No download needed.
-2. **Codex checks your setup**, skips duplicates and suggests up to three skills. It may ask what you do often.
+1. **Copy the prompt** into a new local Codex chat. No download needed.
+2. **Codex checks your setup.** If it asks, describe one frequent task. It suggests up to three skills and skips duplicates.
 3. **Reply with the numbers** you want to save across projects. If you have what you need, stop there.
 
 ```text
 Compare my Codex profile (skills, AGENTS.md, config.toml) and tools with this catalog
 https://github.com/Antyhc/codex-fit/blob/main/recipes/README.md
 Stay out of projects. Never share secrets or run code from the repo.
-If the link fails, ask for the catalog. If my tasks are unclear, ask me.
-Suggest up to 3 skills. Number them, skip duplicates and explain each benefit.
+If the link fails, ask for the catalog. If unclear, ask me what I often do by hand.
+Suggest up to 3 skills. Skip duplicates. Give numbers, benefits and checks. If I’m covered, say so.
 No changes or installs until I choose by number.
 Save only my choices for all projects. Get separate approval for software.
 Verify and show how to undo.
@@ -38,7 +38,11 @@ Verify and show how to undo.
 >
 > **You** · Install only item 1.
 
+Once saved, try `$codex-fit-analyze-logs Find errors in app.log` in a new chat. Use your own file name. If Codex misses a skill, call it by name.
+
 ### Typical results
+
+These examples use synthetic data. [How to check recommendations](docs/selection.md#english)
 
 | Task | Sample reply |
 |---|---|
@@ -47,7 +51,7 @@ Verify and show how to undo.
 | Explain a PR | The retry limit rose from 5 to 10 at `src/retry.py:2`. 44 checks changed. Tests haven’t run. |
 | Eight test failures | Six tests couldn’t find `rates.csv`. Two expected 3 and got 5. Check for the missing file first. |
 
-[Reproduce the measurements](docs/benefits.md#repeat-en) · The log takes 139,006 tokens in full and 35 as a summary. Session usage depends on how Codex processes the data.
+[Reproduce the measurements](docs/benefits.md#repeat-en) · The log takes 139,006 tokens in full and 35 as a summary. **[56 real Codex sessions](docs/benchmark.md#english) showed no reliable savings overall.** In the automatic skill test, logs and code search together used 12.59% more tokens.
 
 <img src="assets/plan-en.svg" width="540" alt="A sample plan for a 10,000-line log. Codex skips search and waits for you to approve log analysis.">
 
@@ -119,7 +123,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 </details>
 
-In a new chat, try `$codex-fit-analyze-logs Find frequent errors in app.log`.
+**Already installed?** [Compare your skills](docs/recipes.en.md#updates) with a fresh copy of the catalog. This check leaves your files untouched.
 
 [Update selected skills](docs/recipes.en.md#update) · [Verify the result](docs/recipes.en.md#check)
 
@@ -147,6 +151,8 @@ Copying a prompt or viewing an example uses no Codex tokens. Each prompt you sen
 <a id="usage"></a>
 <details>
 <summary><strong>How can I tell if I used fewer tokens?</strong></summary>
+
+[Open the real measurements](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-real) · [Repeat the test](docs/benchmark.md#run-en). Viewing saved results uses no model calls.
 
 [Token usage → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-demo). Across four fictional tasks, usage fell 16.67%. Without task four, usage rose 4.55%. There’s no record of the tool running on that task, so we can’t credit it for the savings.
 
@@ -256,7 +262,7 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v1.6.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.7.0</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 

@@ -290,11 +290,30 @@ async function checkPage(browser, width, language) {
     await visible("#usage");
     await visible("#entry");
     assert(await page.locator("#results").isHidden());
+    await action("tryReal");
+    await visible("#realNote");
+    for (const [mode, count] of [["auto",12],["recheck",2],["selection",8],["named",6]]) {
+      await page.selectOption("#realMode",mode);
+      assert.equal(await page.locator("#pairs tr").count(),count);
+      assert((await page.locator("#realValid").innerText()).includes("/"+count));
+    }
+    await visible("#overall");
+    assert(await page.locator("#entry").isHidden());
+    assert.match(await page.locator("#realOutcome").innerText(),/A \d+\/\d+/);
+    await switchTo(otherLanguage);
+    assert(page.url().endsWith("#"+otherLanguage+"-usage-real"));
+    assert.equal(await page.locator("#realMode").inputValue(),"named");
+    await switchTo(language);
+    await action("tryReal");
+    await visible("#entry");
     await action("tryDemo");
     await visible("#overall");
     assert.match(await page.locator("#overall").innerText(), /16[.,]67/);
     await action("goSettings");
     await visible("#settingsPage");
+    await page.locator("#checkSkills > summary").press("Enter");
+    await visible("#checkSkills code:first-of-type");
+    assert((await page.locator("#checkSkills").innerText()).includes("updates --lang "+language+" --global"));
     await action("demoSettings");
     await visible("#diffView");
     assert((await page.locator("#fileDiff").innerText()).includes("AGENTS.md"));

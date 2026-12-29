@@ -4,6 +4,14 @@
 
 **Для первого запуска эта проверка не нужна.** Она пригодится, если вы обновили Codex и хотите убедиться, что локальная настройка одного проекта не появляется в другом.
 
+## Какую проверку выбрать
+
+- **Codex предложил лишнее?** [Проверьте подбор](selection.md) на примере с уже работающим аналогом.
+- **Помог ли навык?** [Разберите готовый тест A/B](benchmark.md) или [повторите его в CLI](benchmark.md#run-ru). Просмотр отчёта не расходует лимит. Отправка запроса модели расходует лимит.
+- **Видны ли настройки в нужном проекте?** Для этого подходит проверка ниже. Обнаружение навыка и чтение его инструкций проверяются отдельно.
+
+В задаче перед коммитом `git diff --cached --check` может вернуть ненулевой код из-за намеренно оставленного пробела. Это ожидаемая диагностика. Сверяйте найденные файлы и строки с эталоном. В отчёте A/B учитывается строгая проверка всего ответа.
+
 ## Проверить установленный CLI без вызова модели
 
 Откройте терминал в распакованной папке Codex Fit. Вам понадобятся Python 3.11+ и доверенные команды `codex` и `git` в PATH. Подойдёт и Python 3.10, если в режиме `-I` уже доступен `tomli`.
@@ -76,6 +84,16 @@ python3 -I -B scripts/check_scope.py
 ## Check profile and project scope
 
 [Home](../README.md) · [Two-chat test](session.md#english)
+
+### Which check do I need?
+
+- **Unnecessary recommendation?** [Try a case](selection.md#english) where an existing tool already covers the task.
+- **Did the skill help?** [Review the saved A/B test](benchmark.md#english) or [repeat it in the CLI](benchmark.md#run-en). Viewing the report makes no model calls. Sending a prompt to the model uses your allowance.
+- **Are the settings visible in the right project?** Use the scope check below. Skill discovery and evidence that Codex read the instructions are separate checks.
+
+In the precommit task, `git diff --cached --check` can exit with a nonzero code because of deliberate trailing whitespace. This is an expected diagnostic. Compare the reported files and lines with the answer key. The A/B report grades the complete response strictly.
+
+### Check the installed CLI without a model call
 
 This optional check is useful after a CLI update. From the extracted folder run `python3 -I -B scripts/check_scope.py`. On Windows use `py -3 -I -B scripts/check_scope.py`. Check Windows and WSL separately. Use trusted installations of Git and Codex CLI on PATH and Python 3.11+ or 3.10 with an existing `tomli` available in isolated mode.
 

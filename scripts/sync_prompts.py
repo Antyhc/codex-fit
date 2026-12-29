@@ -178,6 +178,20 @@ def render(text, reports=None):
     if sorted(cards) != sorted(skills):
         raise ValueError("Every recipe belongs to exactly one manual picker group.")
     text = embed(text, "recipeFiles", skills)
+    # Only the published, anonymous experiment is bundled. No local traces.
+    experiment = {}
+    report = runpy.run_path(str(ROOT / "scripts/ab_report.py"))
+    for name in ("auto", "named", "recheck", "selection"):
+        rows = json.loads((ROOT / f"examples/ab/{name}.json").read_text(encoding="utf-8"))
+        pairs = report["group_runs"](rows)
+        if any(set(pair) != {"A", "B"} for pair in pairs.values()):
+            raise ValueError("The published experiment contains an unfinished pair.")
+        totals = report["report"](pairs)["all"]
+        experiment[name] = {
+            "valid": totals["valid_pairs"], "tokens": totals["metrics"]["total"]["sum"],
+            **{arm: {"format": "codex-fit/1", "runs": [pair[arm] for pair in pairs.values()]} for arm in "AB"}
+        }
+    text = embed(text, "measuredRuns", experiment)
     for name in ("usage", "maintenance"):
         engine = (ROOT / f"scripts/{name}.cjs").read_text(encoding="utf-8").rstrip()
         start, end = f"// BEGIN FIT {name.upper()}", f"// END FIT {name.upper()}"

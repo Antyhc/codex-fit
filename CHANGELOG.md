@@ -2,6 +2,13 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.7.0 · 29 декабря 2026
+
+- [Стартовый запрос](README.ru.md#start) предлагает назвать одну частую задачу, если информации мало. В [каталоге](recipes/README.ru.md) уточнили, когда пропускать шесть похожих навыков. Добавили [восемь проверок подбора](docs/selection.md).
+- [Проверка обновлений](docs/recipes.md#updates) сравнивает установленные навыки со свежей копией без записи. Команда `updates --diff` показывает изменения одного навыка с проверкой исходного хеша.
+- [56 реальных запусков Codex](docs/benchmark.md) на тестовых данных. В подборе обе версии справились с 8 из 8 ситуаций. Стабильная экономия токенов не подтвердилась. В [интерактивном отчёте](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-real) отдельно показаны все попытки и сопоставимые пары.
+- Добавили воспроизведение экспериментов, проверку эталонных ответов и раздельный учёт диагностики Git. Скрипты запускают модель только с `--run`.
+
 ## v1.6.0 · 29 декабря 2026
 
 - В [каталоге](recipes/README.ru.md) 27 навыков. Добавили план разрешения конфликтов Git, поиск похожего кода, описание PR, разбор покрытия, лицензий, плана SQL и сбоев CI, сортировку TODO, проверку асинхронного кода и чек-лист ревью. Дополнили проверку совместимости API и заметки между тегами.
@@ -110,6 +117,13 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.7.0 · December 29, 2026
+
+- The [starter prompt](README.md#start) asks for one recurring task when needed. The [catalog](recipes/README.md) clarifies when to skip six overlapping skills. Added [eight selection checks](docs/selection.md#english).
+- [Check for updates](docs/recipes.en.md#updates) compares installed skills with a fresh local copy without writing files. `updates --diff` checks the original hash before showing changes to one skill.
+- [56 real Codex sessions](docs/benchmark.md#english) on synthetic fixtures. Both versions handled all eight selection cases. No reliable token savings emerged. The [interactive report](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-real) separates all attempts from comparable pairs.
+- Added reproducible experiments, answer keys and separate checks for Git diagnostics. Only `--run` launches a model.
+
 ## v1.6.0 · December 29, 2026
 
 - The [catalog](recipes/README.md) now offers 27 skills. Additions cover Git conflict planning, similar code, PR descriptions, coverage reports, licenses, SQL plans, TODOs, CI failures, async code and review checklists. API compatibility and release notes between tags now have more precise checks.

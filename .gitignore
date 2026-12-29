@@ -7,3 +7,4 @@ node_modules/
 .codex/
 .codex-fit/
 *.local.json
+fit-ab-*/

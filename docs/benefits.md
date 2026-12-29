@@ -3,6 +3,8 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Как повторить](#repeat-ru)
 
+Здесь измерен размер текста до и после обработки. Чтобы узнать, сколько токенов ушло на всю задачу с учётом инструкций и команд, откройте [замеры в Codex CLI](benchmark.md) или [результаты на сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-real).
+
 **До обработки** · 10 000 строк тестового лога, 139 006 токенов.
 
 **После обработки** · 35 токенов. Вот вся сводка из [примера](../examples/benefits.py).
@@ -66,6 +68,8 @@ python3 -I -B examples/benefits.py --include-text | node -e "const t = require('
 # How much text goes into chat?
 
 [Русский](#ru) · [Back to the README](../README.md) · [Reproduce the results](#repeat-en)
+
+This page measures text size before and after processing. For whole-task usage, including instructions and command output, see the [Codex CLI measurements](benchmark.md#english) or [explore the results](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-real).
 
 **Before** · 10,000 synthetic log lines, 139,006 tokens.
 

@@ -5,7 +5,7 @@ description: Use to explain a slow SQL query from a supplied EXPLAIN or EXPLAIN 
 
 # SQL query plan
 
-**When** — you need to understand an expensive step in a supplied query plan.
+**When** — you need to explain an expensive SQL step in a supplied EXPLAIN plan.
 
 **Skip** — no plan is available or you need to trace repeated queries in application code.
 

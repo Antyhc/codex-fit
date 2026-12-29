@@ -7,7 +7,7 @@ description: Use to triage failing local or CI tests from a run report, includin
 
 **When** — you need to diagnose failures from a test report.
 
-**Skip** — you’re checking for test gaps or tracing a single exception.
+**Skip** — you need to relate failures across CI jobs, check test gaps or trace a single exception.
 
 **How**
 1. Confirm the revision and run totals. Separate build, setup and assertion failures. Account for skips and retries.

@@ -4,7 +4,15 @@
 
 **A** — как вы работали раньше. **B** — та же задача после одной правки. Расчёт выполняется на вашем устройстве без вызовов модели.
 
-## Сначала попробуйте пример
+## Посмотрите, как справился Codex
+
+[Реальный тест A/B](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-real) открывает готовые результаты на тестовых данных. Просмотр не расходует лимит. В режиме `auto` обе стороны получили одинаковый запрос. Только в B был доступен проверяемый навык. В отдельном режиме `named` запрос B прямо указывает, какой навык прочитать. Сравнивайте эти режимы отдельно.
+
+**Почему итоги могут отличаться.** На странице виден расход всех попыток, включая отклонённые запуски. Над графиком готового эксперимента указана разница по сопоставимым парам. В [отчёте эксперимента](benchmark.md) расход сравнивается только для пар с совпадающими условиями, известным вводом и выводом и двумя пройденными проверками. Если чтение навыка в B не подтверждено, такая пара остаётся в отчёте, но на странице получит замечание.
+
+[Повторить эксперимент](benchmark.md#run-ru) · Команда без `--run` показывает план. Запуск с `--run` расходует лимит Codex.
+
+## Разберите вымышленный пример
 
 [Открыть пример с четырьмя задачами](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-demo). Все данные вымышлены. Для работы без сети распакуйте ZIP, откройте **Codex-Fit.html** и выберите **Расход токенов → Посмотреть пример**.
 
@@ -102,6 +110,16 @@ node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 ## Compare two runs of the same task
 
 [Home](../README.md) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
+
+### See how Codex performed
+
+[Real A/B test](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-real) opens saved results on synthetic data without using your allowance. In `auto`, both sides received the same prompt and only B had the targeted skill available. In `named`, the prompt explicitly tells B which skill to read. Compare the modes separately.
+
+**Why totals can differ.** The page counts every attempt, including rejected runs. The saved experiment shows comparable pairs above the chart. The [experiment report](benchmark.md#english) compares usage only for pairs with matching conditions, known input and output token counts and two passing checks. If the record doesn’t show B reading the skill, an otherwise valid pair stays in the report and gets flagged on the page.
+
+[Repeat the experiment](benchmark.md#run-en) · The command shows a plan by default. Adding `--run` uses your Codex allowance.
+
+### Try the fictional example
 
 [Open the four-task example](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-demo). To work offline, extract the ZIP, open **Codex-Fit.html** and select **EN → Token usage → Try an example**.
 

@@ -455,6 +455,28 @@ for (const guide of Object.values(guides)) {
   assert.equal((await download()).matched,1);
   enter("qualityB","fail");
   assert((await download()).flags.includes("quality"));
+  elements.tryReal.click();
+  const measured=await download();
+  assert(measured.benchmark && !measured.demo);
+  assert(!elements.realNote.hidden && elements.demoNote.hidden);
+  assert.equal(measured.pairs,JSON.parse(readFileSync("examples/ab/auto.json","utf8")).length/2);
+  assert(measured.totals.a.total>0 && measured.totals.b.total>0);
+  for(const mode of ["named","recheck","selection","auto"]){
+    elements.realMode.value=mode;
+    elements.realMode.onchange();
+    const actual=await download();
+    const rows=JSON.parse(readFileSync("examples/ab/"+mode+".json","utf8"));
+    assert.equal(actual.experiment,mode);
+    assert.equal(actual.pairs,rows.length/2);
+    const valid=actual.rows.filter(r=>r.a.quality==="pass"&&r.b.quality==="pass").length;
+    assert(elements.realValid.textContent.includes(valid+"/"+actual.pairs));
+    for(const arm of ["A","B"]){
+      const sum=rows.filter(r=>r.arm===arm).reduce((s,r)=>s+r.usage.input_tokens+r.usage.output_tokens,0);
+      assert.equal(actual.totals[arm.toLowerCase()].total,sum);
+    }
+  }
+  elements.tryReal.click();
+  assert.equal((await download()).totals.a.total,110);
   elements.tryDemo.click();
   const demo=await download();
   assert(demo.demo && demo.flags.includes("sensitive"));

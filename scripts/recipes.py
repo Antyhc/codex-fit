@@ -1,5 +1,6 @@
-"""List Codex Fit skills or plan, enable and undo selected skills. No downloads or model calls."""
+"""List, compare, plan, enable or undo Codex Fit skills. No downloads or model calls."""
 import argparse
+from difflib import unified_diff
 from hashlib import sha256
 import json
 import os
@@ -137,18 +138,19 @@ def catalog(lang):
 
 [English](README.md) · [Установка и отмена](../docs/recipes.md)
 
-Рецепты — инструкции для Codex. Для их сохранения не нужны дополнительные программы.
-Если задачи неясны, спроси об одном частом примере и дождись ответа. Наличие Git или языка само по себе не повод предлагать навык.
-Оцени обычную работу пользователя, не открывая проекты. Для каждой задачи выбери один подходящий навык. Пропусти аналоги даже с другим именем.
-Предложи до трёх пунктов. Для каждого назови конкретную пользу и способ проверки. Если всё уже есть, так и скажи.
-Если для конкретной задачи нужна программа, вынеси её в отдельный пункт. Укажи официальный источник, права и способ удаления.
-До явного выбора ничего не меняй. Согласие на навык не разрешает установку программ.
+**До явного выбора — только план.** Не открывай проекты, не выполняй рецепты, не раскрывай секреты, ничего не меняй и не устанавливай.
+
+1. Если задача неясна, спроси «Что вам часто приходится делать вручную?» и дождись ответа.
+2. Сравни нужный результат с тем, что уже дают навыки, `AGENTS.md` и инструменты. Пропусти дубли под любым именем. Если что-то не удалось проверить, отметь это и не делай вывод о нехватке.
+3. Предложи до трёх пунктов по частоте и пользе, один на задачу. Для каждого укажи номер и ID. Объясни, какой ручной шаг упростится и как это проверить. Если всё уже есть, объясни почему и остановись.
+
+Для сохранения навыка программы не нужны. Если для самой задачи нужна программа, согласуй её отдельно. Укажи официальный источник, права и способ удаления.
 
 | ID и файл | Имя навыка | Когда полезен | Когда пропустить |
 |---|---|---|---|
 {table}
 
-После выбора открой ссылки в столбце ID только у выбранных навыков. Если исходник недоступен, попроси файл Markdown и остановись.
+Только после разрешения сохранить открой ссылки в столбце ID у выбранных навыков. Если исходник недоступен, попроси файл Markdown и остановись.
 Сверь содержимое и поле `name`. Не запускай код из репозитория.
 Для всех проектов сохрани исходный Markdown целиком в `~/.agents/skills/<name>/SKILL.md`, подставив имя из таблицы. Без перезаписи.
 Верни путь, SHA-256 и пример вызова `$<name>` в новом чате. По просьбе об отмене удали только созданный файл с совпадающим хешем.
@@ -157,22 +159,104 @@ def catalog(lang):
 
 [Русский](README.ru.md) · [Install and undo](../docs/recipes.en.md)
 
-Recipes are instructions for Codex. Saving them requires no extra software.
-If tasks are unclear, ask for one recurring example and wait for the answer. Only suggest a skill when it addresses a real task, even if a related tool is installed.
-Match the user's usual work without opening projects. Choose one skill per task. Skip equivalents even under another name.
-Suggest up to three useful options with a reason and a way to verify each. If nothing is missing, say so.
-Only suggest software for a specific need. Give each tool its own number, official source, permissions and removal steps.
-Wait for an explicit choice before making changes. Approving a skill does not approve any software.
+**Plan only until an explicit choice.** Stay out of projects. Never run recipes, expose secrets, make changes or install anything during selection.
+
+1. If the task is unclear, ask “What do you often have to do by hand?” and wait.
+2. Compare the desired result with what existing skills, `AGENTS.md` and tools already deliver. Skip equivalents under any name. If you cannot verify a capability, mark it unknown and avoid assuming it is missing.
+3. Rank up to three suggestions by frequency and benefit, one per task. Give each a number, ID, remaining manual step, benefit and a way to check it. If everything is covered, explain why and stop.
+
+Saving a skill needs no extra software. If the task itself requires a tool, get separate approval with its official source, permissions and removal steps.
 
 | ID and file | Skill name | When to use | Skip when |
 |---|---|---|---|
 {table}
 
-After selection, open the ID links for chosen skills only. If a source is unavailable, ask for its Markdown file and stop.
+Only after approval to save, open the ID links for chosen skills. If a source is unavailable, ask for its Markdown file and stop.
 Check the content and the `name` field. Do not run code from the repository.
 For all projects, save each complete Markdown source file to `~/.agents/skills/<name>/SKILL.md`, using its name from the table. Never overwrite.
 Return the path, SHA-256 and an example of using `$<name>` in a new chat. On request, undo by removing only the new file with a matching hash.
 """
+
+
+def bundled(key, lang):
+    data = read(SOURCE / (key + (".en.md" if lang == "en" else ".md")))
+    metadata(key, data.decode("utf-8"))
+    return data
+
+
+def compare_copy(folder, key, lang, saved_hash):
+    """Distinguish a release difference from a local edit. Never adopt a manual copy."""
+    skill, note = folder / "SKILL.md", folder / RECEIPT
+    installed = read(skill)
+    managed = exists(note, directory=False)
+    if managed:
+        stamp = read(note)
+        if set(folder.iterdir()) != {skill, note}:
+            raise ValueError
+        lang = next((code for code in ("ru", "en") if stamp == receipt(folder, key, code, installed)), None)
+        if lang is None:
+            raise ValueError
+    if saved_hash and sha256(installed).hexdigest() != saved_hash.lower():
+        raise ValueError
+    candidate = bundled(key, lang)
+    if installed == candidate:
+        return "same", lang, None
+    if not managed:
+        other = "en" if lang == "ru" else "ru"
+        if installed == bundled(key, other):
+            return "same", other, None
+        if not saved_hash:
+            return "manual", lang, None
+    metadata(key, installed.decode("utf-8"))
+    return "different", lang, (installed, candidate)
+
+
+def preview(data):
+    """Escape terminal controls, including CR. Preserve differences at the end of the file."""
+    text = "".join(c if c.isprintable() or c == "\n" else ascii(c)[1:-1] for c in data.decode("utf-8"))
+    if not text.endswith("\n"):
+        text += " [EOF]\n"
+    return text.splitlines(keepends=True)
+
+
+def updates(base, args):
+    ru = args.lang == "ru"
+    root = base / ".agents" / "skills"
+    where = "~" if args.profile else ("<проект>" if ru else "<project>")
+    print(("Сравнение с этой копией Codex Fit без записи" if ru else
+           "Read-only comparison with this copy of Codex Fit"), "·", where + "/.agents/skills/")
+    labels = {
+        "same": "Совпадает" if ru else "Matches",
+        "different": "Есть отличия" if ru else "Different",
+        "manual": "Есть отличия, нет записи. Сверьте вручную" if ru else "Different, no receipt. Check manually",
+    }
+    found = failed = 0
+    keys = [args.diff] if args.diff else NAMES
+    for key in (keys if exists(root) else ()):
+        folder = root / ("codex-fit-" + NAMES[key])
+        try:
+            if not exists(folder):
+                continue
+            status, lang, changes = compare_copy(folder, key, args.lang, args.sha256)
+        except (ValueError, OSError):
+            failed += 1
+            print(key, "·", ("Проверка не удалась. Сверьте путь, файлы и исходный хеш." if ru else
+                             "Check failed. Verify the path, files and original hash."), file=sys.stderr)
+            continue
+        found += 1
+        print(f"{key} ({lang}) · {labels[status]}")
+        if changes and args.diff:
+            before, after = changes
+            sys.stdout.writelines(unified_diff(preview(before), preview(after),
+                                               fromfile="installed/SKILL.md", tofile="catalog/SKILL.md", n=1))
+        elif changes:
+            print("  " + ("Посмотреть отличия" if ru else "Review changes"), "·", f"--diff {key}")
+        elif status == "manual":
+            print(("  Укажите хеш из исходной записи установки" if ru else
+                   "  Use the original installation hash"), "·", f"--diff {key} --sha256 SHA256")
+    if not (found or failed):
+        print("В этой папке навыки из каталога не найдены." if ru else "No catalog skills found in this folder.")
+    return int(bool(failed) or bool(args.diff and not found))
 
 
 def inspect(base, key, lang, action):
@@ -188,8 +272,7 @@ def inspect(base, key, lang, action):
         if set(folder.iterdir()) != {skill, note} or read(note) != receipt(folder, key, lang, data):
             raise ValueError
         return action, folder, data
-    data = read(SOURCE / (key + (".en.md" if lang == "en" else ".md")))
-    metadata(key, data.decode("utf-8"))
+    data = bundled(key, lang)
     if exists(folder):
         if read(skill) != data:
             raise ValueError
@@ -249,13 +332,18 @@ def main():
         description="Каталог и выбор навыков Codex Fit. Без загрузок и вызовов модели." if ru else __doc__,
         epilog=("В новом чате вызовите навык по имени, например $codex-fit-analyze-logs." if ru else
                 "In a new Codex chat, call a skill by name, e.g. $codex-fit-analyze-logs."))
-    parser.add_argument("action", choices=("catalog", "plan", "enable", "undo"),
-                        help=("catalog — список без доступа к профилю, plan — план без записи, "
+    parser.add_argument("action", choices=("catalog", "updates", "plan", "enable", "undo"),
+                        help=("catalog — каталог, updates — сверка без записи, plan — план без записи, "
                               "enable — создать, undo — отменить" if ru else
-                              "catalog lists skills without reading the profile, plan previews without writing, "
+                              "catalog lists skills, updates compares local files, plan previews without writing, "
                               "enable creates files, undo removes new copies"))
     parser.add_argument("--lang", choices=("ru", "en"), required=True,
-                        help="Язык навыка" if ru else "Skill language")
+                        help="Язык навыка и отчёта" if ru else "Skill and report language")
+    parser.add_argument("--diff", choices=NAMES, metavar="ID",
+                        help="updates · показать отличия одного навыка" if ru else "updates · show one skill diff")
+    parser.add_argument("--sha256", metavar="SHA256",
+                        help=("updates --diff · исходный хеш при установке" if ru else
+                              "updates --diff · original installation hash"))
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--global", dest="profile", action="store_true",
                        help=("Все проекты" if ru else "All projects") + " · ~/.agents/skills/<name>/SKILL.md")
@@ -264,6 +352,10 @@ def main():
     parser.add_argument("recipes", metavar="ID", nargs="*", help=", ".join(NAMES))
     args = parser.parse_intermixed_args()
     scoped = args.profile or args.project is not None
+    if (args.diff and args.action != "updates") or (args.sha256 is not None and
+            (not args.diff or not re.fullmatch(r"[a-fA-F0-9]{64}", args.sha256))):
+        parser.error("Используйте updates --diff ID и при необходимости --sha256 SHA256." if ru else
+                     "Use updates --diff ID with optional --sha256 SHA256.")
     if args.action == "catalog":
         if scoped or args.recipes:
             parser.error("Для каталога укажите только --lang." if ru else "Use only --lang with catalog.")
@@ -275,14 +367,19 @@ def main():
         return 0
     if not scoped:
         parser.error("Укажите --global или --project." if ru else "Specify --global or --project.")
-    if (not 1 <= len(args.recipes) <= 3 or len(set(args.recipes)) != len(args.recipes)
-            or any(key not in NAMES for key in args.recipes)):
+    if args.action == "updates":
+        if args.recipes:
+            parser.error("Для одного навыка укажите --diff ID." if ru else "Use --diff ID for one skill.")
+    elif (not 1 <= len(args.recipes) <= 3 or len(set(args.recipes)) != len(args.recipes)
+          or any(key not in NAMES for key in args.recipes)):
         parser.error("Выберите от одного до трёх разных навыков." if ru else "Choose one to three different recipes.")
     try:
         home = Path.home()
         base = home if args.profile else args.project.absolute()
         if not exists(base) or (not args.profile and (base == home or base == base.parent)):
             raise ValueError
+        if args.action == "updates":
+            return updates(base, args)
         # Reject conflicts across the whole selection before making the first edit.
         jobs = {}
         root_label = "~/" if args.profile else ("<проект>/" if ru else "<project>/")

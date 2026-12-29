@@ -1,4 +1,5 @@
 """Run plan, enable and undo only in synthetic homes and project folders."""
+from hashlib import sha256
 import os
 from pathlib import Path
 import shutil
@@ -30,6 +31,7 @@ class RecipeCommands(unittest.TestCase):
         result = subprocess.run([sys.executable, "-I", "-B", SCRIPT, operation, "--lang", lang, *scope, *keys],
                                 cwd=self.root, env=self.env, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, code, result.stderr)
+        self.assertNotIn(b"private-edit", result.stdout + result.stderr)
         self.assertNotIn(str(self.root).encode(), result.stdout + result.stderr)
         self.assertNotIn(self.home.name.encode(), result.stdout + result.stderr)
         self.assertNotIn(self.project.name.encode(), result.stdout + result.stderr)
@@ -83,6 +85,16 @@ class RecipeCommands(unittest.TestCase):
         (folder / "SKILL.md").write_bytes(old)
         (folder / module["RECEIPT"]).write_bytes(module["receipt"](folder, "logs", "ru", old))
         self.call("enable", "form")
+        check = self.call("updates")
+        self.assertIn("logs (ru) · Есть отличия", check)
+        self.assertIn("form (ru) · Совпадает", check)
+        self.assertIn("--diff logs", check)
+        self.assertNotIn("Previous release", check)
+        diff = self.call("updates", "--diff", "logs", lang="en")
+        self.assertIn("logs (ru) · Different", diff)
+        self.assertIn("-Previous release.", diff)
+        self.assertNotIn("form (", diff)
+        self.assertEqual((folder / "SKILL.md").read_bytes(), old)
         for action in ("plan", "enable"):
             self.call(action, "logs", code=1)
             self.assertEqual((folder / "SKILL.md").read_bytes(), old)
@@ -91,6 +103,60 @@ class RecipeCommands(unittest.TestCase):
         self.call("enable", "logs")
         self.assertEqual((folder / "SKILL.md").read_bytes(), (ROOT / "recipes/logs.md").read_bytes())
         self.assertTrue((self.home / FORM / "SKILL.md").exists())
+
+    def test_update_check_has_no_side_effects_and_stays_in_scope(self):
+        self.assertIn("не найдены", self.call("updates"))
+        self.assertEqual(list(self.home.iterdir()), [])
+        self.call("enable", "logs", lang="en", project=True)
+        self.call("enable", "form")
+        result = self.call("updates", lang="ru", project=True)
+        self.assertIn("logs (en) · Совпадает", result)
+        self.assertNotIn("form (", result)
+        self.assertNotIn("logs (", self.call("updates"))
+        self.call("updates", "--diff", "logs", code=1)
+
+    def test_diff_of_chat_copy_requires_original_hash(self):
+        folder = self.home / LOGS
+        folder.mkdir(parents=True)
+        skill = folder / "SKILL.md"
+        data = (ROOT / "recipes/logs.en.md").read_bytes()
+        skill.write_bytes(data)
+        self.assertIn("logs (en) · Совпадает", self.call("updates"))
+        previous = data + b"Old text.\x1b[31m\n"
+        skill.write_bytes(previous)
+        stamp = sha256(previous).hexdigest().upper()
+        result = self.call("updates", "--diff", "logs", lang="en")
+        self.assertIn("no receipt", result)
+        self.assertNotIn("Old text", result)
+        diff = self.call("updates", "--diff", "logs", "--sha256", stamp, lang="en")
+        self.assertIn(r"-Old text.\x1b[31m", diff)
+        self.assertNotIn("\x1b", diff)
+        self.assertEqual(list(folder.iterdir()), [skill])
+        skill.write_bytes(previous + b"private-edit")
+        self.call("updates", "--diff", "logs", "--sha256", stamp, lang="en", code=1)
+
+    def test_updates_never_show_edited_moved_or_ambiguous_files(self):
+        self.call("enable", "logs")
+        folder = self.home / LOGS
+        shutil.copytree(folder, self.project / LOGS)
+        self.call("updates", "--diff", "logs", project=True, code=1)
+        extra = folder / "notes"
+        extra.write_bytes(b"private-edit")
+        self.call("updates", code=1)
+        extra.unlink()
+        skill = folder / "SKILL.md"
+        modified = skill.read_bytes() + b"private-edit"
+        skill.write_bytes(modified)
+        self.call("updates", "--diff", "logs", code=1)
+        self.call("updates", "--diff", "logs", "--sha256", sha256(modified).hexdigest(), code=1)
+        self.assertEqual(skill.read_bytes(), modified)
+
+    def test_updates_arguments_cannot_enable_or_remove_skills(self):
+        for inputs in (("updates", "logs"), ("updates", "--diff", "bad"), ("updates", "--sha256", "0"*64),
+                       ("updates", "--diff", "logs", "--sha256", "bad"), ("enable", "--diff", "form", "logs"),
+                       ("undo", "logs", "--sha256", "0"*64)):
+            self.call(*inputs, code=2)
+        self.assertEqual(list(self.home.iterdir()), [])
 
     def test_reject_invalid_selection(self):
         for keys in ((), ("logs", "logs"), ("custom",), ("search", "logs", "calls", "form")):
@@ -103,6 +169,7 @@ class RecipeCommands(unittest.TestCase):
         except OSError:
             self.skipTest("Symlinks not available on this runner")
         self.call("enable", "logs", code=1)
+        self.call("updates", code=1)
         self.assertEqual(list(self.project.iterdir()), [])
 
     def test_plan_paths_commands_and_invocation(self):

@@ -1,6 +1,7 @@
 """Verify that the public recipe index is reproducible and independent of the profile."""
 import os
 from pathlib import Path
+import re
 import runpy
 import subprocess
 import sys
@@ -46,6 +47,38 @@ class CatalogTests(unittest.TestCase):
                     skip = body.split(f"**{skip_marker}** — ")[1].splitlines()[0].removesuffix(".")
                     self.assertTrue(skip.strip(), "Missing skip criterion")
                     self.assertEqual(row, f"| [{key}]({filename}) | `{name}` | {when} | {skip} |")
+
+    def test_selection_stays_read_only_and_distinguishes_overlapping_tasks(self):
+        for lang, guardrails, report, pr, ci, approval in (
+                ("ru", ("только план", "дождись ответа", "дубли", "до трёх", "если всё уже есть"),
+                 "строки без покрытия", "текст для PR", "заданий CI", "после разрешения сохранить"),
+                ("en", ("plan only", "and wait", "equivalents", "up to three", "if everything is covered"),
+                 "missed lines", "PR description", "CI jobs", "after approval to save")):
+            with self.subTest(lang=lang):
+                header, body = catalog(lang).split("|---|---|---|---|\n")
+                table, after = body.split("\n\n", 1)
+                self.assertIn("AGENTS.md", header)
+                self.assertNotIn("SKILL.md", header)
+                for phrase in guardrails:
+                    self.assertIn(phrase, header.lower())
+                self.assertIn(approval, after.lower())
+                rows = {k: line.split("|")[-2] for k, line in zip(MODULE["NAMES"], table.splitlines())}
+                for key, exclusion in (("coverage", report), ("diff", pr), ("failed", ci), ("perf", "EXPLAIN")):
+                    self.assertIn(exclusion, rows[key])
+
+    def test_selection_examples_match_across_languages(self):
+        # Check the manual test cases, not the answers a model would give.
+        guide = (ROOT / "docs" / "selection.md").read_text(encoding="utf-8")
+        languages = guide.split('<a id="english"></a>')
+        self.assertEqual(len(languages), 2)
+        examples = []
+        for part in languages:
+            rows = part.split("|---|---|\n")[1].split("\n\n", 1)[0].splitlines()
+            keys = [re.findall(r"`([a-z]+)`", row) for row in rows]
+            self.assertTrue(all(key in MODULE["NAMES"] for group in keys for key in group))
+            self.assertGreaterEqual(len(keys), 7)
+            examples.append(keys)
+        self.assertEqual(*examples)
 
     def test_catalog_rejects_bad_sources(self):
         data = (ROOT / "recipes" / "logs.md").read_bytes()

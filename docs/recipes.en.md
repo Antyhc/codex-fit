@@ -6,7 +6,7 @@
 
 **Already picked a skill?** The [Codex Fit script](#terminal) shows paths and an undo command for English or Russian copies. English copies also support [`npx skills`](#npx) and [`$skill-installer`](#skill-installer).
 
-[Other installers](#installers) · [Update selected skills](#update) · [Verify](#check)
+[Other installers](#installers) · [Check for changes](#updates) · [Update selected skills](#update) · [Verify](#check)
 
 > [!WARNING]
 > Install only the skill you chose. First make sure you trust the source and the installer. Read `SKILL.md` and check the destination. Even `npx skills add … --list` can download and run third-party software.
@@ -185,6 +185,38 @@ Record the new file’s path and SHA-256 hash. The installer uses `$CODEX_HOME/s
 If the skill folder doesn’t exist yet, copy the complete recipe into its `SKILL.md`, including the first lines between `---`. Record the path and SHA-256 hash of the new file.
 
 **Undo after chat or manual setup.** Delete only the newly created `SKILL.md` if its path and SHA-256 match your original record. If the file changed or its origin is unclear, keep it and compare versions. Never delete the entire folder.
+
+<a id="updates"></a>
+## What changed in my skills?
+
+Open a terminal in a [fresh copy of Codex Fit](#terminal). Pick one command. It compares installed skills with this checkout without downloading anything, writing files or calling a model.
+
+**All projects**
+
+```sh
+python3 -I -B scripts/recipes.py updates --lang en --global
+```
+
+**One project** · Substitute the project path.
+
+```sh
+python3 -I -B scripts/recipes.py updates --lang en --project "/path/to/project"
+```
+
+| Result | Next step |
+|---|---|
+| Matches | The files are identical. |
+| Different | Add `--diff logs` to the same command, replacing `logs` with your skill ID. Confirm the checkout is newer before updating. |
+| No receipt | For a chat install, add `--diff logs --sha256 SHA256`. Replace `SHA256` with the hash you saved **at installation** and set `--lang` to the skill’s language. Without a saved hash, compare files manually. |
+| Check failed | A file may be edited, moved or linked. Keep the existing files, investigate manually and avoid `undo`. |
+
+**Example preview** · Lines starting with `-` show the old text. Lines starting with `+` show the proposed text. Previewing leaves the skill untouched.
+
+```sh
+python3 -I -B scripts/recipes.py updates --lang en --global --diff logs
+```
+
+The check only looks for known skills under `.agents/skills/` in the chosen scope. It detects the language of copies with a `.codex-fit.json` receipt. Compare `$skill-installer` copies under `$CODEX_HOME/skills/` separately.
 
 <a id="update"></a>
 ## Update selected skills

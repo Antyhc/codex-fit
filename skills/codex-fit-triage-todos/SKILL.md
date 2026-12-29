@@ -5,7 +5,7 @@ description: Use to triage TODO, FIXME and HACK comments in source files by rele
 
 # TODOs in code
 
-**When** — you need to decide which code comments still describe real work.
+**When** — you need to decide which TODO, FIXME and HACK comments still describe real work.
 
 **Skip** — you just need literal matches or tasks from an issue tracker.
 
