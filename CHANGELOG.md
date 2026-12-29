@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.5.1 · 29 декабря 2026
+
+- [На главной](README.ru.md#start) сразу видно, как одним запросом получить подборку из 17 навыков. Рядом есть [два примера](README.ru.md#dialogue), [замеры](docs/benefits.md) и статус проверок ветки `main`.
+- [Каталог](recipes/README.ru.md) помогает пропустить дубли и различить похожие задачи. Если контекста мало, Codex сначала просит один пример.
+- [Установка через `npx skills` и `$skill-installer`](docs/recipes.md#installers) теперь видна в начале инструкции. Перед запуском проверьте источник, содержимое и путь установки.
+
 ## v1.5.0 · 29 декабря 2026
 
 - В [каталоге](recipes/README.ru.md) теперь 17 навыков. Добавили разбор PR, поиск лишнего кода, проверку правки на утечку секретов, подготовку коммита и списка изменений, диагностику замедлений и сбоев тестов, план обновления зависимостей, сравнение настроек и проверку совместимости API.
@@ -97,6 +103,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.5.1 · December 29, 2026
+
+- The [README](README.md#start) shows how one prompt narrows down 17 skills. It includes [two examples](README.md#dialogue), [reproducible measurements](docs/benefits.md#english) and a live `main` check badge.
+- The [catalog](recipes/README.md) helps distinguish similar tasks, skip duplicates and ask for an example when the user's needs are unclear.
+- [Installation with `npx skills` and `$skill-installer`](docs/recipes.en.md#installers) is easier to find. Check the source, skill text and destination before installing.
+
 ## v1.5.0 · December 29, 2026
 
 - The [catalog](recipes/README.md) now has 17 skills. New recipes cover PR summaries, unused code, diff safety, commit messages, changelogs, performance, failing tests, dependency upgrades, configuration comparisons and API compatibility.

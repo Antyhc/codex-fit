@@ -103,6 +103,21 @@ async function checkPage(browser, width, language) {
     assert(recipeText.includes(await page.locator("#sampleBody").innerText()));
     assert.equal(await page.locator(".skillGroup .recipePick").count(),17);
     for(const id of ["git","code","quality"]) await page.locator("#group-"+id+" > summary").press("Enter");
+    // Check the visible catalog against both sets of source headings, including collapsed groups.
+    const cards = page.locator(".skillGroup .recipePick");
+    const rendered = await cards.evaluateAll(buttons => buttons.map(button => ({
+      id: button.id.slice("pick-".length),
+      title: button.querySelector("strong").innerText,
+      hint: button.querySelector("small").textContent,
+      visible: button.getClientRects().length > 0 && button.scrollWidth <= button.clientWidth + 1
+    })));
+    assert.equal(new Set(rendered.map(card => card.id)).size,17);
+    for(const card of rendered){
+      const file = card.id + (language === "en" ? ".en.md" : ".md");
+      const source = readFileSync(path.resolve(__dirname,"..","recipes",file),"utf8");
+      assert.equal(card.title,source.match(/^# (.+)$/m)[1]);
+      assert(card.hint.trim() && card.visible, file + " has a missing hint or clipped button");
+    }
     await action("pick-diff");
     assert((await pick.inputValue()).includes("codex-fit-explain-diff"));
     await page.locator("#group-git > summary").press("Enter");

@@ -7,7 +7,7 @@ description: Use to write a Git commit subject and body from staged changes and 
 
 **When** — you want a message for staged changes.
 
-**Skip** — you only need a precommit check.
+**Skip** — nothing is staged or you only need a precommit check.
 
 **How**
 1. Compare `git diff --cached --stat` with the task. Stop if nothing is staged. Never stage files or commit.

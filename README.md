@@ -1,34 +1,49 @@
-# Codex Fit
+# Codex Fit [![Verify Codex Fit](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
 **🌐 [Читать на русском](README.ru.md)**　·　[Quick start](#start)　·　[All recipes](#recipes)　·　[No GitHub access](#offline)
 
 <a id="start"></a>
-**Find Codex skills that fit your work with one prompt.** Codex checks your setup against 17 short recipes and suggests up to three you’re missing. You choose what to install. No download needed.
+**17 ready-to-use Codex skills for debugging, code review and testing.** [See three before-and-after examples](docs/benefits.md#english)
 
-1. Copy the prompt using the button in the top right of the block.
-2. Paste it into a new local Codex chat. If asked about your work, give one example.
-3. Review the suggestions and reply in the same chat, for example “Install only item 1.”
+### How is this different from a skills list?
+
+1. **Copy one prompt** into a new local Codex chat. Use the copy button on the code block. No download needed.
+2. **Codex checks your setup** and suggests up to three skills for your work. If it asks, describe one frequent task.
+3. **You choose** what to install. Reply in the same chat, for example “Install only item 1.”
 
 ```text
 Compare my Codex profile (skills, AGENTS.md, config.toml) and tools with this catalog
 https://github.com/Antyhc/codex-fit/blob/main/recipes/README.md
-Stay out of projects. Never expose secrets or run code from the repo.
-If the link fails, ask for the catalog. If my usual tasks are unclear, ask me.
-Give up to 3 numbered suggestions. Skip duplicates and explain each benefit.
-Make no changes or installs until I choose by number.
-Then install only my choices for all projects. Get separate approval for software.
-Verify the result and show how to undo it.
+Stay out of projects. Never share secrets or run code from the repo.
+If the link fails, ask for the catalog. If my tasks are unclear, ask me.
+Suggest up to 3 skills. Number them, skip duplicates and explain each benefit.
+No changes or installs until I choose by number.
+Save only my choices for all projects. Get separate approval for software.
+Verify and show how to undo.
 ```
 
 > Codex can miss a step. Decline any installation request that comes before your choice.
 
 <a id="dialogue"></a>
-![Sample reply. Search is already available. Codex suggests one skill for frequent log analysis and waits for your choice.](assets/plan-en.svg)
+### A typical result
+
+Suppose you often read logs and already have code search. Codex could suggest just **one skill for log analysis** and leave search alone.
+
+| Before | What comes back to chat |
+|---|---|
+| 10,000 log lines | 3 errors. `E_IO` on lines 1 and 5,000. `E_Карта` on line 10,000. |
+| 102 matches for `retry_limit` | `src/retry.py:1–2` sets the limits. `tests/test_retry.py:4–103` checks 100 inputs. |
+
+The full test log takes **139,006 tokens** and the summary takes **35**. These counts compare two texts, excluding the rest of the session. [Reproduce the measurements](docs/benefits.md#english)
+
+<img src="assets/plan-en.svg" width="540" alt="A sample plan for a 10,000-line log. Codex skips search and waits for you to approve log analysis.">
 
 <a id="builder"></a>
-**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text.
+### Prefer a website?
 
-[![Open Codex Fit in your browser](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+[![One prompt. Codex suggests skills for your work. Open Codex Fit.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+
+**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. You can also pick skills for just one project.
 
 <details>
 <summary>Choose recipes manually or set up one project</summary>
@@ -44,6 +59,8 @@ Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#e
 <a id="recipes"></a>
 ## 17 Codex recipes
 
+Looking for token-efficient skills for Codex? Each recipe tells Codex what to check locally and which details to bring back to chat.
+
 | Task | Skills |
 |---|---|
 | Debugging and performance | [Logs](recipes/logs.en.md) · [Stack traces](recipes/trace.en.md) · [Failing tests](recipes/failed.en.md) · [Slow code and N+1 queries](recipes/perf.en.md) |
@@ -53,11 +70,9 @@ Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#e
 
 [When to use or skip each skill](recipes/README.md) · For a one-off task, paste just the recipe into Codex.
 
-**How token-efficient skills help.** A synthetic log of 10,000 lines takes 139,006 tokens. A summary with counts and line numbers takes 35. These are text sizes in `o200k_base`. Total session usage varies. [Reproduce all three examples](docs/benefits.md#english)
-
 ## Why skills instead of AGENTS.md
 
-- Keep rules for every task in `AGENTS.md`.
+- To optimize Codex for everyday work, keep only shared rules in `AGENTS.md`.
 - Codex uses progressive disclosure. It can discover a skill before loading its full instructions.
 - When Codex selects the skill, it reads `SKILL.md`. You can also call it by name.
 - This leaves more context for your work than including every recipe in every chat. [How Codex skills work](https://developers.openai.com/codex/skills/)
@@ -66,7 +81,7 @@ Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#e
 
 1. **Chat** · [Copy the prompt](#start) and approve only the items you want across your projects.
 2. **Terminal** · [Preview with the local script](docs/recipes.en.md#terminal). From a downloaded copy, run `python3 -I -B scripts/recipes.py plan --lang en --global logs`. Review the paths and undo command before running `enable`.
-3. **Other installers** · [Check the source and scope first](docs/recipes.en.md#installers). For English skills you can use `npx skills` or `$skill-installer` if available.
+3. **Other installers** · [Check the source and scope first](docs/recipes.en.md#installers). For English skills use [`npx skills`](docs/recipes.en.md#npx) or [`$skill-installer`](docs/recipes.en.md#skill-installer) if available.
 
 <details>
 <summary>Install one English skill with npx</summary>
@@ -214,7 +229,7 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v1.5.0</strong></summary>
+<summary><strong>Compatibility and verification · v1.5.1</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 
@@ -230,4 +245,4 @@ For the local Codex CLI and local chats in the app. Check each client version se
 
 Independent community project. Third-party tools keep their own licenses.
 
-**Topics** · `codex-skills` · `codex-recipes` · `optimize-codex` · `token-efficient-skills` · `openai-codex` · `codex-cli` · `agents-md`
+**Topics** · `codex-skills` · `codex-recipes` · `openai-codex` · `codex-cli` · `agent-skills` · `optimize-codex` · `token-efficient-skills` · `agents-md` · `codex`

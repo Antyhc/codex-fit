@@ -9,8 +9,8 @@
     <circle cx="475" cy="124" r="4" fill="#d2ff88" stroke="none"/>
   </g>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
-    <text x="34" y="51" font-weight="700" font-size="35" fill="#fff">One prompt. You choose.</text>
-    <text x="34" y="93" font-size="29" fill="#d2e6ff">17 skills. Up to 3 suggestions.</text>
+    <text x="34" y="51" font-weight="700" font-size="32" fill="#fff">One prompt. Skills picked for you.</text>
+    <text x="34" y="93" font-size="29" fill="#d2e6ff">Codex suggests. You choose.</text>
     <text x="34" y="139" textLength="226" lengthAdjust="spacingAndGlyphs" fill="#c6ff6a" font-weight="700" font-size="28">Open on the web</text>
     <path d="M280 137l16-16m-14 0h14v14" fill="none" stroke="#c6ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>

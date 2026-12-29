@@ -2,7 +2,12 @@
 
 [Русский](recipes.md) · [Home](../README.md)
 
-Codex Fit has 17 skills. Start in chat for suggestions. If you already know what you need, the [Codex Fit script](#terminal) previews the changes. Once you approve, it saves the skills in your chosen language and gives you an undo command. English copies also support [other installers](#installers).
+**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 17 skills. Review the plan before replying with the numbers you want.
+
+**Already picked a skill?** The [Codex Fit script](#terminal) shows paths and an undo command for English or Russian copies. English copies also support [`npx skills`](#npx) and [`$skill-installer`](#skill-installer).
+
+> [!WARNING]
+> Install only the skill you chose. First make sure you trust the source and the installer. Read `SKILL.md` and check the destination. Even `npx skills add … --list` can download and run third-party software.
 
 ## Start in a new Codex chat
 
@@ -123,11 +128,12 @@ python3 -I -B scripts/recipes.py undo --lang en --project "/path/to/project" log
 **Use the undo command printed by `enable`.** It includes only new copies. `undo` checks the receipt and file integrity. For a project, supply the same path again.
 
 <a id="installers"></a>
-## Other installers
+## Install with `npx skills` or `$skill-installer`
 
 Both options use the English [`skills/<name>/SKILL.md`](../skills/codex-fit-analyze-logs/SKILL.md) from GitHub. For Russian, use the [script](#terminal) with `--lang ru`. Pick one method. The `recipes.py undo` command only handles copies with its own receipt.
 
-### Using npx
+<a id="npx"></a>
+### `npx skills` in a terminal
 
 Even listing skills can make `npx` download and run the [third-party skills CLI](https://github.com/vercel-labs/skills). Check the source and Node.js requirements first. If you trust the CLI, open a terminal at the project root and list the available skills.
 
@@ -143,7 +149,8 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs -a codex
 
 Before removing a skill, check that you installed this copy with `npx` and it is unchanged. Run `npx skills remove codex-fit-analyze-logs -a codex` in the same project. If you installed with `-g`, use it for removal too.
 
-### Using $skill-installer in Codex
+<a id="skill-installer"></a>
+### `$skill-installer` in Codex chat
 
 If your chat has the [OpenAI installer](https://github.com/openai/skills/blob/main/skills/.system/skill-installer/SKILL.md), send this only after choosing the skill and reading its contents. This installs the skill in your profile.
 

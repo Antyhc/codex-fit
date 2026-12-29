@@ -1,4 +1,4 @@
-# Codex Fit v1.5.0 · Set up local Codex
+# Codex Fit v1.5.1 · Set up local Codex
 
 **Before any action, even a check, confirm in one chat line** — goal · scope · mode · where you will stop.
 

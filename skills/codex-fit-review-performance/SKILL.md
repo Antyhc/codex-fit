@@ -5,9 +5,9 @@ description: Use to diagnose a slow operation, an N+1 query pattern or a timing 
 
 # Performance review
 
-**When** — you need to explain latency under a known workload.
+**When** — you need to explain latency or extra queries using measurements.
 
-**Skip** — you only need to set up monitoring.
+**Skip** — you need to set up monitoring or run a load test.
 
 **How**
 1. Confirm the operation, input size, environment and warmup. If measurements are missing, ask for a small measured example.

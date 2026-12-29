@@ -5,9 +5,9 @@ description: Use for a defensive review of a supplied diff for accidental secret
 
 # Diff safety check
 
-**When** — you need a safety check of a specific change.
+**When** — you need to check a patch for exposed secrets or extra permissions.
 
-**Skip** — you only need to review staged file selection.
+**Skip** — no patch is specified or you only need the staged file list.
 
 **How**
 1. Review only the supplied patch locally. Redact values before output. Never send data or try credentials.

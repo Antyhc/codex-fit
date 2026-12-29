@@ -5,9 +5,9 @@ description: Use to check whether existing tests cover a specific code change an
 
 # Check tests for a change
 
-**When** — check tests for changed behavior.
+**When** — you need to find changed behavior that tests miss.
 
-**Skip** — a failing test needs diagnosis.
+**Skip** — you need a failure diagnosis or just a coverage percentage.
 
 **How**
 1. Read the relevant diff for changed conditions, boundary cases and expected outcomes.

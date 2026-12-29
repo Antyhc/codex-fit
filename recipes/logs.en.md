@@ -5,7 +5,7 @@ description: Use to summarize errors in a large log or JSONL file, count occurre
 
 # Errors in large logs
 
-**When** — you need error counts and locations.
+**When** — you need counts by error code and line numbers in a log.
 
 **Skip** — you need the cause of one crash from a stack trace.
 

@@ -5,9 +5,9 @@ description: Use to explain what a diff, pull request or patch changes for users
 
 # Explain a diff or PR
 
-**When** — you need a behavior summary before reviewing changes.
+**When** — you need to explain how a PR or patch changes behavior.
 
-**Skip** — only a commit message is needed.
+**Skip** — you only need a commit message or release notes.
 
 **How**
 1. Confirm the comparison range. For a PR with local refs, substitute them in `git diff --stat BASE...HEAD`.

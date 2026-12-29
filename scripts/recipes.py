@@ -102,8 +102,9 @@ def catalog(lang):
 [English](README.md) · [Установка и отмена](../docs/recipes.md)
 
 Рецепты — инструкции для Codex. Для их сохранения не нужны дополнительные программы.
-Если задачи неизвестны, уточни, что пользователь делает чаще всего. Пропусти аналоги даже с другим именем. Для одной задачи выбирай самый подходящий навык.
-Предложи до трёх пунктов с причиной и способом проверки. Если всё уже есть, так и скажи.
+Если задачи неясны, спроси об одном частом примере и дождись ответа. Наличие Git или языка само по себе не повод предлагать навык.
+Оцени обычную работу пользователя, не открывая проекты. Для каждой задачи выбери один подходящий навык. Пропусти аналоги даже с другим именем.
+Предложи до трёх пунктов. Для каждого назови конкретную пользу и способ проверки. Если всё уже есть, так и скажи.
 Если для конкретной задачи нужна программа, вынеси её в отдельный пункт. Укажи официальный источник, права и способ удаления.
 До явного выбора ничего не меняй. Согласие на навык не разрешает установку программ.
 
@@ -121,12 +122,13 @@ def catalog(lang):
 [Русский](README.ru.md) · [Install and undo](../docs/recipes.en.md)
 
 Recipes are instructions for Codex. Saving them requires no extra software.
-If the user's tasks are unclear, ask what they do most often. Skip existing equivalents even under another name. Pick the closest match per task.
+If tasks are unclear, ask for one recurring example and wait for the answer. Only suggest a skill when it addresses a real task, even if a related tool is installed.
+Match the user's usual work without opening projects. Choose one skill per task. Skip equivalents even under another name.
 Suggest up to three useful options with a reason and a way to verify each. If nothing is missing, say so.
 Only suggest software for a specific need. Give each tool its own number, official source, permissions and removal steps.
 Wait for an explicit choice before making changes. Approving a skill does not approve any software.
 
-| ID and file | Skill name | Task | Skip when |
+| ID and file | Skill name | When to use | Skip when |
 |---|---|---|---|
 {table}
 

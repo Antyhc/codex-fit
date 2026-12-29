@@ -9,8 +9,8 @@
     <circle cx="475" cy="124" r="4" fill="#d2ff88" stroke="none"/>
   </g>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
-    <text x="34" y="51" font-weight="700" font-size="35" textLength="504" lengthAdjust="spacingAndGlyphs" fill="#fff">Один запрос. Вы выбираете.</text>
-    <text x="34" y="93" font-size="29" fill="#d2e6ff">17 навыков. До 3 предложений.</text>
+    <text x="34" y="51" font-weight="700" font-size="35" textLength="504" lengthAdjust="spacingAndGlyphs" fill="#fff">Один запрос. Подбор навыков.</text>
+    <text x="34" y="93" font-size="29" fill="#d2e6ff">Codex предложит. Вы выберете.</text>
     <text x="34" y="139" textLength="248" lengthAdjust="spacingAndGlyphs" fill="#c6ff6a" font-weight="700" font-size="28">Открыть на сайте</text>
     <path d="M299 137l16-16m-14 0h14v14" fill="none" stroke="#c6ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>

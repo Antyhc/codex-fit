@@ -7,7 +7,7 @@ description: Use to diagnose a specific failure from a stack trace, traceback or
 
 **When** — explain one failure from its call stack.
 
-**Skip** — you need counts by error code.
+**Skip** — there is no stack trace or you only need error counts.
 
 **How**
 1. Trace the exception chain to the original error. Omit secrets, personal data and absolute paths.

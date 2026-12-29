@@ -5,9 +5,9 @@ description: Use to compare two JSON configs or two XML configs by keys, types, 
 
 # Compare JSON or XML
 
-**When** — you need meaningful differences between settings.
+**When** — you need to compare settings in two JSON files or two XML files.
 
-**Skip** — only text formatting matters.
+**Skip** — the formats differ or only formatting matters.
 
 **How**
 1. Confirm the two files and comparison direction. Parse locally. Disable XML DTDs and external entities. Stop on duplicate JSON keys.

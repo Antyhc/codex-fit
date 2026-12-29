@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="824" height="564" viewBox="0 0 824 564" role="img" aria-labelledby="title desc" xml:lang="en">
   <title id="title">Sample plan from Codex · 1 suggestion</title>
-  <desc id="desc">You often read large logs. Search works. You count errors by hand. 1. Log analysis for all projects. Only the error summary goes into the chat. Example with three lines. One code per line — E_IO, E_NET, E_IO. E_IO occurs twice on lines 1 and 3, E_NET once on line 2. Your reply — “Install only item 1”.</desc>
+  <desc id="desc">You often read large logs. Search works. You count errors by hand. 1. Log analysis for all projects. Only the error summary goes into the chat. The 10,000-line test log has three errors. E_IO occurs twice on lines 1 and 5,000, E_Карта once on line 10,000. Your reply — “Install only item 1”.</desc>
   <rect width="824" height="564" rx="22" fill="#102641"/>
   <rect x="8" y="82" width="808" height="414" rx="16" fill="#f5f8fc"/>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
@@ -16,20 +16,20 @@
     <g font-size="29" font-weight="700" fill="#295b99">
       <text x="94" y="134">You often read large logs</text>
       <text x="94" y="238">1. Log analysis for all projects</text>
-      <text x="94" y="342">Example with three lines</text>
+      <text x="94" y="342">Example with 10,000 lines</text>
     </g>
     <g font-size="29" fill="#102641">
       <text x="94" y="171">Search works. You count errors by hand.</text>
       <text x="94" y="275">Only the error summary goes into the chat.</text>
-      <text x="94" y="379">One code per line — E_IO, E_NET, E_IO.</text>
+      <text x="94" y="379">3 errors. All lines checked.</text>
     </g>
     <rect x="94" y="397" width="692" height="81" rx="12" fill="#dfebfa"/>
     <path d="M440 408v59" fill="none" stroke="#a1b6d2" stroke-width="2"/>
     <g font-size="28" fill="#102641" text-anchor="middle">
       <text x="267" y="428" font-weight="700">E_IO × 2</text>
-      <text x="267" y="461">lines 1 and 3</text>
-      <text x="613" y="428" font-weight="700">E_NET × 1</text>
-      <text x="613" y="461">line 2</text>
+      <text x="267" y="461">lines 1 and 5,000</text>
+      <text x="613" y="428" font-weight="700">E_Карта × 1</text>
+      <text x="613" y="461">line 10,000</text>
     </g>
     <text x="34" y="541" textLength="125" lengthAdjust="spacingAndGlyphs" fill="#d2e6ff" font-size="28">Your reply</text>
     <path d="M191 532h28l-8-8m8 8-8 8" fill="none" stroke="#c6ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

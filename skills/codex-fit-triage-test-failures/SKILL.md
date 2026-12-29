@@ -5,9 +5,9 @@ description: Use to triage failing local or CI tests from a run report, includin
 
 # Why tests failed
 
-**When** — a failed test run needs a first debugging step.
+**When** — you need to diagnose failures from a test report.
 
-**Skip** — you need to find missing tests.
+**Skip** — you’re checking for test gaps or tracing a single exception.
 
 **How**
 1. Confirm the revision and run totals. Separate build, setup and assertion failures. Account for skips and retries.

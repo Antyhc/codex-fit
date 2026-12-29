@@ -5,9 +5,9 @@ description: Use to draft release notes or a CHANGELOG entry from the commits be
 
 # Draft a changelog
 
-**When** — you need user-facing changes for a release.
+**When** — you need release notes from commits between versions.
 
-**Skip** — you want to understand a single open PR.
+**Skip** — you need to explain a single PR or draft a commit message.
 
 **How**
 1. Confirm the range and release language. Substitute local refs in `git log --oneline BASE..HEAD`. Include merges.

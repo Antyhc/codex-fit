@@ -5,9 +5,9 @@ description: Use to test a form or dialog in a browser after a UI change. Check 
 
 # Test a form
 
-**When** — a form, dialog or submit handler changes.
+**When** — you need to test form submission, errors and cancellation.
 
-**Skip** — test submissions could reach a live service.
+**Skip** — only layout matters or a submission could reach a live service.
 
 **How**
 1. Use synthetic data and a mock server. Skip submission if you cannot isolate it.
