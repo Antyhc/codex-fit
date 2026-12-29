@@ -301,7 +301,10 @@ async function checkPage(browser, width, language) {
     assert(await page.locator("#entry").isHidden());
     assert.match(await page.locator("#realOutcome").innerText(),/A \d+\/\d+/);
     await switchTo(otherLanguage);
-    assert(page.url().endsWith("#"+otherLanguage+"-usage-real"));
+    // The local file deliberately leaves browser history alone.
+    assert.equal(page.url(), pageURL + "#" + language);
+    await visible("#realNote");
+    assert((await page.locator("#realOutcome").innerText()).includes("6/6"));
     assert.equal(await page.locator("#realMode").inputValue(),"named");
     await switchTo(language);
     await action("tryReal");
@@ -378,6 +381,13 @@ async function checkPage(browser, width, language) {
     await page.locator("#moreFeatures > summary").press("Enter");
     await action("welcomeSetup");
     await visible("#quickStart");
+    await page.goto("about:blank");
+    await page.goto(pageURL + "#" + language + "-usage-real");
+    await visible("#realNote");
+    assert.equal(await page.locator("#pairs tr").count(),12);
+    await page.goto(pageURL + "#" + language + "-usage");
+    await visible("#entry");
+    assert(await page.locator("#realNote").isHidden());
     // Open each public demo cold, then check its ordinary route in the same tab.
     for (const [section,demo,empty,result] of [
       ["usage","#demoNote","#entry","#overall"],
@@ -402,10 +412,48 @@ async function checkPage(browser, width, language) {
   }
 }
 
+// Emulate the published origin in memory. All other requests stay blocked.
+async function checkHostedHistory(browser) {
+  const page = await browser.newPage({serviceWorkers:"block"});
+  const address = "https://codex-fit.test/";
+  const body = readFileSync(path.resolve(__dirname, "../Codex-Fit.html"), "utf8");
+  const requests = [];
+  try {
+    page.setDefaultTimeout(5000);
+    await page.route("**/*", route => {
+      const url = route.request().url().split("#")[0];
+      if (url === address && route.request().isNavigationRequest()) {
+        return route.fulfill({status:200, contentType:"text/html; charset=utf-8", body});
+      }
+      requests.push(url);
+      return route.abort();
+    });
+    await page.goto(address + "#ru-usage-real");
+    await page.selectOption("#realMode","named");
+    for (const language of ["en","ru"]) {
+      await page.locator('[data-lang="' + language + '"]').click();
+      await page.waitForURL(address + "#" + language + "-usage-real");
+      assert.equal(await page.locator("html").getAttribute("lang"), language);
+      assert.equal(await page.locator("#realMode").inputValue(), "named");
+      assert(await page.locator("#realNote").isVisible());
+    }
+    await page.locator("#tryReal").click();
+    await page.waitForURL(address + "#ru-usage");
+    await page.goBack();
+    await page.locator("#realNote").waitFor({state:"visible"});
+    assert.equal(page.url(), address + "#ru-usage-real");
+    assert.deepEqual(requests, []);
+    console.log("OK hosted benchmark history");
+  } finally {
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath });
   try {
     console.log("Chromium", browser.version());
+    await checkHostedHistory(browser);
     for (const width of [320, 390, 768, 1280]) {
       for (const language of ["ru", "en"]) await checkPage(browser, width, language);
     }
