@@ -2,7 +2,7 @@
 
 [English](recipes.en.md) · [На главную](../README.ru.md)
 
-**Первый раз?** [Скопируйте запрос](../README.ru.md#start). Codex предложит до трёх из 27 навыков. Сначала посмотрите план, затем укажите номера нужных пунктов.
+**Первый раз?** [Скопируйте запрос](../README.ru.md#start). В каталоге 31 навык. Codex предложит до трёх подходящих. Сначала посмотрите план, затем укажите номера нужных пунктов.
 
 **Уже выбрали навык?** [Скрипт Codex Fit](#terminal) покажет пути и команду отмены для русской или английской версии. Для английской версии также доступны [`npx skills`](#npx) и [`$skill-installer`](#skill-installer).
 
@@ -21,7 +21,7 @@
 
 ## Если Codex не открывает GitHub
 
-На сайте нажмите [Выбрать рецепты вручную](https://codex-fit.aheadiguana64.chatgpt.site/#ru-recipes). В этом режиме тексты уже встроены в страницу.
+На сайте нажмите [Выбрать рецепты вручную](https://codex-fit.aheadiguana64.chatgpt.site/#ru-recipes). В страницу встроены 27 рецептов версии 2.1. Для новых навыков и актуальных версий `coverage` и `review` используйте [каталог](../recipes/README.ru.md) из скачанной копии проекта.
 
 1. Выберите 1–3 рецепта и область. Нажмите **Скопировать запрос** и отправьте его в новый чат Codex.
 2. Сверьте план. На сайте нажмите **Выбрать навыки** и отметьте только нужные. Откройте **Проверить второй запрос** и сверьте имена и пути.
@@ -71,6 +71,10 @@
 | [Группировка ошибок CI](../recipes/ci.md) | `ci` | `$codex-fit-group-ci-errors` |
 | [Асинхронный код](../recipes/async.md) | `async` | `$codex-fit-review-async` |
 | [Чек-лист ревью](../recipes/review.md) | `review` | `$codex-fit-review-checklist` |
+| [Проверка задания](../recipes/task.md) | `task` | `$codex-fit-check-task` |
+| [Передача задачи в новый чат](../recipes/handoff.md) | `handoff` | `$codex-fit-prepare-handoff` |
+| [План параллельной работы](../recipes/parallel.md) | `parallel` | `$codex-fit-plan-parallel-work` |
+| [Подбор параметров](../recipes/tune.md) | `tune` | `$codex-fit-tune-parameters` |
 
 Codex может подобрать навык сам. Начиная с версии 0.176.0, [Codex CLI](https://developers.openai.com/codex/skills/) по умолчанию видит в начальном списке имена и пути без описаний. Если важен конкретный навык, вызовите его по имени.
 

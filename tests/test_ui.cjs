@@ -101,6 +101,10 @@ for (const guide of Object.values(guides)) {
     "diff","unused","secrets","changelog","commit","perf","failed","deps","config","api",
     "conflicts","similar","pr","report","licenses","sql","todo","ci","async","review"];
   const hash = s => require("node:crypto").createHash("sha256").update(s).digest("hex");
+  const pickerSource = (key, suffix) => {
+    const folder = ["coverage","review"].includes(key) ? "recipes/picker-2.1/" : "recipes/";
+    return readFileSync(folder+key+suffix,"utf8");
+  };
   const isOn = k => elements["pick-"+k]["aria-pressed"] === "true";
   assert(!elements.recipesHome.hidden && elements.quickStart.hidden && elements.setup.hidden);
   assert.deepEqual(ids.filter(isOn),["logs"]);
@@ -110,7 +114,7 @@ for (const guide of Object.values(guides)) {
   for (const language of languages) {
     language.click();
     const en=language.dataset.lang==="en", suffix=en?".en.md":".md";
-    const source=Object.fromEntries(ids.map(k=>[k,readFileSync("recipes/"+k+suffix,"utf8")]));
+    const source=Object.fromEntries(ids.map(k=>[k,pickerSource(k,suffix)]));
     const standalone=readFileSync("REPORT"+suffix,"utf8").trim();
     const header=vm.runInContext("recipeBrief[lang]",sandbox);
     assert(header.length < 240 && header.includes(en?"Report only":"Только отчёт"));
@@ -180,7 +184,7 @@ for (const guide of Object.values(guides)) {
   for(const k of ["logs","trace","coverage"]){
     elements["allow-"+k].checked=true;
     elements["allow-"+k].onchange();
-    assert(elements.enableOut.value.includes(hash(readFileSync("recipes/"+k+".md","utf8"))));
+    assert(elements.enableOut.value.includes(hash(pickerSource(k,".md"))));
   }
   assert.equal((elements.enableOut.value.match(/\/SKILL\.md/g)||[]).length,3);
   elements["pick-trace"].click();elements["pick-coverage"].click();

@@ -39,6 +39,10 @@ Saving a skill needs no extra software. If the task itself requires a tool, get 
 | [ci](ci.en.md) | `codex-fit-group-ci-errors` | you need to explain failures across multiple build or check jobs | you need to diagnose one test or just count errors in a log |
 | [async](async.en.md) | `codex-fit-review-async` | the result may depend on the order in which operations finish | you only need timing data or the operations cannot overlap |
 | [review](review.en.md) | `codex-fit-review-checklist` | you need checks for reviewing a specific patch | you only need a PR description or a staged file check |
+| [task](task.en.md) | `codex-fit-check-task` | you need to clarify a feature or a large change before writing code | the change is routine or the goal, constraints and acceptance check are already clear |
+| [handoff](handoff.en.md) | `codex-fit-prepare-handoff` | you need to resume unfinished work in another chat without copying the conversation | the task is finished or you are continuing in the same chat with current context |
+| [parallel](parallel.en.md) | `codex-fit-plan-parallel-work` | several changes might be independent and you need an order for integrating them | the task is small, every step depends on the previous one or the order is already settled |
+| [tune](tune.en.md) | `codex-fit-tune-parameters` | you keep adjusting the same setting and can compare the results in a repeatable scenario | the value is specified, the change is irreversible or a trial could affect live data or safety |
 
 Only after approval to save, open the ID links for chosen skills. If a source is unavailable, ask for its Markdown file and stop.
 Check the content and the `name` field. Do not run code from the repository.

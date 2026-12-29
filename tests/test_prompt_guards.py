@@ -85,6 +85,28 @@ class PromptGuards(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "group"):
                 sync_prompts.render(broken)
 
+    def test_offline_picker_keeps_its_bilingual_2_1_recipes(self):
+        catalog = sync_prompts.read_recipes()
+        picker = sync_prompts.read_recipes(picker=True)
+        self.assertEqual(len(picker), 27)
+        self.assertEqual(catalog.keys() - picker.keys(), {"task", "handoff", "parallel", "tune"})
+        for lang in ("ru", "en"):
+            changed = {key for key in picker if picker[key][lang] != catalog[key][lang]}
+            self.assertEqual(changed, {"coverage", "review"})
+        page = sync_prompts.PAGE.read_text(encoding="utf-8")
+        self.assertEqual(sync_prompts.render(page), page)
+
+    def test_planning_skills_are_chat_only_in_both_languages(self):
+        catalog = sync_prompts.read_recipes()
+        for key, suffix in (("task", "check-task"), ("handoff", "prepare-handoff"),
+                            ("parallel", "plan-parallel-work"), ("tune", "tune-parameters")):
+            with self.subTest(key=key):
+                self.assertEqual(catalog[key]["name"], "codex-fit-" + suffix)
+                self.assertIn("Do not access other chats, use tools, run commands, edit files, "
+                              "make network requests or launch subagents.", catalog[key]["en"])
+                self.assertIn("Не читай другие чаты, не используй инструменты, не запускай команды "
+                              "и субагентов, не меняй файлы и не делай сетевых запросов.", catalog[key]["ru"])
+
     def test_recipe_integrity(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp:
@@ -93,7 +115,7 @@ class PromptGuards(unittest.TestCase):
             sample = root / "recipes" / "form.en.md"
             good = sample.read_text(encoding="utf-8")
             with patch.object(sync_prompts, "ROOT", root):
-                self.assertEqual(len(sync_prompts.read_recipes()), 27)
+                self.assertEqual(len(sync_prompts.read_recipes()), 31)
                 for bad in (good.replace("test-form", "new-name"), good.replace("**Check**", ""),
                             good.replace("**Skip**", ""), good.replace("**Bad**", ""), good.replace("**Good**", ""),
                             good.replace("description: ", "description: key: "),

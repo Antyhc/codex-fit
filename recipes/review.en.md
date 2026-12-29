@@ -11,8 +11,9 @@ description: Use to prepare a short code review checklist for a specific diff or
 
 **How**
 1. Confirm the change goal and scope. Match changed conditions, contracts and error paths to requirements.
-2. Prioritize the most consequential risks. For each, specify a location, input or action and expected result.
-3. Compare cases with existing tests. Distinguish evidence from open checks. Do not edit files or submit reviews.
+2. If stored data or settings are affected, use a synthetic legacy example. Check that explicit choices survive and missing fields get the expected defaults. Flag possible data loss during migration.
+3. Prioritize the most consequential risks. For each, specify a location, input or action and expected result.
+4. Compare cases with existing tests. Distinguish evidence from open checks. Do not edit files or submit reviews.
 
 **Return** — up to 5 `[ ]` items by risk with `file:line` references. Omit full diffs and generic advice.
 

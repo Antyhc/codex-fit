@@ -73,6 +73,10 @@ BRIEF = {
 INSTALLER = runpy.run_path(str(ROOT / "scripts" / "recipes.py"))
 RECIPES = tuple(INSTALLER["NAMES"])
 
+# The offline picker still ships 2.1. Only the two revised pairs need archived text.
+CATALOG_ONLY = {"task", "handoff", "parallel", "tune"}
+PICKER_SNAPSHOTS = {"coverage", "review"}
+
 
 CATALOGS = {"ru": "README.ru.md", "en": "README.md"}
 
@@ -92,7 +96,7 @@ def welcome_prompt(lang):
     return prompt
 
 
-def read_recipes():
+def read_recipes(*, picker=False):
     """Only distribute complete, paired instruction files with predictable skill names."""
     result = {}
     seen = set()
@@ -101,9 +105,14 @@ def read_recipes():
     if extra:
         raise ValueError(f"Unregistered recipes: {sorted(extra)}")
     for key in RECIPES:
+        if picker and key in CATALOG_ONLY:
+            continue
+        folder = ROOT / "recipes"
+        if picker and key in PICKER_SNAPSHOTS:
+            folder /= "picker-2.1"
         pair = {}
         for lang, suffix in (("ru", ""), ("en", ".en")):
-            path = ROOT / "recipes" / (key + suffix + ".md")
+            path = folder / (key + suffix + ".md")
             raw = path.read_bytes().decode("utf-8")
             name, _ = INSTALLER["metadata"](key, raw)
             labels = (("Когда", "Пропустить", "Как", "В чат", "Проверка", "Плохо", "Хорошо") if lang == "ru"
@@ -165,19 +174,20 @@ def render(text, reports=None):
                         raise ValueError(f"Unexpected file in {folder.name}. Ship only SKILL.md.")
         for pair in skills.values():
             reports[root / pair["name"] / "SKILL.md"] = pair["en"]
+    picker = read_recipes(picker=True)
     for prefix in ("pick-", "allow-", "allowWrap-", "name-", "allowName-"):
         ids = re.findall(rf'id="{prefix}([a-z0-9-]+)"', text)
-        if sorted(ids) != sorted(skills):
-            raise ValueError(f"Recipe controls do not match the catalog: {prefix}")
+        if sorted(ids) != sorted(picker):
+            raise ValueError(f"Recipe controls do not match the offline picker: {prefix}")
     groups = re.findall(r'<details class="skillGroup" id="group-([\w-]+)"[^>]*>(.*?)</details>', text, re.S)
     if len(set(key for key, _ in groups)) != len(groups) or any(
             'id="pick-' not in body or not re.search(r'<summary><span data-en="[^"]+">[^<]+</span>', body)
             for _, body in groups):
         raise ValueError("Each recipe group needs a unique ID, both labels and at least one recipe.")
     cards = [key for _, body in groups for key in re.findall(r'id="pick-([\w-]+)"', body)]
-    if sorted(cards) != sorted(skills):
+    if sorted(cards) != sorted(picker):
         raise ValueError("Every recipe belongs to exactly one manual picker group.")
-    text = embed(text, "recipeFiles", skills)
+    text = embed(text, "recipeFiles", picker)
     # Only the published, anonymous experiment is bundled. No local traces.
     experiment = {}
     report = runpy.run_path(str(ROOT / "scripts/ab_report.py"))

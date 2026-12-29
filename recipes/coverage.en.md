@@ -12,7 +12,8 @@ description: Use to check whether existing tests cover a specific code change an
 **How**
 1. Read the relevant diff for changed conditions, boundary cases and expected outcomes.
 2. Match each case to a test. Check that its input reaches the branch and its assertion would catch a wrong result.
-3. If safe, run only those tests with the existing project runner. Report skips and setup failures separately.
+3. Check for false positives. For a changed condition, pick an input that must be rejected. Which test would fail if the code always reported success? Flag a gap if none would.
+4. If safe, run only those tests with the existing project runner. Report skips and setup failures separately.
 
 **Return** — covered behavior, test names, run results and up to 3 gaps with inputs and expected outcomes. Omit full coverage reports.
 

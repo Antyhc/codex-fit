@@ -22,6 +22,8 @@ NAMES = {
     "pr": "draft-pr", "report": "read-coverage-report", "licenses": "review-dependency-licenses",
     "sql": "read-query-plan", "todo": "triage-todos", "ci": "group-ci-errors",
     "async": "review-async", "review": "review-checklist",
+    "task": "check-task", "handoff": "prepare-handoff",
+    "parallel": "plan-parallel-work", "tune": "tune-parameters",
 }
 # Short requests for a new Codex chat, never shell commands.
 EXAMPLES = {
@@ -52,6 +54,10 @@ EXAMPLES = {
     "ci": ("Сгруппируй сбои сборки из ci.log.", "Group build failures in ci.log."),
     "async": ("Возможна ли гонка при отмене загрузки?", "Can cancelling the download cause a race?"),
     "review": ("Что проверить в правке расчёта налога?", "What should I review in this tax change?"),
+    "task": ("Проверь задание на локальный редактор карт до начала разработки.", "Check my offline map editor brief before coding."),
+    "handoff": ("Подготовь сообщение для продолжения задачи в новом чате.", "Summarize this task for a new chat."),
+    "parallel": ("Можно ли параллельно менять схему данных и интерфейс?", "Can the schema and UI changes run in parallel?"),
+    "tune": ("Предложи, как сравнить скорости анимации меню.", "Plan a comparison of menu animation speeds."),
 }
 RECEIPT = ".codex-fit.json"
 HELPER = "summary.py"

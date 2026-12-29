@@ -2,7 +2,7 @@
 
 [Русский](recipes.md) · [Home](../README.md)
 
-**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 27 skills. Review the plan before replying with the numbers you want.
+**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 31 skills. Review the plan before replying with the numbers you want.
 
 **Already picked a skill?** The [Codex Fit script](#terminal) shows paths and an undo command for English or Russian copies. English copies also support [`npx skills`](#npx) and [`$skill-installer`](#skill-installer).
 
@@ -21,7 +21,7 @@
 
 ## If Codex can’t open GitHub
 
-Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes) on the website. The page already includes the recipe text.
+Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes) on the website. The page includes the 27 recipes from 2.1. For the new skills and the latest `coverage` and `review` checks, use the [catalog](../recipes/README.md) from a downloaded copy.
 
 1. Pick 1–3 recipes and a scope. Select **Copy prompt** and send it in a new Codex chat.
 2. Review the plan. On the site, select **Choose skills** and check only the ones you want. Open **Review the follow-up** and check the names and paths.
@@ -71,6 +71,10 @@ Type the name starting with `$` in Codex chat, followed by your task. For exampl
 | [CI failure groups](../recipes/ci.en.md) | `ci` | `$codex-fit-group-ci-errors` |
 | [Async code](../recipes/async.en.md) | `async` | `$codex-fit-review-async` |
 | [Review checklist](../recipes/review.en.md) | `review` | `$codex-fit-review-checklist` |
+| [Task Check](../recipes/task.en.md) | `task` | `$codex-fit-check-task` |
+| [Session Handoff](../recipes/handoff.en.md) | `handoff` | `$codex-fit-prepare-handoff` |
+| [Parallel Plan](../recipes/parallel.en.md) | `parallel` | `$codex-fit-plan-parallel-work` |
+| [Parameter Tuning](../recipes/tune.en.md) | `tune` | `$codex-fit-tune-parameters` |
 
 Codex can choose skills automatically. Starting with 0.176.0, [Codex CLI](https://developers.openai.com/codex/skills/) lists names and paths without descriptions by default. If you need a specific skill, call it by name.
 

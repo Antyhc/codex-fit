@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v2.2.0 · В подготовке
+
+- В [каталоге](recipes/README.ru.md) теперь 31 навык. Добавили [проверку задания](recipes/task.md), [передачу задачи в новый чат](recipes/handoff.md), [план параллельной работы](recipes/parallel.md) и [подбор параметров](recipes/tune.md). Все четыре дают только ответ по текущему чату, без запуска инструментов и субагентов.
+- [Проверка тестов](recipes/coverage.md) ищет случаи, когда тесты пройдут даже при безусловном успехе. [Чек-лист ревью](recipes/review.md) учитывает старые данные и сохранённые настройки.
+- Ручной выбор в HTML сохранил 27 рецептов версии 2.1. Стартовый запрос и порядок установки прежние.
+
 ## v2.1.1 · В подготовке
 
 - [Сравнение в терминале](docs/usage.md#cli) с флагом `--output-stats` показывает объём вывода команд в байтах UTF-8 для A и B. Отдельно учитываются выводы свыше 16 КиБ и команды без данных о выводе. Без флага отчёт не меняется.
@@ -143,6 +149,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v2.2.0 · Unreleased
+
+- The [catalog](recipes/README.md) now offers 31 skills. [Task Check](recipes/task.en.md), [Session Handoff](recipes/handoff.en.md), [Parallel Plan](recipes/parallel.en.md) and [Parameter Tuning](recipes/tune.en.md) use only the current chat and return advice without running tools or launching subagents.
+- [Negative checks](recipes/coverage.en.md) flag tests that would pass even if the code always reported success. The [review checklist](recipes/review.en.md) checks compatibility with existing data and saved settings.
+- The HTML picker keeps the 27 recipes from 2.1. The starter prompt and installation flow are unchanged.
+
 ## v2.1.1 · Unreleased
 
 - The [terminal comparison](docs/usage.md#command-output-sizes) now accepts `--output-stats` to measure command output in UTF-8 bytes for A and B. It counts outputs over 16 KiB and missing results separately. The default report is unchanged.

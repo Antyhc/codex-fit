@@ -1,11 +1,11 @@
 # Codex Fit [![Verify Codex Fit](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
-**🌐 [Читать на русском](README.ru.md)** · [Quick start](#start) · [All 27 skills](recipes/README.md) · [Undo installation](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.en.md#manual-copy-and-undo-without-a-script) · [Measurements](docs/benefits.md#english) · [No GitHub access](#offline)
+**🌐 [Читать на русском](README.ru.md)** · [Quick start](#start) · [All 31 skills](recipes/README.md) · [Undo installation](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.en.md#manual-copy-and-undo-without-a-script) · [Measurements](docs/benefits.md#english) · [No GitHub access](#offline)
 
 <a id="how-is-this-different-from-a-skills-list"></a>
 **One prompt. Codex finds the skills you actually need.**
 
-Codex Fit checks your existing skills and tools against [**27 ready-to-use recipes**](#recipes) and recommends up to three that match your everyday work.
+Codex Fit checks your existing skills and tools against [**31 ready-to-use recipes**](#recipes) and recommends up to three that match your everyday work.
 
 Already have code search? Codex skips it. Still counting errors in logs by hand? It can suggest a skill for that.
 
@@ -31,9 +31,9 @@ Verify and show how to undo.
 
 > Codex can miss a step. Decline any installation request that comes before your choice. Additional software requires separate approval.
 
-[![Open Codex Fit on the web. Codex suggests up to three of 27 skills. You choose what to install.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+[![Open Codex Fit on the web. The manual picker offers 27 skills. You choose what to install.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
 
-**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. You can also [choose skills for just one project](#builder).
+**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. The [manual picker](#builder) includes the 27 recipes from 2.1. The [catalog](recipes/README.md) has all 31, including the updated test and review checks.
 
 <a id="typical-results"></a>
 ## What changes in practice?
@@ -112,12 +112,14 @@ Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#e
 </details>
 
 <a id="recipes"></a>
-## 27 Codex recipes
+<a id="27-codex-recipes"></a>
+## 31 Codex recipes
 
 For a one-off task, open a recipe and paste it into chat. For recurring work, save it as a skill. These token-efficient skills for Codex focus on the evidence you need.
 
 | Task | Skills |
 |---|---|
+| Planning and handoff | [Task Check](recipes/task.en.md) · [Session Handoff](recipes/handoff.en.md) · [Parallel Plan](recipes/parallel.en.md) · [Parameter Tuning](recipes/tune.en.md) |
 | Logs and CI errors | [Logs](recipes/logs.en.md) · [Stack traces](recipes/trace.en.md) · [CI failures](recipes/ci.en.md) |
 | Tests and coverage | [Forms](recipes/form.en.md) · [Failing tests](recipes/failed.en.md) · [Missing scenarios](recipes/coverage.en.md) · [Coverage report](recipes/report.en.md) |
 | Code search | [Code search](recipes/search.en.md) · [Call sites](recipes/calls.en.md) · [Unused code](recipes/unused.en.md) · [Similar code](recipes/similar.en.md) · [TODOs and FIXMEs](recipes/todo.en.md) |

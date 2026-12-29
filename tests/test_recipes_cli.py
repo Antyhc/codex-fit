@@ -340,7 +340,7 @@ class RecipeCommands(unittest.TestCase):
     def test_all_recipes_in_batches_in_a_profile_and_a_project(self):
         module = runpy.run_path(str(SCRIPT))
         names = module["NAMES"]
-        self.assertEqual(len(names), 27)
+        self.assertEqual(len(names), 31)
         self.assertEqual(module["EXAMPLES"].keys(), names.keys())
         keys = list(names)
         for lang, suffix, project in (("ru", ".md", False), ("en", ".en.md", True)):

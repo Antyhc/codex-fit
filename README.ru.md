@@ -1,11 +1,11 @@
 # Codex Fit [![Проверки Codex Fit](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
-**🌐 [Read in English](README.md)** · [Как начать](#start) · [Все 27 навыков](recipes/README.ru.md) · [Как отменить установку](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.md#ручная-установка-и-отмена) · [Замеры](docs/benefits.md) · [Если ссылка не открывается](#offline)
+**🌐 [Read in English](README.md)** · [Как начать](#start) · [Каталог навыков (31)](recipes/README.ru.md) · [Как отменить установку](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.md#ручная-установка-и-отмена) · [Замеры](docs/benefits.md) · [Если ссылка не открывается](#offline)
 
 <a id="чем-это-отличается-от-обычного-списка-навыков"></a>
 **Один запрос. Codex сам подбирает навыки, которые вам пригодятся.**
 
-Codex Fit сверяет ваши навыки и инструменты с каталогом из [**27 готовых рецептов**](#recipes) и предлагает до трёх навыков для ваших повседневных задач.
+Codex Fit сверяет ваши навыки и инструменты с [**каталогом готовых рецептов**](#recipes) и предлагает до трёх навыков для ваших повседневных задач.
 
 Поиск по коду уже настроен? Codex его пропустит. Всё ещё считаете ошибки в логах вручную? Он может предложить навык для их разбора.
 
@@ -31,9 +31,9 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 
 > Codex может пропустить шаг. Если он запрашивает установку до вашего выбора, отклоните запрос. Установку дополнительных программ согласуйте отдельно.
 
-[![Открыть Codex Fit на сайте. Codex предложит до трёх навыков из 27. Вы решаете, что установить.](assets/cover-ru.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#ru)
+[![Открыть Codex Fit на сайте. Для ручного выбора доступны 27 навыков. Вы решаете, что установить.](assets/cover-ru.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#ru)
 
-На [сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru) кнопка **Скопировать запрос** даёт тот же текст. Там же можно [выбрать навыки для одного проекта](#builder).
+На [сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru) кнопка **Скопировать запрос** даёт тот же текст. Для [ручного выбора](#builder) доступны 27 рецептов версии 2.1. В [каталоге](recipes/README.ru.md) уже 31 рецепт, включая обновлённые проверки тестов и ревью.
 
 <a id="типичные-результаты"></a>
 ## Что изменится на практике?
@@ -112,12 +112,14 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 </details>
 
 <a id="recipes"></a>
-## 27 рецептов для Codex
+<a id="27-рецептов-для-codex"></a>
+## 31 рецепт для Codex
 
 Для разовой задачи откройте рецепт и отправьте его в чат. Для регулярной работы сохраните его как навык.
 
 | Задача | Навыки |
 |---|---|
+| Планирование и передача задачи | [Проверка задания](recipes/task.md) · [Передача задачи в новый чат](recipes/handoff.md) · [План параллельной работы](recipes/parallel.md) · [Подбор параметров](recipes/tune.md) |
 | Логи и ошибки CI | [Логи](recipes/logs.md) · [Стектрейс](recipes/trace.md) · [Сбои CI](recipes/ci.md) |
 | Тесты и покрытие | [Формы](recipes/form.md) · [Сбои тестов](recipes/failed.md) · [Пропущенные сценарии](recipes/coverage.md) · [Отчёт о покрытии](recipes/report.md) |
 | Поиск по коду | [Поиск в коде](recipes/search.md) · [Вызовы функций](recipes/calls.md) · [Неиспользуемый код](recipes/unused.md) · [Похожий код](recipes/similar.md) · [TODO и FIXME](recipes/todo.md) |
