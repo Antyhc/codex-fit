@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="824" height="230" viewBox="0 0 824 230" role="img" aria-labelledby="heading desc" xml:lang="en">
   <title id="heading">Open Codex Fit</title>
-  <desc id="desc">One prompt. A clear plan. You choose what to change.</desc>
+  <desc id="desc">5 ready-to-use Codex recipes. Pick 1–3 for your tasks. Build a prompt.</desc>
   <rect width="824" height="230" rx="22" fill="#102641"/>
   <clipPath id="grid"><rect width="824" height="230" rx="22"/></clipPath>
   <g fill="none" stroke="#315479" stroke-width="1.5">
@@ -9,10 +9,10 @@
     <circle cx="457" cy="165" r="4" fill="#d2ff88" stroke="none"/>
   </g>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
-    <text x="34" y="58" font-weight="700" font-size="36" fill="#fff">One prompt. A clear plan.</text>
-    <text x="34" y="101" font-size="32" fill="#d2e6ff">You choose what to change.</text>
+    <text x="34" y="58" font-weight="700" font-size="36" fill="#fff">5 ready-to-use Codex recipes</text>
+    <text x="34" y="101" font-size="32" fill="#d2e6ff">Pick 1–3 for your tasks.</text>
     <rect x="34" y="130" width="381" height="70" rx="15" fill="#c6ff6a"/>
-    <text x="224" y="176" text-anchor="middle" fill="#102641" font-weight="700" font-size="31">Open Codex Fit</text>
+    <text x="224" y="176" text-anchor="middle" fill="#102641" font-weight="700" font-size="31">Build a prompt</text>
   </g>
   <g transform="translate(557 23) scale(1.38)" fill="none" stroke="#9dc5f2" stroke-width="1.3">
     <path d="M6 82 90 40l81 41-84 42z" stroke-dasharray="3 5"/>

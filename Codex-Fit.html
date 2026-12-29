@@ -2,8 +2,8 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Соберите запрос для проверки Codex на своём компьютере. Get a report-only prompt for your local Codex setup.">
-<title>Codex Fit · Настройка Codex</title>
+<meta name="description" content="Выберите готовые процедуры для Codex. Pick reusable Codex recipes for everyday tasks.">
+<title>Codex Fit · Готовые процедуры</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 'Segoe UI',Arial,'Liberation Sans','DejaVu Sans',sans-serif;color:#142339;background:#f4f6fa}main{max-width:1120px;padding:24px 24px 50px;margin:auto}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:780;letter-spacing:-.7px}.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#132337;color:#c6ff6a;font:bold 20px/1 monospace}.badge,.eyebrow{font-weight:730;font-size:12px;letter-spacing:1.55px;text-transform:uppercase}.badge{display:flex;align-items:center;gap:8px;letter-spacing:.7px;color:#425674}.badge:before{content:'';width:8px;height:8px;background:#28a16d;border-radius:100%}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;line-height:1.12}main>p{margin-top:13px;max-width:780px;font-size:17px;color:#4b617c}h2{font-size:21px;letter-spacing:-.5px}h3{font-size:17px}.grid{display:grid;grid-template-columns:1.17fr 1fr;gap:20px;margin-top:30px}.card{border-radius:24px;padding:27px 28px;background:white;border:1px solid #dfe5ec;box-shadow:0 6px 20px #33466905}.eyebrow{color:#5d7189;margin-bottom:9px}
@@ -489,6 +489,63 @@ header{padding:14px 0 8px}
  .tabs button:last-child{grid-column:1/-1}
 }
 @media(max-width:420px){.themePicker select{width:6.4rem}.topActions{margin:0}.tabs button{padding-left:2px;padding-right:2px}}
+/* Recipes are the entry point. Keep the existing setup tools one level deeper. */
+.cookGrid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:22px;align-items:start}
+.recipePicker,.recipePlan{padding:24px}
+.pickTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#recipeCount{font-size:.92rem;font-weight:650;color:var(--link)}
+.recipeList{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.recipePick{border:1px solid var(--line);border-radius:13px;background:var(--surface);display:flex;align-items:center;text-align:left;color:var(--ink);padding:11px 14px;min-height:62px;gap:0;line-height:1.32}
+.recipePick svg,#recipeCopy svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;width:23px;height:23px}
+.recipePick svg{color:var(--link);margin-right:12px}
+.recipePick span{min-width:0;flex:1}
+.recipePick strong,.recipePick small{display:block}
+.recipePick strong{font-size:1.01rem}
+.recipePick small,.recipePicker .personal small{color:var(--muted);font-size:.88rem;margin-top:3px;font-weight:400}
+.recipePick i{flex:none;width:21px;height:21px;border-radius:6px;border:1.5px solid var(--border);display:grid;place-items:center}
+.recipePick[aria-pressed=true]{background:var(--soft);border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+.recipePick[aria-pressed=true] i{background:var(--link);border-color:var(--link)}
+.recipePick[aria-pressed=true] i:after{content:'';border:solid var(--surface);border-width:0 2px 2px 0;width:5px;height:10px;transform:rotate(45deg);margin-bottom:2px}
+.recipePick:enabled:hover{border-color:var(--link)}
+.recipePick:disabled{cursor:not-allowed;background:var(--paper);border-style:dashed}
+.recipePicker .personal{margin-top:16px}
+.recipePicker .personal label{font-weight:650}
+.recipePicker textarea{height:auto;min-height:70px}
+.recipePicker textarea::placeholder{color:var(--muted);opacity:1}
+#recipesHome .recipePlan{background:#102641;color:#fff;border:1px solid #264568;padding:25px 27px 19px}
+.recipePlan h2{color:#fff;font-size:1.33rem;letter-spacing:-.02em;margin:12px 0}
+.recipeScope{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:12px;background:#081b32;padding:4px;gap:4px}
+#recipesHome .recipeScope button{padding:8px 4px;min-height:44px;background:transparent;color:#dcE7f9;font-weight:650;border-radius:9px;font-size:.97rem}
+#recipesHome .recipeScope button[aria-pressed=true]{color:#102641;background:#f4f9ff;box-shadow:none}
+#recipesHome .recipeScope button:hover{text-decoration:underline;text-underline-offset:4px}
+.sampleOut{background:#091d34;border:1px solid #35516f;margin:18px 0 14px;border-radius:13px;padding:14px 16px}
+.sampleOut h3{margin:0 0 10px;color:#b1ccf2;font-size:.9rem;font-weight:600;letter-spacing:0}
+#sampleBody{font:500 .94rem/1.58 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:-.02em;color:#edffdc;margin:0;padding:0;background:transparent}
+#recipeWhere{font-size:1rem;margin:14px 0 16px;color:#edf5ff}
+#recipesHome #recipeCopy{display:flex;width:100%;align-items:center;justify-content:center;min-height:54px;font-size:1.06rem;color:#102641;background:var(--accent);border-radius:12px;padding:11px 8px}
+#recipeCopy svg{margin-right:9px}
+#recipesHome #recipeCopy:enabled:hover{background:#ddffa2}
+#recipesHome #recipeCopy:disabled,#enableCopy:disabled{background:#cad7e5;color:#465263;cursor:not-allowed}
+#recipeStatus{color:var(--accent);font-weight:600;margin:12px 0 0}
+#recipeRisk{border-top:1px solid #3c5976;font-size:.91rem;line-height:1.45;padding-top:12px;color:#dae8fc}
+#recipesHome #recipeReview,#recipesHome #enableReview{margin:0;border:none;padding:0;background:none}
+#recipeReview summary{color:#e4eeff;text-align:center;padding:11px 0;min-height:44px;font-size:.94rem}
+#recipeOut,#enableOut{font: .97rem/1.5 ui-monospace,Consolas,monospace;padding:12px;margin:0 0 14px;height:auto}
+.recipePlan :focus-visible{outline:3px solid white!important;outline-offset:3px}
+#recipeEnable{margin:14px 0 0;padding:5px 19px}
+#recipeEnable summary{padding:11px 0;color:var(--link);font-size:1rem}
+#recipeEnable p{margin:7px 0 12px;color:var(--muted);font-size:.97rem}
+#recipeStatus:empty,#recipeEnable #enableStatus:empty{display:none}
+.approvedRecipes label{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.approvedRecipes input{flex:none;margin-right:8px;width:20px;height:20px;accent-color:var(--link)}
+#skillNames{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--link);display:block;margin-bottom:14px}
+#recipesHome .qBottom{margin-top:20px;padding-top:8px}
+#recipesHome .qBottom #openAdvanced{color:var(--link)}
+@media(max-width:860px){.cookGrid{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.recipePicker,#recipesHome .recipePlan{padding:18px}.recipePick{padding:10px}}
+@media(max-width:760px){.cookGrid{grid-template-columns:minmax(0,1fr)}.recipePicker,#recipesHome .recipePlan{padding:16px}.recipePick{min-height:54px}.recipePicker .personal{margin-top:12px}.recipePick small{font-size:.85rem}.sampleOut{margin:12px 0}.tabs button,.tabs button:nth-child(-n+2){grid-column:span 2}}
+@media(max-width:490px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.tabs button,.tabs button:nth-child(-n+2),.tabs button:last-child{grid-column:span 3}.recipePick svg{width:20px;height:20px}.recipePick strong{font-size:.97rem}.recipeScope{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}}
+@media(max-width:359px){.recipePick svg{display:none}.recipePicker,#recipesHome .recipePlan{padding:13px}.recipePlan h2{font-size:1.15rem}}
+@media(forced-colors:active){.recipePick[aria-pressed=true] i:after{border-color:Highlight}}
 </style></head>
 <body><main>
 <header>
@@ -502,14 +559,85 @@ header{padding:14px 0 8px}
  </div></div>
 </header>
 <nav class="tabs" aria-label="Codex Fit">
- <button id="goSetup" aria-pressed="true" aria-controls="quickStart setup" data-en="Setup">Настройка</button>
+ <button id="goRecipes" aria-pressed="true" aria-controls="recipesHome" data-en="Recipes">Процедуры</button>
+ <button id="goSetup" aria-pressed="false" aria-controls="quickStart setup" data-en="Setup">Настройка</button>
  <button id="goUsage" aria-pressed="false" aria-controls="usage" data-en="Token usage">Расход токенов</button>
  <button id="goSettings" aria-pressed="false" aria-controls="settingsPage" data-en="Changes">Изменения</button>
  <button id="goShare" aria-pressed="false" aria-controls="sharePage" data-en="Share">Поделиться</button>
  <button id="goHelp" aria-pressed="false" aria-controls="helpPage" data-en="Help">Помощь</button>
 </nav>
 <p id="guideError" class="notice" role="alert" hidden data-en="The prompt is incomplete. Reopen Codex Fit or download a fresh copy.">Инструкция неполная. Откройте Codex Fit заново или скачайте свежую копию.</p>
-<section id="quickStart" aria-labelledby="quickHeading">
+<section id="recipesHome" aria-labelledby="recipesTitle">
+ <div class="welcome">
+  <h1 id="recipesTitle" tabindex="-1" data-en="Ready-to-use recipes for Codex">Готовые процедуры для Codex</h1>
+  <p data-en="Choose a task, copy the prompt and paste it into Codex. Get a plan first. Save useful recipes for future chats.">Выберите задачу и вставьте готовый запрос в Codex. Проверьте план и сохраните полезные процедуры для следующих чатов.</p>
+ </div>
+ <div class="cookGrid">
+  <section class="card recipePicker" aria-labelledby="pickTitle">
+   <div class="pickTop"><h2 id="pickTitle" data-en="Pick 1–3 recipes">Выберите 1–3 процедуры</h2><span id="recipeCount" aria-live="polite"></span></div>
+   <div class="recipeList" role="group" aria-labelledby="pickTitle">
+    <button type="button" class="recipePick" id="pick-logs" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M5 9h8M5 14h6m-6 5h6m6-10v6m0 4h.01"/></svg><span><strong id="name-logs"></strong><small data-en="Error codes, counts and line numbers">Коды ошибок, количество и номера строк</small></span><i aria-hidden="true"></i></button>
+    <button type="button" class="recipePick" id="pick-search" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 15 6 6M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z"/></svg><span><strong id="name-search"></strong><small data-en="When to use git grep or rg">Когда выбрать git grep, а когда rg</small></span><i aria-hidden="true"></i></button>
+    <button type="button" class="recipePick" id="pick-form" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 8h18m-13 6 2.5 2.5L16 11"/></svg><span><strong id="name-form"></strong><small data-en="Submit, error and cancel">Отправка, ошибка и отмена</small></span><i aria-hidden="true"></i></button>
+    <button type="button" class="recipePick" id="pick-calls" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v5H4zM15 4h5v5h-5zM15 15h5v5h-5zM9 7h6M6.5 10v5q0 2.5 2.5 2.5h6"/></svg><span><strong id="name-calls"></strong><small data-en="Where a function or method is called">Где вызывают функцию или метод</small></span><i aria-hidden="true"></i></button>
+    <button type="button" class="recipePick" id="pick-precommit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v12m0 0a3 3 0 1 0 .01 0M4 12h4a5 5 0 0 0 5-5m0-4a2 2 0 1 0 .01 0m-1 14 3 3 6-7"/></svg><span><strong id="name-precommit"></strong><small data-en="What’s staged and what needs attention">Что попадёт в коммит и где есть риск</small></span><i aria-hidden="true"></i></button>
+   </div>
+   <div class="personal">
+    <label for="recipeNote"><span data-en="Your task">Своя задача</span> <small data-en="optional">по желанию</small></label>
+    <textarea id="recipeNote" rows="2" maxlength="240" autocomplete="off" spellcheck="false" aria-describedby="noteHelp"></textarea>
+    <small id="noteHelp" data-en="Included in this prompt only. Leave out names and secrets.">Только для этого запроса. Уберите имена и секреты.</small>
+   </div>
+  </section>
+  <div class="recipeRight">
+   <section class="card recipePlan">
+    <p class="modeTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5Zm-4 9 3 3 5-5"/></svg><span data-en="Report only">Только отчёт</span></p>
+    <h2 id="forTitle" data-en="Where will you use them?">Где будете использовать?</h2>
+    <div role="group" aria-labelledby="forTitle" class="recipeScope">
+     <button id="recipeGlobal" aria-pressed="true" data-en="All projects">Все проекты</button>
+     <button id="recipeProject" aria-pressed="false" data-en="One project">Один проект</button>
+    </div>
+    <section class="sampleOut" aria-labelledby="sampleLabel">
+     <h3 id="sampleLabel"></h3>
+     <pre id="sampleBody"></pre>
+    </section>
+    <p id="recipeWhere"></p>
+    <button class="action" id="recipeCopy" aria-describedby="recipeWhere recipeRisk">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/></svg>
+     <span data-en="Copy prompt">Скопировать запрос</span>
+    </button>
+    <div id="recipeStatus" role="status"></div>
+    <details id="recipeReview">
+     <summary id="recipePreview" data-en="Read the prompt">Посмотреть запрос</summary>
+     <textarea id="recipeOut" readonly rows="9" spellcheck="false" aria-labelledby="recipePreview"></textarea>
+    </details>
+    <p id="recipeRisk" data-en="Codex can miss a step. Review the plan before approving changes.">Codex может пропустить шаг. Проверьте план, прежде чем разрешать изменения.</p>
+   </section>
+   <details class="card" id="recipeEnable">
+    <summary data-en="Got a plan? Save recipes in Codex">Есть план? Сохраните процедуры в Codex</summary>
+    <p id="enableWhere"></p>
+    <div class="approvedRecipes" role="group" aria-labelledby="enableWhere">
+     <label id="allowWrap-logs" hidden><input type="checkbox" id="allow-logs"><span id="allowName-logs"></span></label>
+     <label id="allowWrap-search" hidden><input type="checkbox" id="allow-search"><span id="allowName-search"></span></label>
+     <label id="allowWrap-form" hidden><input type="checkbox" id="allow-form"><span id="allowName-form"></span></label>
+     <label id="allowWrap-calls" hidden><input type="checkbox" id="allow-calls"><span id="allowName-calls"></span></label>
+     <label id="allowWrap-precommit" hidden><input type="checkbox" id="allow-precommit"><span id="allowName-precommit"></span></label>
+    </div>
+    <p data-en="Send the next prompt in the same chat only if you approve creating these skills. Existing files must stay untouched.">Отправьте следующий запрос в тот же чат, только если согласны создать эти навыки. В запросе запрещено менять существующие файлы.</p>
+    <button id="enableCopy" class="smallButton primary" disabled data-en="Copy the follow-up">Скопировать второй запрос</button>
+    <p id="enableStatus" role="status"></p>
+    <details id="enableReview">
+     <summary id="enablePreview" data-en="Review the follow-up">Проверить второй запрос</summary>
+     <textarea id="enableOut" readonly rows="7" spellcheck="false" aria-labelledby="enablePreview"></textarea>
+    </details>
+    <p data-en="In a new chat, try a matching task. If Codex skips the skill, mention it by name, starting with $.">В новом чате дайте похожую задачу. Если Codex пропустит навык, укажите его имя со знаком $.</p>
+    <code id="skillNames"></code>
+   </details>
+  </div>
+ </div>
+ <div class="qBottom"><button class="linkBtn" id="openAdvanced" data-en="Advanced settings">Расширенная настройка</button>
+ <span data-en="For rules, tools and permissions. You can skip this step.">Правила, инструменты и разрешения. Этот шаг можно пропустить.</span></div>
+</section>
+<section id="quickStart" hidden aria-labelledby="quickHeading">
  <div class="welcome">
   <h1 id="quickHeading" tabindex="-1" data-en="Find out how to improve your Codex setup">Узнайте, что улучшить в Codex</h1>
   <p data-en="Paste the prompt into Codex to find out which tools you already have, what to try first and how to check the result.">Вставьте запрос в Codex. Он подскажет, какие инструменты у вас уже есть, что попробовать первым и как проверить результат.</p>
@@ -614,7 +742,7 @@ header{padding:14px 0 8px}
   </div>
  </div>
 </details>
-<div class="qBottom"><button class="smallButton" id="customize" data-en="Advanced settings">Подробная настройка</button>
+<div class="qBottom"><button class="smallButton" id="customize" data-en="Advanced settings">Расширенная настройка</button>
  <span data-en="Choose editing permissions, save a prompt or compare two replies.">Выбор разрешений, сохранение запроса и сравнение двух ответов.</span></div>
 </section>
 <section id="setup" hidden>
@@ -924,9 +1052,10 @@ ID        1, 5000, 10000</pre></section>
    <div class="chatExample">
     <strong data-en="Example conversation">Пример диалога</strong>
     <p data-en="You · I search large logs for errors.">Вы · Я ищу ошибки в больших журналах.</p>
-    <p data-en="Codex · You have a search tool. Ask it for matching lines and their numbers. Check a short sample with three known errors.">Codex · У вас уже есть поиск. Попросите показать строки с ошибками и их номера. Сверьте результат на примере с тремя известными ошибками.</p>
+    <p data-en="Codex · You have a search tool. Add the log recipe to get error counts and line numbers. Check it on three known errors.">Codex · Поиск уже есть. Добавьте разбор журналов, чтобы видеть количество ошибок и номера строк. Проверьте на трёх известных ошибках.</p>
    </div>
-   <button class="linkBtn" id="helpStart" data-en="Prepare a prompt">Подготовить запрос</button>
+   <button class="linkBtn" id="helpRecipes" data-en="Pick recipes">Выбрать процедуры</button>
+   <button class="linkBtn" id="helpStart" data-en="Review my setup">Проверить настройки</button>
   </section>
   <section class="card">
    <h2 data-en="Common questions">Частые вопросы</h2>
@@ -939,8 +1068,10 @@ ID        1, 5000, 10000</pre></section>
 </section>
 <footer id="privacy"></footer>
 </main><script>
-const base = "# Codex Fit v1.1.1 · настройка локального Codex\n\n**До любых действий, даже проверок, подтверди в чате одной строкой** — цель · область · режим · где остановишься.\n\nПиши на языке пользователя. В длинном чате и после сжатия повтори строку и что одобрено. Если утрачены инструкция, решение или запись отката, приостанови правки и уточни. Не сохраняй запрос в правилах.\n\n- **Только отчёт.** По умолчанию. Стоп после плана. Без записей, установок, тестов и предложений применить правки.\n- **Без установок.** Только одобренные правки настроек. Запрещены пакетные менеджеры (npm, pip, cargo и аналоги), install/update даже для имеющихся пакетов, автоустановка, загрузчики, скачивания и изменения PATH. Не предлагай делать это вручную.\n- **С установками.** Каждую согласуй отдельно.\n\n## 1. Область\n\nУточни неясную область или папку. Не создавай AGENTS.override.md без крайней необходимости и явного согласия. Объясни, что он перекроет.\n\n- **Глобально.** Только CODEX_HOME (обычно ~/.codex). Проверь config.toml и первый непустой файл — AGENTS.override.md, затем AGENTS.md. Если оба пусты или отсутствуют, при необходимости предложи AGENTS.md. Проекты не открывай.\n- **Только этот проект.** Сверь правила от корня до рабочей папки, включая override и запасные имена. Общие правила проекта — в активном файле корня. Учитывай .codex/config.toml только в доверенном проекте. Не меняй доверие, профиль, PATH, общие пакеты и другие проекты. Смотри расширения и имена манифестов, содержимое манифестов — с отдельного разрешения. Пропускай ссылки, зависимости и сборки. Не запускай код при осмотре. По .ts нельзя отличить сервер от интерфейса. При нехватке данных уточни задачу.\n- **Оба.** Соблюдай границы каждой области. Раздели планы, согласие и откат. Исключи повторы и пункты с неодобренными зависимостями.\n\n## 2. Что уже есть\n\nВ выбранной среде выполни `codex --version`, если разрешено. Версию приложения уточни отдельно. Если команды запрещены, CLI недоступен, проверка не удалась или версия клиента неизвестна, объясни причину и пропусти зависящие от версии советы. Остановись на шаге 3 без правок и установок в этих случаях.\n\nОриентир — CLI 0.172.0 на Windows, macOS и Linux, 2026-12-28. При отличиях сверь функции со справкой и документацией OpenAI. Неподтверждённое пропусти. Не подгоняй версию.\n\nОпредели среду (хост, WSL, контейнер, SSH, облако), ОС и оболочку. Проверяй только нужные для задачи команды и ресурсы. Для правил, навыков и MCP различай наличие, видимость в чате и успешное применение. Настройки читай точечно. Если дан отчёт profile.py, сверь область и источник подсказки next_check.\n\nНе раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам. Не повышай права, не ослабляй песочницу и подтверждения. Не подключай платные API. Не запускай другие сеансы модели без согласия.\n\n## 3. Покажи план\n\n1. Область, режим и что останется без изменений.\n2. «Версия клиента — … · Отличия от проверенной — …». Укажи источник и проверенные факты. При нехватке данных напиши «не проверено» и почему. Не выдавай ориентир за установленную версию.\n3. Что работает, что проверить, что лишнее. Отличай отсутствие от нехватки данных. Если цель неясна, задай один вопрос о работе. Иначе предложи один нумерованный шаг с причиной, проверкой и отменой. Если всё нужное есть, покажи, как этим воспользоваться.\n\nПри повторной настройке сверь изменения, сохрани местные правки. Сходство функций само по себе не повод удалять инструмент.\n\nСначала оцени имеющиеся средства. При нехватке памяти предпочитай разовые команды. Для установки обоснуй пользу, нагрузку, права и сеть. Для MCP выясни, что запускается, какие файлы доступны и куда уходят данные. При сомнениях отложи подключение.\n\nОстановись, если правки не нужны, выбран «Только отчёт» или версия неизвестна. Согласие не снимает ограничений.\n\n## 4. Примени только выбранное\n\n**Нет проверенного отката — оставь настройки как есть.** Покажи обезличенный diff в чате без записи на диск. Если он раскрывает данные, опиши разницу словами. Не выбирай историю версий за пользователя. Не применяй git stash, reset, clean и восстановление поверх файла.\n\nПредложи способ отката и дождись выбора. До правок зафиксируй исходный результат. Для каждой области проверь, что можно вернуть все затронутые файлы с незакоммиченными изменениями и отменить установки.\n\nВ приватной папке вне проекта сохрани changes.md с версией инструкции, областью, выбором, путями без личных данных, версиями программ и шагами отмены. В SHA256SUMS внеси исходные суммы SHA-256. Для правил и config.toml используй строки вида `\u003csha256>  before/AGENTS.md` и `\u003csha256>  after/AGENTS.md` с точным именем файла. Для отсутствующей версии вместо суммы укажи `missing`. Сохрани обратимые фрагменты без секретов и полных конфигураций. Если создать и проверить запись нельзя, остановись на diff. Не придумывай исходные суммы.\n\nСохрани прежние правила и механизм обновления. В режиме с установками проверь источник, подлинность, версию, совместимость и лицензию. Не запускай скрипты по ссылкам. Не меняй глобальные Git-хуки. Не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. Общие настройки проверь в двух пустых папках одного профиля, местные — в проекте и вне него. При сбое отмени только свою проблемную правку, если суммы совпали.\n\nЕсли согласован новый чат, проверь правило без подсказки. Укажи пробелы. Сравни точность, время, вызовы и размер ответа. Токены сравнивай по счётчикам на одинаковых задачах, моделях и настройках без двойного учёта кеша и рассуждений. Сверь факт применения инструмента и результат отдельно. Без счётчиков напиши «Токены не измерялись».\n\nПосле каждой правки или отмены обнови запись. Сверь исходные и итоговые суммы всех файлов. В конце укажи по каждой области путь к папке отката через ~ или %USERPROFILE%, способ проверки и отмены. Если правок не было, так и скажи.\n\n## Откат по просьбе пользователя\n\nСверь запуск, область, запись, суммы и зависимости. Если хеш копии или текущего файла не совпал, остановись. Покажи безопасные различия и согласуй новый план. Не перезаписывай файл. После согласования отмени только свои правки. Сохрани последующие изменения, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй. Проверь обе папки и обнови запись.\n\n**Перед применением подтверди** область, что работает и что выбрано. Нужны согласие и проверенный откат. Не спрашивай дважды. После правок дай путь к папке отката.\n";
-const englishBase = "# Codex Fit v1.1.1 · Set up local Codex\n\n**Before any action, even a check, confirm in one chat line** — goal · scope · mode · where you will stop.\n\nUse my language. In long chats and after compaction, repeat that line and state what I approved. Pause edits and clarify if the guide, a decision or a rollback record is missing. Keep this prompt out of persistent rules.\n\n- **Report only.** Default mode. Stop at the plan. No writes, installs, tests or offers to apply changes.\n- **No installs.** Approved settings edits only. Never invoke package managers (npm, pip, cargo or equivalents), install/update commands even for existing packages, automatic setup or downloaders. No downloads or PATH changes. Do not ask me to do them manually.\n- **Allow installs.** Get separate approval for each install.\n\n## 1. Choose the scope\n\nClarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. Explain which rules it would shadow.\n\n- **Global.** Only check CODEX_HOME (usually ~/.codex). Check config.toml and the first nonempty file — AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.\n- **Project only.** Check rules from root to working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. Inspect extensions and manifest names. Ask separately before reading manifests. Skip links, dependencies and builds. Never run code during review. A .ts file alone cannot distinguish a server from a UI. Clarify if unsure.\n- **Both.** Respect each scope. Separate plans, approvals and rollback. Skip duplicates and items with unapproved prerequisites.\n\n## 2. Review the current setup\n\nRun `codex --version` in the selected environment if permitted. Check the app version separately. If commands are forbidden, the CLI is missing, the check fails or the client version is unknown, explain why and skip version-dependent advice. Stop at step 3 without edits or installs in these cases.\n\nReference — CLI 0.172.0 on Windows, macOS and Linux, 2026-12-28. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.\n\nIdentify the environment (host, WSL, container, SSH or cloud), OS and shell. Check only relevant resources and commands. Distinguish files on disk, chat visibility and successful use of rules, skills and MCP tools. Read settings selectively. If given a profile.py report, check its scope and the source of the next_check hint.\n\nNever expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties. Never elevate privileges, weaken sandboxing or approvals, or enable paid APIs. Get permission before starting extra model sessions.\n\n## 3. Show a plan before edits\n\n1. Scope, mode and what stays untouched.\n2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.\n3. What works, what to check and what to skip. Distinguish missing from unverified. If unsure, ask one question about a recurring task. Otherwise give one numbered step with a reason, check and rollback. If existing tools suffice, show how to use them.\n\nOn repeat setup, check what changed and preserve local edits. Overlap alone does not justify removal.\n\nConsider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain load, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.\n\nStop if no edits are needed, the request is report only or the version is unverified. Approval does not remove these limits.\n\n## 4. Apply only approved items\n\n**If rollback is unverified, leave settings untouched.** Show only a redacted diff in chat without writing to disk. If unsafe, describe the difference. Never select local version history on my behalf. No git stash, reset, clean or in-place restores.\n\nPropose a rollback method and wait for my choice. Before editing, record the baseline. Verify recovery of each file including uncommitted changes, and removal of any installation per scope.\n\nCreate a private folder outside the project. Record prompt version, scope, choices, redacted paths, software versions and undo steps in changes.md. Write initial SHA-256 hashes to SHA256SUMS. For rules and config.toml use lines such as `\u003csha256>  before/AGENTS.md` and `\u003csha256>  after/AGENTS.md` with the exact file name. Use `missing` for an absent version. Keep reversible fragments without secrets or full configurations. If the record cannot be created and checked, stop at the diff. Never invent original hashes.\n\nRespect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not change global Git hooks, commit or publish anything.\n\n## 5. Verify the result\n\nRepeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only your problematic edit if hashes match.\n\nIf approved, check a fresh chat with a task that does not name the rule. Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Check actual tool use and task success separately. Without counters say “Tokens were not measured.”\n\nUpdate the record after each edit or undo. Keep initial and final hashes and cross-check the file list. For each scope give the folder path using a home variable, verification steps and undo steps. If nothing changed, say so.\n\n## Rollback on request\n\nCheck run, scope, hashes and dependencies. If a backup or current file hash differs, stop. Show safe differences and agree on a new plan. Never overwrite the file. Wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.\n\n**Before applying, confirm** scope, what works and selected changes. Require approval and verified rollback. Never ask twice. After edits give the rollback folder path.\n";
+const recipeBrief = {"ru":"# Codex Fit v1.2.0 · Готовые процедуры\n\n**До любых действий, даже проверок, подтверди в чате одной строкой** — цель · область · режим · где остановишься.\n\n- **Только отчёт.** Оцени процедуры, не выполняй их. Без записей, установок, сети и раскрытия секретов.\n\n## 1. Проверь в выбранной области, что уже работает. Другие проекты не открывай.\n## 2. Предложи, какие процедуры включить и какие дублируют имеющиеся. Неизвестное отметь.\n## 3. Дай короткий план с причиной и способом проверки. Остановись.\n","en":"# Codex Fit v1.2.0 · Ready-to-use recipes\n\n**Before any action, even a check, confirm in one chat line** — goal · scope · mode · where you will stop.\n\n- **Report only.** Evaluate the recipes without running them. No writes, installs, network access or secrets.\n\n## 1. Check what already works in the chosen scope. Stay out of other projects.\n## 2. Recommend which recipes to enable, flag duplicates and mark unknowns.\n## 3. Give a short plan with reasons and a way to verify it. Stop there.\n"};
+const recipeFiles = {"logs":{"name":"codex-fit-analyze-logs","ru":"---\nname: codex-fit-analyze-logs\ndescription: Разбор больших логов и журналов, подсчёт кодов ошибок и поиск номеров строк.\n---\n\n# Ошибки в большом журнале\n\n**Когда** — нужны частота ошибок и места их появления.\n\n**Как**\n\n1. По образцу определи признак ошибки и поле кода. Если формат неясен, уточни его.\n2. Локально читай файл построчно до конца. Для JSONL разбирай каждую строку как JSON.\n3. По каждому коду считай ошибки и храни первые три номера строк (от 1). Считай неразобранные строки отдельно.\n\n**В чат** — всего ошибок, 5 самых частых кодов с количеством и номерами, сколько кодов скрыто и строк не разобрано. Без исходного текста.\n\n**Проверка** — сверь сумму по всем кодам с числом ошибок и проверь первую и последнюю ошибку.\n","ruSha":"251879452b07ed3cb0fb2ecbd0d852699fa3e37312f457190c3f9f54a9c2cdca","en":"---\nname: codex-fit-analyze-logs\ndescription: Analyze large logs, count error codes and locate matching line numbers.\n---\n\n# Errors in large logs\n\n**When** — you need error counts and locations.\n\n**How**\n\n1. Identify the error marker and code field from a sample. Ask if the format is unclear.\n2. Stream the local file line by line to the end. Parse each JSONL line as JSON.\n3. Count errors per code and keep the first three line numbers per code, starting at 1. Count unparsed lines separately.\n\n**Return** — total errors, top 5 codes with counts and line numbers, number of omitted codes and unparsed lines. No raw log text.\n\n**Check** — compare the sum across all codes with the error count. Verify the first and last error.\n","enSha":"467b3fe5bb4f00870434bfbb2251ce7df373c1dbc259e673f4d8a7065d598a8f"},"search":{"name":"codex-fit-search-code","ru":"---\nname: codex-fit-search-code\ndescription: Поиск текста или символа в коде проекта через git grep или rg.\n---\n\n# Поиск по коду\n\n**Когда** — нужно найти строку, ключ или имя в исходниках.\n\n**Как**\n\n1. Подставь искомый текст и папку вместо примеров. Поиск веди в пределах проекта.\n2. Для отслеживаемых файлов используй `git grep -n -F -e 'needle' -- src/`.\n3. Для поиска и в новых файлах или вне Git — `rg -n -F -- 'needle' src/`. Учти исключения и скрытые файлы.\n\n**В чат** — число совпавших строк и до 5 мест в виде `файл:строка` с пояснением. Длинный вывод сократи локально.\n\n**Проверка** — сверь одно совпадение в файле. При пустом результате проверь папку, регистр, исключения и ошибки команды.\n","ruSha":"789c5c93d8ef2e853b6c6e7853ef2d344c2c3253d9521bca04619b2f7f3e378b","en":"---\nname: codex-fit-search-code\ndescription: Search project source code for text or names with git grep or rg.\n---\n\n# Search source code\n\n**When** — locate a literal string, key or name in source files.\n\n**How**\n\n1. Substitute the search text and directory below. Stay inside the project.\n2. For tracked files use `git grep -n -F -e 'needle' -- src/`.\n3. To include new files or search outside Git use `rg -n -F -- 'needle' src/`. Account for ignore rules and hidden files.\n\n**Return** — matching line count and up to 5 relevant `file:line` locations with a brief explanation. Limit output locally.\n\n**Check** — verify a match in the file. If empty, check the directory, case, exclusions and command errors.\n","enSha":"8e047fef4d1d8edf079b3e60aadc0d5e098eaf978011d18bd7b2b2aaf81371e1"},"form":{"name":"codex-fit-test-form","ru":"---\nname: codex-fit-test-form\ndescription: Проверка формы или интерфейса в браузере, отправка, ошибка и отмена.\n---\n\n# Проверка формы\n\n**Когда** — меняется форма, диалог или обработчик отправки.\n\n**Как**\n\n1. Используй тестовые данные и имитацию сервера. Без изоляции не отправляй форму.\n2. С корректным вводом проверь один запрос и видимое подтверждение. При ошибке сервера проверь сообщение и сохранность ввода.\n3. Введи новые данные и нажми «Отмена». Проверь, что форма закрылась или вернулась к исходному состоянию без сохранения.\n\n**В чат** — итог по трём сценариям и первый сбой с шагами. Укажи, что не проверено.\n\n**Проверка** — сверь состояние экрана и число запросов на запись по сценариям — 1, 1, 0.\n","ruSha":"e2f5a5899e4123e9a915220664b5e7fc4939e217eae123e147f0822c20af995f","en":"---\nname: codex-fit-test-form\ndescription: Test a form or UI in a browser for submission, errors and cancellation.\n---\n\n# Test a form\n\n**When** — a form, dialog or submit handler changes.\n\n**How**\n\n1. Use synthetic data and a mock server. Skip submission if you cannot isolate it.\n2. Submit valid input once and check for visible success. Simulate a server error on a separate attempt and check for an error message and retained input.\n3. Enter new data and cancel. Check that the form closes or resets without saving.\n\n**Return** — outcome for each case, steps for the first failure and any untested cases.\n\n**Check** — compare the visible state and write request counts. Expect 1, 1 and 0 respectively.\n","enSha":"49fac76fecc884c9b99b774610b22c300a82453aa8aa0851ea3fb2bf6bdd9493"},"calls":{"name":"codex-fit-find-callers","ru":"---\nname: codex-fit-find-callers\ndescription: Найти все вызовы функции или метода и отличить их от других ссылок.\n---\n\n# Поиск вызовов\n\n**Когда** — нужно узнать, где вызывают функцию или метод.\n\n**Как**\n\n1. Уточни определение и сигнатуру. Через доступный языковой сервер найди все ссылки на символ.\n2. Без сервера ищи имя, импорты и псевдонимы по коду. Проверь все совпадения. Исключи объявления, комментарии и тёзок.\n3. Отдельно отметь передачу функции как аргумента, динамические вызовы и непроверенные модули.\n\n**В чат** — число подтверждённых вызовов по файлам, до 5 мест `файл:строка` и границы поиска. Полный список по запросу.\n\n**Проверка** — сверь одну точку вызова с определением. При неполном охвате не заявляй, что найдены все.\n","ruSha":"34250d9da02a603516b8221812412729503e28c6d02f8393b071053ff4b33710","en":"---\nname: codex-fit-find-callers\ndescription: Find all calls to a function or method and distinguish calls from other references.\n---\n\n# Find call sites\n\n**When** — identify where a function or method is called.\n\n**How**\n\n1. Resolve the definition and signature. Use an available language server to find all references.\n2. Otherwise search for the name, imports and aliases. Check each hit, excluding declarations, comments and unrelated namesakes.\n3. Flag callbacks, dynamic calls and unexamined modules separately.\n\n**Return** — confirmed counts by file, up to 5 `file:line` locations and coverage limits. List all if requested.\n\n**Check** — trace one call to its definition. Avoid claiming completeness if coverage is partial.\n","enSha":"8259cf9862e126c553d7b7f8062686433ccf68260985a997905f05c8b3f6e133"},"precommit":{"name":"codex-fit-precommit","ru":"---\nname: codex-fit-precommit\ndescription: Проверка Git перед коммитом, состав индекса, случайные файлы и ошибки.\n---\n\n# Перед коммитом\n\n**Когда** — нужно проверить, что попадёт в коммит.\n\n**Как**\n\n1. В `git status --short` раздели индекс, рабочие правки и новые файлы. Отметь, если для коммита ничего не выбрано.\n2. Сверь `git diff --cached --stat` с задачей. Локально проверь изменения в индексе на лишние файлы и секреты.\n3. Выполни `git diff --cached --check`. Не меняй файлы и индекс, не создавай коммит.\n\n**В чат** — состав индекса, до 5 проблем с путями и строками, что не проверено. Не выводи секреты.\n\n**Проверка** — сверь коды возврата команд. Повтори `git status --short` и отметь расхождения.\n","ruSha":"9634b970d449937ce48303136bd7cc142a4c8c43e6ffb89c3c6136dd13597d03","en":"---\nname: codex-fit-precommit\ndescription: Review staged Git changes before a commit for errors and unintended files.\n---\n\n# Before a commit\n\n**When** — review what would go into a commit.\n\n**How**\n\n1. Use `git status --short` to separate staged, unstaged and untracked files. Say if nothing is staged.\n2. Compare `git diff --cached --stat` with the task. Review the staged diff locally for unintended files and secrets.\n3. Run `git diff --cached --check`. Leave files and the index unchanged. Do not commit.\n\n**Return** — staged summary, up to 5 issues with paths and lines, and any skipped checks. Never print secrets.\n\n**Check** — inspect exit codes. Repeat `git status --short` and flag discrepancies.\n","enSha":"32dd5fc25cc3acddf3216b69de0747eff806b01526d4200fcfbd0414e8ec671f"}};
+const base = "# Codex Fit v1.2.0 · настройка локального Codex\n\n**До любых действий, даже проверок, подтверди в чате одной строкой** — цель · область · режим · где остановишься.\n\nПиши на языке пользователя. В длинном чате и после сжатия повтори строку и что одобрено. Если утрачены инструкция, решение или запись отката, приостанови правки и уточни. Не сохраняй запрос в правилах.\n\n- **Только отчёт.** По умолчанию. Стоп после плана. Без записей, установок, тестов и предложений применить правки.\n- **Без установок.** Только одобренные правки настроек. Запрещены пакетные менеджеры (npm, pip, cargo и аналоги), install/update даже для имеющихся пакетов, автоустановка, загрузчики, скачивания и изменения PATH. Не предлагай делать это вручную.\n- **С установками.** Каждую согласуй отдельно.\n\n## 1. Область\n\nУточни неясную область или папку. Не создавай AGENTS.override.md без крайней необходимости и явного согласия. Объясни, что он перекроет.\n\n- **Глобально.** Только CODEX_HOME (обычно ~/.codex). Проверь config.toml и первый непустой файл — AGENTS.override.md, затем AGENTS.md. Если оба пусты или отсутствуют, при необходимости предложи AGENTS.md. Проекты не открывай.\n- **Только этот проект.** Сверь правила от корня до рабочей папки, включая override и запасные имена. Общие правила проекта — в активном файле корня. Учитывай .codex/config.toml только в доверенном проекте. Не меняй доверие, профиль, PATH, общие пакеты и другие проекты. Смотри расширения и имена манифестов, содержимое манифестов — с отдельного разрешения. Пропускай ссылки, зависимости и сборки. Не запускай код при осмотре. По .ts нельзя отличить сервер от интерфейса. При нехватке данных уточни задачу.\n- **Оба.** Соблюдай границы каждой области. Раздели планы, согласие и откат. Исключи повторы и пункты с неодобренными зависимостями.\n\n## 2. Что уже есть\n\nВ выбранной среде выполни `codex --version`, если разрешено. Версию приложения уточни отдельно. Если команды запрещены, CLI недоступен, проверка не удалась или версия клиента неизвестна, объясни причину и пропусти зависящие от версии советы. Остановись на шаге 3 без правок и установок в этих случаях.\n\nОриентир — CLI 0.172.0 на Windows, macOS и Linux, 2026-12-28. При отличиях сверь функции со справкой и документацией OpenAI. Неподтверждённое пропусти. Не подгоняй версию.\n\nОпредели среду (хост, WSL, контейнер, SSH, облако), ОС и оболочку. Проверяй только нужные для задачи команды и ресурсы. Для правил, навыков и MCP различай наличие, видимость в чате и успешное применение. Настройки читай точечно. Если дан отчёт profile.py, сверь область и источник подсказки next_check.\n\nНе раскрывай секреты, личные пути, переменные и частные адреса. Не отправляй данные проекта сторонним сервисам. Не повышай права, не ослабляй песочницу и подтверждения. Не подключай платные API. Не запускай другие сеансы модели без согласия.\n\n## 3. Покажи план\n\n1. Область, режим и что останется без изменений.\n2. «Версия клиента — … · Отличия от проверенной — …». Укажи источник и проверенные факты. При нехватке данных напиши «не проверено» и почему. Не выдавай ориентир за установленную версию.\n3. Что работает, что проверить, что лишнее. Отличай отсутствие от нехватки данных. Если цель неясна, задай один вопрос о работе. Иначе предложи один нумерованный шаг с причиной, проверкой и отменой. Если всё нужное есть, покажи, как этим воспользоваться.\n\nПри повторной настройке сверь изменения, сохрани местные правки. Сходство функций само по себе не повод удалять инструмент.\n\nСначала оцени имеющиеся средства. При нехватке памяти предпочитай разовые команды. Для установки обоснуй пользу, нагрузку, права и сеть. Для MCP выясни, что запускается, какие файлы доступны и куда уходят данные. При сомнениях отложи подключение.\n\nОстановись, если правки не нужны, выбран «Только отчёт» или версия неизвестна. Согласие не снимает ограничений.\n\n## 4. Примени только выбранное\n\n**Нет проверенного отката — оставь настройки как есть.** Покажи обезличенный diff в чате без записи на диск. Если он раскрывает данные, опиши разницу словами. Не выбирай историю версий за пользователя. Не применяй git stash, reset, clean и восстановление поверх файла.\n\nПредложи способ отката и дождись выбора. До правок зафиксируй исходный результат. Для каждой области проверь, что можно вернуть все затронутые файлы с незакоммиченными изменениями и отменить установки.\n\nВ приватной папке вне проекта сохрани changes.md с версией инструкции, областью, выбором, путями без личных данных, версиями программ и шагами отмены. В SHA256SUMS внеси исходные суммы SHA-256. Для правил и config.toml используй строки вида `\u003csha256>  before/AGENTS.md` и `\u003csha256>  after/AGENTS.md` с точным именем файла. Для отсутствующей версии вместо суммы укажи `missing`. Сохрани обратимые фрагменты без секретов и полных конфигураций. Если создать и проверить запись нельзя, остановись на diff. Не придумывай исходные суммы.\n\nСохрани прежние правила и механизм обновления. В режиме с установками проверь источник, подлинность, версию, совместимость и лицензию. Не запускай скрипты по ссылкам. Не меняй глобальные Git-хуки. Не делай коммитов и ничего не публикуй.\n\n## 5. Проверь результат\n\nПовтори пример и проверь прежние инструменты. Общие настройки проверь в двух пустых папках одного профиля, местные — в проекте и вне него. При сбое отмени только свою проблемную правку, если суммы совпали.\n\nЕсли согласован новый чат, проверь правило без подсказки. Укажи пробелы. Сравни точность, время, вызовы и размер ответа. Токены сравнивай по счётчикам на одинаковых задачах, моделях и настройках без двойного учёта кеша и рассуждений. Сверь факт применения инструмента и результат отдельно. Без счётчиков напиши «Токены не измерялись».\n\nПосле каждой правки или отмены обнови запись. Сверь исходные и итоговые суммы всех файлов. В конце укажи по каждой области путь к папке отката через ~ или %USERPROFILE%, способ проверки и отмены. Если правок не было, так и скажи.\n\n## Откат по просьбе пользователя\n\nСверь запуск, область, запись, суммы и зависимости. Если хеш копии или текущего файла не совпал, остановись. Покажи безопасные различия и согласуй новый план. Не перезаписывай файл. После согласования отмени только свои правки. Сохрани последующие изменения, прежние пакеты и общие зависимости. При конфликте или отсутствии записи ничего не удаляй. Проверь обе папки и обнови запись.\n\n**Перед применением подтверди** область, что работает и что выбрано. Нужны согласие и проверенный откат. Не спрашивай дважды. После правок дай путь к папке отката.\n";
+const englishBase = "# Codex Fit v1.2.0 · Set up local Codex\n\n**Before any action, even a check, confirm in one chat line** — goal · scope · mode · where you will stop.\n\nUse my language. In long chats and after compaction, repeat that line and state what I approved. Pause edits and clarify if the guide, a decision or a rollback record is missing. Keep this prompt out of persistent rules.\n\n- **Report only.** Default mode. Stop at the plan. No writes, installs, tests or offers to apply changes.\n- **No installs.** Approved settings edits only. Never invoke package managers (npm, pip, cargo or equivalents), install/update commands even for existing packages, automatic setup or downloaders. No downloads or PATH changes. Do not ask me to do them manually.\n- **Allow installs.** Get separate approval for each install.\n\n## 1. Choose the scope\n\nClarify an unclear scope or folder. Never create AGENTS.override.md unless essential and explicitly approved. Explain which rules it would shadow.\n\n- **Global.** Only check CODEX_HOME (usually ~/.codex). Check config.toml and the first nonempty file — AGENTS.override.md then AGENTS.md. If both are empty or absent, suggest AGENTS.md if needed. Stay out of projects.\n- **Project only.** Check rules from root to working folder, including overrides and fallback names. Use the active root file for project-wide rules. Consider .codex/config.toml only in trusted projects. Leave trust, my profile, PATH, shared packages and other projects untouched. Inspect extensions and manifest names. Ask separately before reading manifests. Skip links, dependencies and builds. Never run code during review. A .ts file alone cannot distinguish a server from a UI. Clarify if unsure.\n- **Both.** Respect each scope. Separate plans, approvals and rollback. Skip duplicates and items with unapproved prerequisites.\n\n## 2. Review the current setup\n\nRun `codex --version` in the selected environment if permitted. Check the app version separately. If commands are forbidden, the CLI is missing, the check fails or the client version is unknown, explain why and skip version-dependent advice. Stop at step 3 without edits or installs in these cases.\n\nReference — CLI 0.172.0 on Windows, macOS and Linux, 2026-12-28. Check differences against local help and official OpenAI docs. Skip unconfirmed options. Never change versions just to match.\n\nIdentify the environment (host, WSL, container, SSH or cloud), OS and shell. Check only relevant resources and commands. Distinguish files on disk, chat visibility and successful use of rules, skills and MCP tools. Read settings selectively. If given a profile.py report, check its scope and the source of the next_check hint.\n\nNever expose secrets, personal paths, environment values or private endpoints. Do not send project data to third parties. Never elevate privileges, weaken sandboxing or approvals, or enable paid APIs. Get permission before starting extra model sessions.\n\n## 3. Show a plan before edits\n\n1. Scope, mode and what stays untouched.\n2. “Client version — … · Differences from the reference — …”. Include sources and verified facts. Say “not verified” and why for missing data. Never report the reference as the installed version.\n3. What works, what to check and what to skip. Distinguish missing from unverified. If unsure, ask one question about a recurring task. Otherwise give one numbered step with a reason, check and rollback. If existing tools suffice, show how to use them.\n\nOn repeat setup, check what changed and preserve local edits. Overlap alone does not justify removal.\n\nConsider existing search, parsers and tests first. Prefer one-off commands when memory is tight. Justify each install. Explain load, permissions and network access. For MCP, identify what runs, accessible files and data destinations. Defer connections with unclear boundaries.\n\nStop if no edits are needed, the request is report only or the version is unverified. Approval does not remove these limits.\n\n## 4. Apply only approved items\n\n**If rollback is unverified, leave settings untouched.** Show only a redacted diff in chat without writing to disk. If unsafe, describe the difference. Never select local version history on my behalf. No git stash, reset, clean or in-place restores.\n\nPropose a rollback method and wait for my choice. Before editing, record the baseline. Verify recovery of each file including uncommitted changes, and removal of any installation per scope.\n\nCreate a private folder outside the project. Record prompt version, scope, choices, redacted paths, software versions and undo steps in changes.md. Write initial SHA-256 hashes to SHA256SUMS. For rules and config.toml use lines such as `\u003csha256>  before/AGENTS.md` and `\u003csha256>  after/AGENTS.md` with the exact file name. Use `missing` for an absent version. Keep reversible fragments without secrets or full configurations. If the record cannot be created and checked, stop at the diff. Never invent original hashes.\n\nRespect existing rules and configuration managers. Avoid duplicates. Verify source, authenticity, version, compatibility and license before installing. Never run scripts from links. Do not change global Git hooks, commit or publish anything.\n\n## 5. Verify the result\n\nRepeat the sample and check existing tools. Verify global settings in two empty folders with the same profile. A local setting should apply in the selected project and be absent in an unrelated test folder. On failure, reverse only your problematic edit if hashes match.\n\nIf approved, check a fresh chat with a task that does not name the rule. Report unverified steps. Compare correctness, time, calls and output size. Compare token counts only with equivalent counters, task, model and settings. Avoid double-counting cache or reasoning. Check actual tool use and task success separately. Without counters say “Tokens were not measured.”\n\nUpdate the record after each edit or undo. Keep initial and final hashes and cross-check the file list. For each scope give the folder path using a home variable, verification steps and undo steps. If nothing changed, say so.\n\n## Rollback on request\n\nCheck run, scope, hashes and dependencies. If a backup or current file hash differs, stop. Show safe differences and agree on a new plan. Never overwrite the file. Wait for approval. Reverse only your edits. Preserve later changes, existing packages and shared dependencies. Avoid deletions if the record is missing or edits conflict. Recheck both folders and update the record.\n\n**Before applying, confirm** scope, what works and selected changes. Require approval and verified rollback. Never ask twice. After edits give the rollback folder path.\n";
 const labels = {
  ru: {
   firstRun:'Начните с режима «Только отчёт». Для правок выберите подходящий режим и согласуйте каждый шаг.',
@@ -948,7 +1079,7 @@ const labels = {
   compareTitle:'Уже есть два ответа? Сравнить без файлов', labelA:'A · проект с правилом', labelB:'B · контрольный проект',
   compareHelp:'Вставьте два ответа в режиме «Только этот проект» и «Только отчёт». Уберите личные данные. Тексты проверяются локально по ключевым словам.',
   analyze:'Сравнить ответы', clearReplies:'Очистить',
-  offline:'Файлы остаются у вас', pageTitle:'Подробная настройка',
+  offline:'Файлы остаются у вас', pageTitle:'Расширенная настройка',
   lead:'Выберите, что мешает работе или какую задачу вы часто решаете. Скопируйте запрос в локальный чат Codex.',
   issueLabel:'По проблеме', taskLabel:'По задаче',
   scopeTitle:'Где будут действовать настройки?', globalLabel:'Во всех проектах', globalSub:'В вашем профиле на этом компьютере',
@@ -959,7 +1090,7 @@ const labels = {
   copy:'Скопировать запрос', save:'Скачать .md', reviewLabel:'Посмотреть полный запрос перед отправкой',
   exampleLabel:'Пример · 10 000 строк JSONL', exampleTitle:'Найти все ошибки и их номера', stats:'316 779 байт → 59 байт',
   exampleHelp:'В чате достаточно показать коды ошибок и номера записей. Здесь мы измерили размер текста. Расход токенов не проверяли.',
-  privacy:'Codex Fit 1.1.1 · Файлы обрабатываются в браузере. Текст задачи попадает только в ваш запрос.'
+  privacy:'Codex Fit 1.2.0 · Файлы обрабатываются в браузере. Текст задачи попадает только в ваш запрос.'
  },
  en: {
   firstRun:'Start with Report only. To change settings, choose a mode and approve each step.',
@@ -978,7 +1109,7 @@ const labels = {
   copy:'Copy prompt', save:'Save .md', reviewLabel:'Review the full prompt before sending',
   exampleLabel:'Example · 10,000 JSONL entries', exampleTitle:'Find every error and its ID', stats:'316,779 bytes → 59 bytes',
   exampleHelp:'The answer contains error counts and IDs. This example measures text size. It does not measure token usage.',
-  privacy:'Codex Fit 1.1.1 · Files are processed in your browser. Your description goes only into your prompt.'
+  privacy:'Codex Fit 1.2.0 · Files are processed in your browser. Your description goes only into your prompt.'
  }
 };
 const ruScopes = {
@@ -2356,13 +2487,106 @@ el('quickCopy').onclick=async()=>{
  el('copyStatus').textContent=ok?local('Скопировано. Вставьте запрос в новый чат Codex.','Copied. Paste into a new Codex chat.'):
   local('Браузер не скопировал запрос. Текст выделен. Нажмите Ctrl+C или ⌘C.','The browser could not copy the prompt. The text is selected. Press Ctrl+C or ⌘C.');
 };
+// Plan first. A follow-up requires a fresh, explicit selection for the current plan.
+const recipeKeys=Object.keys(recipeFiles);
+let chosen=['logs'],allProjects=true;
+const recipeTitle=k=>recipeFiles[k][lang].match(/^# (.+)$/m)[1];
+const examples={
+ logs:['E_IO   ×2   строки 1, 3\nE_NET  ×1   строка 2','E_IO   ×2   lines 1, 3\nE_NET  ×1   line 2'],
+ search:['2 строки с retryLimit\nsrc/api.ts:18 · src/job.ts:9','2 lines with retryLimit\nsrc/api.ts:18 · src/job.ts:9'],
+ form:['Отправка ✓  Ошибка ✓  Отмена ✓\nЗапросов на запись — 1, 1, 0','Submit ✓  Error ✓  Cancel ✓\nWrite requests — 1, 1, 0'],
+ calls:['2 вызова save()\napp.ts:42 · form.ts:98','2 calls to save()\napp.ts:42 · form.ts:98'],
+ precommit:['В индексе 2 файла, 1 замечание\napp.py:15 · пробел в конце','2 staged files, 1 issue\napp.py:15 · trailing space']
+};
+function approvedPrompt(){
+ const keys=chosen.filter(k=>el('allow-'+k).checked);
+ el('enableCopy').disabled=!keys.length;
+ el('enableStatus').textContent='';
+ el('skillNames').textContent=(keys.length?keys:chosen).map(k=>'$'+recipeFiles[k].name).join('\n');
+ const dir=(allProjects?'$HOME/':'')+'.agents/skills/';
+ const files=keys.map(k=>'- '+dir+recipeFiles[k].name+'/SKILL.md · '+recipeFiles[k][lang+'Sha']).join('\n');
+ const place=allProjects?local('в моём профиле для всех проектов','in my profile for all projects'):local('в корне только этого проекта','at this project root only');
+ el('enableOut').value=keys.length?[
+  local('По согласованному плану разрешаю добавить '+place+' только эти навыки из первого запроса (SHA-256, UTF-8, LF с завершающим переводом строки).',
+        'Under the reviewed plan, add only these skills from the first prompt '+place+' (SHA-256, UTF-8, LF with final newline).'),
+  files,
+  local('Сначала проверь план, область, содержимое и хеши. Если данных нет, путь занят, содержит ссылку или есть расхождение, остановись без записи. Создай только указанные новые файлы и нужные каталоги. Без установок и правок других файлов.',
+        'First verify the plan, scope, bodies and hashes. Stop without writing on missing data, an existing target, a symlink or a mismatch. Create only the listed new files and required directories. No installs or edits to other files.'),
+  local('Сверь хеши после записи. Верни пути, хеши и пример вызова по имени в новом чате. Отметь непроверенное. Откат только по отдельной просьбе — удали лишь свои файлы с совпадающими хешами.',
+        'Verify the saved hashes. Return paths, hashes and a named invocation for a new chat. Flag unverified behavior. Undo only on separate request by removing just your files with matching hashes.')
+ ].join('\n'):'';
+}
+function renderRecipes(){
+ const count=chosen.length,first=chosen[0];
+ for(const k of recipeKeys){
+  const on=chosen.includes(k);
+  el('pick-'+k).setAttribute('aria-pressed',String(on));
+  el('pick-'+k).disabled=!on&&count===3;
+  el('name-'+k).textContent=el('allowName-'+k).textContent=recipeTitle(k);
+  el('allowWrap-'+k).hidden=!on;
+  el('allow-'+k).checked=false;
+ }
+ el('recipeCount').textContent=count+' / 3';
+ el('recipeNote').placeholder=local('Например, найти частые ошибки после обновления','For example, find frequent errors after an update');
+ el('recipeGlobal').setAttribute('aria-pressed',String(allProjects));
+ el('recipeProject').setAttribute('aria-pressed',String(!allProjects));
+ el('sampleLabel').textContent=count===1?local('Пример результата после включения','Example result once enabled'):local('В запросе','In your prompt');
+ el('sampleBody').textContent=count===1?local(...examples[first]):count?chosen.map(recipeTitle).join('\n'):local('Выберите хотя бы одну процедуру.','Pick at least one recipe.');
+ el('recipeWhere').textContent=allProjects?
+  local('Откройте в Codex пустую папку. Вставьте запрос в новый чат, чтобы получить план для профиля.','Start a Codex chat in an empty folder. Paste the prompt to get a plan for your profile.'):
+  local('Откройте нужный проект в Codex. Вставьте запрос в новый чат, чтобы получить план только для него.','Open the project in Codex and paste into a new chat for a plan just for that project.');
+ el('enableWhere').textContent=allProjects?
+  local('Выберите, что сохранить в профиле для всех проектов.','Choose what to save in your profile for all projects.'):
+  local('Выберите, что сохранить только в этом проекте.','Choose what to save in this project only.');
+ el('recipeStatus').textContent='';
+ el('recipeEnable').open=false;
+ el('enableReview').open=false;
+ el('recipeEnable').hidden=!count;
+ el('recipeCopy').disabled=!count;
+ const where=allProjects?local('Только мой профиль Codex для всех проектов. Папки проектов не открывай.','My Codex profile for all projects only. Do not open project folders.'):
+  local('Только текущий проект. Не трогай профиль.','This project only. Leave my profile untouched.');
+ const task=el('recipeNote').value.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,240);
+ const note=task?'\n'+local('Задача для оценки, не выполняй — ','Task for context only, do not perform it — ')+JSON.stringify(task):'';
+ const fence=String.fromCharCode(96).repeat(3);
+ const bodies=chosen.map(k=>fence+'md\n'+recipeFiles[k][lang]+fence);
+ el('recipeOut').value=count?[recipeBrief[lang].trim(),where+note,...bodies].join('\n\n'):'';
+ approvedPrompt();
+}
+for(const k of recipeKeys){
+ el('pick-'+k).onclick=()=>{
+  if(chosen.includes(k))chosen=chosen.filter(id=>id!==k);
+  else if(chosen.length<3)chosen.push(k);
+  renderRecipes();
+ };
+ el('allow-'+k).onchange=approvedPrompt;
+}
+el('recipeNote').oninput=renderRecipes;
+el('recipeGlobal').onclick=()=>{allProjects=true;renderRecipes()};
+el('recipeProject').onclick=()=>{allProjects=false;renderRecipes()};
+let copyAttempt=0;
+for(const part of ['recipe','enable']){
+ el(part+'Copy').onclick=async()=>{
+  const text=el(part+'Out').value;
+  if(!text)return;
+  const attempt=++copyAttempt;
+  el('recipeStatus').textContent=el('enableStatus').textContent='';
+  const copied=await copyText(part+'Out',part+'Review',part+'Copy');
+  if(attempt!==copyAttempt||text!==el(part+'Out').value)return;
+  el(part+'Status').textContent=!copied?local('Текст выделен. Нажмите Ctrl+C или ⌘C.','Text selected. Press Ctrl+C or ⌘C.'):
+   part==='recipe'?local('Скопировано. Вставьте в Codex и проверьте его план.','Copied. Paste into Codex and review its plan.'):
+   local('Скопировано. Отправьте в тот же чат, чтобы разрешить сохранение.','Copied. Send in the same chat to approve saving.');
+ };
+}
+el('openAdvanced').onclick=()=>visit('setup');
+
+
 const words=Array.from(document.querySelectorAll('[data-en]'), n=>[n,n.textContent,n.dataset.en]);
-const pages={quickStart:'goSetup',usage:'goUsage',settingsPage:'goSettings',sharePage:'goShare',helpPage:'goHelp'};
-const destinations={start:'quickStart',usage:'usage',settings:'settingsPage',share:'sharePage',advanced:'setup',help:'helpPage'};
-const route=()=>typeof location==='undefined'?null:/^#(en|ru)(?:-(start|usage|settings|share|advanced|help)(-demo)?)?$/.exec(location.hash);
+const pages={recipesHome:'goRecipes',quickStart:'goSetup',usage:'goUsage',settingsPage:'goSettings',sharePage:'goShare',helpPage:'goHelp'};
+const destinations={start:'recipesHome',profile:'quickStart',usage:'usage',settings:'settingsPage',share:'sharePage',advanced:'setup',help:'helpPage'};
+const route=()=>typeof location==='undefined'?null:/^#(en|ru)(?:-(start|profile|usage|settings|share|advanced|help)(-demo)?)?$/.exec(location.hash);
 const entry=route();
 if(entry)lang=entry[1];
-let activePage=entry&&entry[2]?destinations[entry[2]]:'quickStart';
+let activePage=entry&&entry[2]?destinations[entry[2]]:'recipesHome';
 const themeChoices=['auto','light','dark'];
 const prefersDark=typeof window!=='undefined' && window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
 let currentTheme=0;
@@ -2383,7 +2607,8 @@ function translatePage(){
  el('setup').hidden=activePage!=='setup';
  for(const [n,ru,en] of words)n.textContent=local(ru,en);
  applyTheme();
- document.title='Codex Fit · '+(activePage==='setup'?local('Подробная настройка','Advanced settings'):el(pages[activePage]).textContent);
+ document.title='Codex Fit · '+(activePage==='setup'?local('Расширенная настройка','Advanced settings'):el(pages[activePage]).textContent);
+ if(activePage==='recipesHome')renderRecipes();
  if(activePage==='quickStart')quickRender();
  if(activePage==='usage')usagePage.update();
  if(activePage==='settingsPage')maintenancePage.diff();
@@ -2395,7 +2620,7 @@ function navigate(id,focus=false,demo=false){
  if(id==='settingsPage')maintenancePage.setDemo(demo);
  render();
  if(focus){
-  const first=el(id==='quickStart'?'quickHeading':id==='setup'?'pageTitle':pages[id]);
+  const first=el(id==='recipesHome'?'recipesTitle':id==='quickStart'?'quickHeading':id==='setup'?'pageTitle':pages[id]);
   first.focus();
  }
  if(typeof window!=='undefined')window.scrollTo(0,0);
@@ -2411,6 +2636,7 @@ function visit(id,demo=false){
 }
 el('customize').onclick=()=>visit('setup');
 el('toQuick').onclick=()=>visit('quickStart');
+el('helpRecipes').onclick=()=>visit('recipesHome');
 el('helpStart').onclick=()=>visit('quickStart');
 el('helpUsage').onclick=()=>visit('usage',true);
 el('helpChanges').onclick=()=>visit('settingsPage',true);

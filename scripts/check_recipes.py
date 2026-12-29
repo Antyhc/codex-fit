@@ -1,0 +1,135 @@
+"""Check skill discovery in two disposable repositories. Never start a model."""
+import argparse
+import json
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+import tempfile
+import threading
+
+ROOT = Path(__file__).resolve().parents[1]
+# Use the same CLI lookup and isolated environment as the MCP scope check, even with -I.
+scope = runpy.run_path(str(ROOT / "scripts/check_scope.py"))
+CheckError = scope["CheckError"]
+
+
+def catalog(cli, projects, env):
+    """Query a fresh local client. No thread, turn, account or trust requests."""
+    requests = [
+        dict(id=1, method="initialize", params={"clientInfo": {"name": "fit_check", "version": "1"}}),
+        dict(method="initialized"),
+        dict(id=2, method="skills/list", params={"cwds": list(map(str, projects)), "forceReload": True}),
+    ]
+    with subprocess.Popen([cli, "app-server", "--listen", "stdio://"], cwd=projects[0].parent,
+                          env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL) as child:
+        timer = threading.Timer(20, child.kill)
+        timer.start()
+        try:
+            # Keep stdin open until the reply. The server stops on end-of-file.
+            child.stdin.write(b"".join(json.dumps(m).encode() + b"\n" for m in requests))
+            child.stdin.flush()
+            for line in child.stdout:
+                message = json.loads(line)
+                if message.get("id") == 2:
+                    return message["result"]["data"]
+            raise CheckError("catalog_unavailable")
+        finally:
+            child.stdin.close()
+            child.wait()
+            timer.cancel()
+
+
+def check(cli, projects, env, expected, report):
+    entries = catalog(cli, projects, env)
+    if len(entries) != 2 or {Path(x["cwd"]) for x in entries} != set(projects):
+        raise CheckError("projects_mismatch")
+    for entry in entries:
+        found = [s for s in entry["skills"] if s["name"].startswith("codex-fit-")]
+        wanted = expected[Path(entry["cwd"])]
+        if entry["errors"] or len(found) != len(wanted) or {s["name"] for s in found} != set(wanted):
+            raise CheckError("visibility_mismatch")
+        for skill in found:
+            path, level, summary = wanted[skill["name"]]
+            if (skill["enabled"] is not True or skill["scope"] != level
+                    or skill["description"] != summary or not path.samefile(skill["path"])):
+                raise CheckError("metadata_mismatch")
+        report["checks"] += 1
+
+
+def verify(root, report):
+    if any((folder / ".git").exists() for folder in root.parents):
+        raise CheckError("temporary_directory_inside_project")
+    home = root / "home"
+    (home / ".codex").mkdir(parents=True)
+    env = scope["environment"](root, home)
+    cli, git = map(scope["program"], ("codex", "git"))
+    version = scope["invoke"]([cli, "--version"], root, env, "version").strip()
+    match = re.fullmatch(rb"codex(?:-cli)? (\d{1,5}\.\d{1,5}\.\d{1,5}(?:-[a-z]+\.\d{1,5})?)", version)
+    if not match:
+        raise CheckError("version_unknown")
+    report["version"] = match[1].decode("ascii")
+    projects = a, b = (root / "project A", root / "project B")
+    for folder in projects:
+        scope["invoke"]([git, "init", "-q", "--template=", folder.name], root, env, "git")
+    # Verify Python's actual home before invoking the CLI with --global.
+    python = [sys.executable, "-I", "-B"]
+    guard = "import sys,pathlib; sys.exit(not pathlib.Path.home().samefile(sys.argv[1]))"
+    scope["invoke"]([*python, "-c", guard, str(home)], root, env, "home")
+    targets = {home: ["logs", "search"], a: ["form"], b: ["calls", "precommit"]}
+
+    def run(action, lang):
+        for target, keys in targets.items():
+            where = ["--global"] if target == home else ["--project", str(target)]
+            scope["invoke"]([*python, str(ROOT / "scripts/recipes.py"), action, "--lang", lang,
+                             *where, *keys], root, env, action)
+
+    empty = {a: {}, b: {}}
+    check(cli, projects, env, empty, report)
+    for lang, suffix in (("ru", ".md"), ("en", ".en.md")):
+        run("enable", lang)
+        expected = {a: {}, b: {}}
+        for target, keys in targets.items():
+            for key in keys:
+                data = (ROOT / "recipes" / (key + suffix)).read_bytes()
+                header = re.match(r"---\nname: (codex-fit-[a-z0-9-]+)\ndescription: ([^\n]+)\n---\n", data.decode())
+                if not header:
+                    raise CheckError("header_mismatch")
+                name, summary = header.groups()
+                path = target / ".agents" / "skills" / name / "SKILL.md"
+                if path.read_bytes() != data:
+                    raise CheckError("installed_copy_mismatch")
+                for folder in projects if target == home else [target]:
+                    expected[folder][name] = (path, "user" if target == home else "repo", summary)
+        check(cli, projects, env, expected, report)
+        report[lang] = {"A": sorted(expected[a]), "B": sorted(expected[b])}
+        run("undo", lang)
+        if any(path.parent.exists() for group in expected.values() for path, _, _ in group.values()):
+            raise CheckError("undo_mismatch")
+        check(cli, projects, env, empty, report)
+    report["discovery"] = "passed"
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    report = dict(version=None, discovery="unverified", checks=0, model_run=False)
+    try:
+        with tempfile.TemporaryDirectory(prefix="fit-recipes-") as directory:
+            verify(Path(directory).resolve(), report)
+        code = 0
+    except CheckError as error:
+        report["reason"] = str(error)
+        code = 1 if str(error).endswith("_mismatch") else 2
+        if code == 1:
+            report["discovery"] = "failed"
+    except (OSError, KeyError, TypeError, ValueError, AttributeError, subprocess.SubprocessError):
+        report["reason"] = "command_file_or_format_error"
+        code = 2
+    print(json.dumps(report, indent=2))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -22,7 +22,10 @@ class PromptGuards(unittest.TestCase):
             self.assertEqual(re.findall(r"^## (\d+)\.", report, re.M), ["1", "2", "3"])
             intro, steps = report.split("\n## 1.", 1)
             self.assertEqual(intro.count("- **"), 1)
-            self.assertEqual(steps, guide.split("\n## 1.", 1)[1].split("\n## 4.", 1)[0])
+            self.assertLessEqual(len(report), 600)
+            self.assertEqual(report, sync_prompts.report_only(guide, f"START{suffix}.md"))
+            self.assertIn("не выполняй" if not suffix else "without running", intro)
+            self.assertIn("Остановись" if not suffix else "Stop there", steps)
             for marker in ("install/update", "changes.md", "SHA256SUMS", "git stash"):
                 self.assertNotIn(marker, report)
 
@@ -39,6 +42,7 @@ class PromptGuards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "scripts").mkdir()
+            shutil.copytree(ROOT / "recipes", root / "recipes")
             for path in ("START.md", "START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
                          "scripts/usage.cjs", "scripts/maintenance.cjs"):
                 shutil.copyfile(ROOT / path, root / path)
@@ -53,3 +57,21 @@ class PromptGuards(unittest.TestCase):
             self.assertIn(b"REPORT.en.md", result.stderr)
             self.assertEqual(stale.read_bytes(), b"edited")
             self.assertFalse((root / "REPORT.en.md").exists())
+
+    def test_recipe_integrity(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(ROOT / "recipes", root / "recipes")
+            sample = root / "recipes" / "form.en.md"
+            good = sample.read_text(encoding="utf-8")
+            with patch.object(sync_prompts, "ROOT", root):
+                self.assertEqual(len(sync_prompts.read_recipes()), 5)
+                for bad in (good.replace("test-form", "new-name"), good.replace("**Check**", ""),
+                            good + "extra\\n" * 25, good + "```\\n"):
+                    sample.write_text(bad, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        sync_prompts.read_recipes()
+                sample.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    sync_prompts.read_recipes()

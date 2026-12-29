@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="824" height="448" viewBox="0 0 824 448" role="img" aria-labelledby="title desc" xml:lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="504" viewBox="0 0 824 504" role="img" aria-labelledby="title desc" xml:lang="en">
   <title id="title">Sample plan from Codex · Report only</title>
-  <desc id="desc">You already have a text search tool. Show each ERROR line and its number. Use a log with errors on lines 7, 18 and 42. Only those three lines should appear.</desc>
-  <rect width="824" height="448" rx="22" fill="#102641"/>
-  <rect x="8" y="82" width="808" height="358" rx="16" fill="#f5f8fc"/>
+  <desc id="desc">Search works, but there’s no count per code. Add log analysis to your profile for a short summary. Test three lines with E_IO, E_NET, E_IO. Expect two occurrences of E_IO on lines 1 and 3 and one of E_NET on line 2.</desc>
+  <rect width="824" height="504" rx="22" fill="#102641"/>
+  <rect x="8" y="82" width="808" height="414" rx="16" fill="#f5f8fc"/>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
     <text x="32" y="53" font-size="34" font-weight="700" fill="#fff">Sample plan from Codex</text>
     <rect x="544" y="17" width="253" height="48" rx="24" fill="#c6ff6a"/>
@@ -13,16 +13,23 @@
       <path d="m39 217 11 11-11 11m17 0h14"/>
       <circle cx="54" cy="333" r="16"/><path d="m46 333 6 6 10-12"/>
     </g>
-    <g font-size="27" font-weight="700" fill="#295b99">
+    <g font-size="29" font-weight="700" fill="#295b99">
       <text x="94" y="134">What you have</text>
-      <text x="94" y="238">First step</text>
-      <text x="94" y="342">How to check</text>
+      <text x="94" y="238">Add log analysis to your profile</text>
+      <text x="94" y="342">Test with three lines</text>
     </g>
     <g font-size="30" fill="#102641">
-      <text x="94" y="171">You already have a text search tool.</text>
-      <text x="94" y="275">Show each ERROR line and its number.</text>
-      <text x="94" y="379">Use a log with errors on lines 7, 18 and 42.</text>
-      <text x="94" y="416">Only those three lines should appear.</text>
+      <text x="94" y="171">Search works. There’s no count per code.</text>
+      <text x="94" y="275">Only the error summary goes into the chat.</text>
+      <text x="94" y="379">One code per line — E_IO, E_NET, E_IO.</text>
+    </g>
+    <rect x="94" y="397" width="692" height="81" rx="12" fill="#dfebfa"/>
+    <path d="M440 408v59" fill="none" stroke="#a1b6d2" stroke-width="2"/>
+    <g font-size="28" fill="#102641" text-anchor="middle">
+      <text x="267" y="428" font-weight="700">E_IO × 2</text>
+      <text x="267" y="461">lines 1 and 3</text>
+      <text x="613" y="428" font-weight="700">E_NET × 1</text>
+      <text x="613" y="461">line 2</text>
     </g>
   </g>
 </svg>

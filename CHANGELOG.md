@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.2.0 · 29 декабря 2026
+
+- [Выберите 1–3 процедуры](README.ru.md#start) для разбора логов, поиска по коду, проверки формы, поиска вызовов или проверки перед коммитом. Можно добавить описание своей задачи.
+- Первый запрос содержит [короткую инструкцию](REPORT.md) и только выбранные процедуры. Codex предложит план и отметит, что уже работает.
+- Вторым запросом можно [сохранить нужные процедуры](docs/recipes.md) для всех проектов или одного. Есть и вариант для терминала с проверкой и отменой. Прежние режимы доступны в расширенной настройке.
+
 ## v1.1.1 · 28 декабря 2026
 
 - [Начните с одного запроса](README.ru.md#start). Профиль и автоматический подбор уже выбраны. Остальные варианты раскрываются по желанию. Пример ответа виден сразу в README.
@@ -73,6 +79,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.2.0 · December 29, 2026
+
+- [Pick 1–3 recipes](README.md#start) for log analysis, code search, form testing, finding call sites or reviewing staged changes. Add a task description if you like.
+- The first prompt includes a [short guide](REPORT.en.md) and only the selected recipes. Codex suggests a plan and flags what already works.
+- Use a follow-up to [save the recipes you want](docs/recipes.en.md) for all projects or one. The command-line option includes a preview and undo. Previous modes are available under Advanced settings.
+
 ## v1.1.1 · December 28, 2026
 
 - [Start with one prompt](README.md#start). My profile and Choose for me are preselected. Expand the options to personalize the prompt. See a sample plan directly in the README.

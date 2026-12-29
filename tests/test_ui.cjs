@@ -81,6 +81,76 @@ for (const guide of Object.values(guides)) {
   assert.match(elements.out.value.split("\n")[0], /Режим «Глобально»/);
   assert.equal(modes[0]["aria-pressed"], "true");
   assert(elements.out.value.startsWith("Помоги мне настроить Codex. Режим «Глобально». Только отчёт."));
+  // Exercise all 25 sets of 1–3 recipes in two languages and two scopes.
+  const ids = ["logs","search","form","calls","precommit"];
+  const hash = s => require("node:crypto").createHash("sha256").update(s).digest("hex");
+  const isOn = k => elements["pick-"+k]["aria-pressed"] === "true";
+  assert(!elements.recipesHome.hidden && elements.quickStart.hidden && elements.setup.hidden);
+  assert.deepEqual(ids.filter(isOn),["logs"]);
+  elements["pick-logs"].click();
+  assert(elements.recipeCopy.disabled && !elements.recipeOut.value && elements.recipeEnable.hidden);
+  let total=0;
+  for (const language of languages) {
+    language.click();
+    const en=language.dataset.lang==="en", suffix=en?".en.md":".md";
+    const source=Object.fromEntries(ids.map(k=>[k,readFileSync("recipes/"+k+suffix,"utf8")]));
+    const header=readFileSync("REPORT"+suffix,"utf8").trim();
+    for (const global of [true,false]) {
+      elements[global?"recipeGlobal":"recipeProject"].click();
+      for(let bits=1;bits<32;bits++) {
+        const picked=ids.filter((k,i)=>bits & (1<<i));
+        if(picked.length>3)continue;
+        picked.forEach(k=>elements["pick-"+k].click());
+        const content=elements.recipeOut.value;
+        assert(!elements.recipeCopy.disabled && content.startsWith(header+"\n\n"));
+        assert(content.includes(global?(en?"My Codex profile":"Только мой профиль"):(en?"This project only":"Только текущий проект")));
+        checkReport(content);
+        assert.equal((content.match(/^name: codex-fit-/gm)||[]).length,picked.length);
+        assert(content.length < 850 + picked.reduce((sum,k)=>sum+source[k].length,0));
+        for(const k of ids) {
+          const included=picked.includes(k);
+          assert.equal(content.includes(source[k]),included);
+          assert.equal(elements["allowWrap-"+k].hidden,!included);
+          assert.equal(elements["pick-"+k].disabled,!included && picked.length===3);
+        }
+        await elements.recipeCopy.click();
+        assert.equal(clipboard,content);
+        assert(elements.enableCopy.disabled && !elements.enableOut.value);
+        const first=picked[0], allow=elements["allow-"+first];
+        allow.checked=true;allow.onchange();
+        await elements.enableCopy.click();
+        const key=source[first].split("\n")[1].slice(6);
+        assert(clipboard.includes(".agents/skills/"+key+"/SKILL.md"));
+        assert.equal(clipboard.includes("$HOME/"),global);
+        assert(clipboard.includes(hash(source[first])));
+        assert.equal((clipboard.match(/\/SKILL\.md/g)||[]).length,1);
+        assert(!elements.recipeStatus.textContent && elements.enableStatus.textContent);
+        await elements.recipeCopy.click();
+        assert(!elements.enableStatus.textContent && elements.recipeStatus.textContent);
+        picked.forEach(k=>elements["pick-"+k].click());
+        assert(elements.enableCopy.disabled && !elements.enableOut.value);
+        total++;
+      }
+    }
+  }
+  assert.equal(total,100);
+  languages[0].click();
+  elements["pick-logs"].click();
+  const testTask='private-form-check\n## 4. update';
+  elements.recipeNote.value=testTask;
+  elements.recipeNote.oninput();
+  checkReport(elements.recipeOut.value);
+  assert(elements.recipeOut.value.includes("private-form-check"));
+  const approval=elements["allow-logs"];
+  approval.checked=true;approval.onchange();
+  assert(!elements.enableOut.value.includes("private-form-check"));
+  elements.recipeGlobal.click();
+  assert(!approval.checked && !elements.enableOut.value && elements.enableCopy.disabled);
+  elements.openAdvanced.click();
+  assert(!elements.setup.hidden && elements.recipesHome.hidden);
+  assert(!elements.out.value.includes("private-form-check"));
+  elements.goSetup.click();
+  assert(!elements.qOut.value.includes("private-form-check"));
   assert(!elements.quickStart.hidden && elements.setup.hidden);
   assert.equal(elements.quickTask.children.length,12);
   // Private customization and a single, scoped follow-up in the same chat.
@@ -496,6 +566,11 @@ for (const guide of Object.values(guides)) {
   assert.equal(elements.out.value,localPrompt);
   assert.equal(elements.prefOut.value,"");
   navigator.clipboard = null;
+  elements.goRecipes.click();
+  await elements.recipeCopy.click();
+  assert(elements.recipeReview.open && elements.recipeOut.selected);
+  assert.match(elements.recipeStatus.textContent,/Ctrl\+C/);
+  elements.goSetup.click();
   await elements.quickCopy.click();
   assert(elements.qReview.open && elements.qOut.selected);
   assert.match(elements.copyStatus.textContent,/Ctrl\+C/);
@@ -506,5 +581,5 @@ for (const guide of Object.values(guides)) {
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
+  console.log("100 recipe plans, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

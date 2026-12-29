@@ -1,5 +1,6 @@
-"""Sync the standalone builder and both report-only guides from their sources."""
+"""Sync procedure files, short plans, advanced guides and local scripts into one offline page."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -27,11 +28,74 @@ def report_only(guide, file):
     report = intro + "\n" + modes[0] + "\n\n" + "".join(sections[:3]).rstrip() + "\n"
     if "changes.md" in report or "SHA256SUMS" in report:
         raise ValueError(f"{file}: change records belong after step 3.")
-    return report
+    # Keep validating the long report used by advanced setup. The entry point needs
+    # only a boundary, a no-write contract and three short questions.
+    heading, _, confirmation, *_ = intro.splitlines()
+    heading = heading.split(" · ", 1)[0]
+    if file == "START.md":
+        return f"""{heading} · Готовые процедуры
+
+{confirmation}
+
+- **Только отчёт.** Оцени процедуры, не выполняй их. Без записей, установок, сети и раскрытия секретов.
+
+## 1. Проверь в выбранной области, что уже работает. Другие проекты не открывай.
+## 2. Предложи, какие процедуры включить и какие дублируют имеющиеся. Неизвестное отметь.
+## 3. Дай короткий план с причиной и способом проверки. Остановись.
+"""
+    return f"""{heading} · Ready-to-use recipes
+
+{confirmation}
+
+- **Report only.** Evaluate the recipes without running them. No writes, installs, network access or secrets.
+
+## 1. Check what already works in the chosen scope. Stay out of other projects.
+## 2. Recommend which recipes to enable, flag duplicates and mark unknowns.
+## 3. Give a short plan with reasons and a way to verify it. Stop there.
+"""
+
+
+RECIPES = ("logs", "search", "form", "calls", "precommit")
+
+
+def read_recipes():
+    """Only distribute complete, paired instruction files with predictable skill names."""
+    result = {}
+    seen = set()
+    for key in RECIPES:
+        pair = {}
+        for lang, suffix in (("ru", ""), ("en", ".en")):
+            path = ROOT / "recipes" / (key + suffix + ".md")
+            raw = path.read_text(encoding="utf-8")
+            labels = (("Когда", "Как", "В чат", "Проверка") if lang == "ru"
+                      else ("When", "How", "Return", "Check"))
+            meta = re.match(r"---\nname: (codex-fit-[a-z0-9-]+)\ndescription: [^\n]+\n---\n\n# ([^\n]+)\n", raw)
+            if (not meta or len(raw.splitlines()) > 25 or not raw.endswith("\n")
+                    or "```" in raw or any(f"**{label}**" not in raw for label in labels)):
+                raise ValueError(f"{path.name}: malformed recipe or longer than 25 lines.")
+            name = meta.group(1)
+            if name in seen or name != pair.setdefault("name", name):
+                raise ValueError(f"{path.name}: duplicate or mismatched skill name.")
+            pair[lang] = raw
+            pair[lang + "Sha"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        result[key] = pair
+        seen.add(pair["name"])
+    return result
+
+
+def embed(text, name, data):
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    payload = payload.replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
+    text, count = re.subn(rf"^const {name} = .*;$", lambda _: f"const {name} = {payload};",
+                          text, flags=re.MULTILINE)
+    if count != 1:
+        raise ValueError(f"Expected one embedded source for {name}, found {count}.")
+    return text
 
 
 def render(text, reports=None):
     version = None
+    short = {}
     for name, file in (("base", "START.md"), ("englishBase", "START.en.md")):
         guide = (ROOT / file).read_text(encoding="utf-8")
         heading = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide)
@@ -41,12 +105,10 @@ def render(text, reports=None):
         report = report_only(guide, file)
         if reports is not None:
             reports[ROOT / file.replace("START", "REPORT")] = report
-        payload = json.dumps(guide, ensure_ascii=False).replace("<", r"\u003c")
-        payload = payload.replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
-        text, count = re.subn(rf"^const {name} = .*;$", lambda _: f"const {name} = {payload};",
-                              text, flags=re.MULTILINE)
-        if count != 1:
-            raise ValueError(f"Expected one embedded prompt for {name}, found {count}.")
+        short["ru" if name == "base" else "en"] = report
+        text = embed(text, name, guide)
+    text = embed(text, "recipeBrief", short)
+    text = embed(text, "recipeFiles", read_recipes())
     for name in ("usage", "maintenance"):
         engine = (ROOT / f"scripts/{name}.cjs").read_text(encoding="utf-8").rstrip()
         start, end = f"// BEGIN FIT {name.upper()}", f"// END FIT {name.upper()}"
@@ -69,7 +131,7 @@ def main():
     outputs[PAGE] = render(PAGE.read_text(encoding="utf-8"), outputs)
     stale = [p for p, content in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != content]
     if not stale:
-        print("Both reports, embedded prompts and offline scripts match.")
+        print("Both reports, recipe files, embedded prompts and offline scripts match.")
     elif args.check:
         names = ", ".join(p.name for p in stale)
         raise SystemExit(f"Out of sync: {names}. Run scripts/sync_prompts.py.")
