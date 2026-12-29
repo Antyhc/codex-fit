@@ -2,6 +2,13 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.6.0 · 29 декабря 2026
+
+- В [каталоге](recipes/README.ru.md) 27 навыков. Добавили план разрешения конфликтов Git, поиск похожего кода, описание PR, разбор покрытия, лицензий, плана SQL и сбоев CI, сортировку TODO, проверку асинхронного кода и чек-лист ревью. Дополнили проверку совместимости API и заметки между тегами.
+- На [главной](README.ru.md#start) остался один запрос. Появились пример разговора, четыре результата и [шесть воспроизводимых замеров](docs/benefits.md). Ручной выбор на сайте теперь с поиском и семью группами.
+- [План установки](docs/recipes.md#terminal) показывает пользу навыка и пример вызова. Описали выбор нескольких навыков в `npx skills`, путь установки через `$skill-installer` и [обновление](docs/recipes.md#update).
+- Добавили проверки групп, поиска, синхронизации, замеров и установки. Команды установки требуют отдельного выбора.
+
 ## v1.5.1 · 29 декабря 2026
 
 - [На главной](README.ru.md#start) сразу видно, как одним запросом получить подборку из 17 навыков. Рядом есть [два примера](README.ru.md#dialogue), [замеры](docs/benefits.md) и статус проверок ветки `main`.
@@ -103,6 +110,13 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.6.0 · December 29, 2026
+
+- The [catalog](recipes/README.md) now offers 27 skills. Additions cover Git conflict planning, similar code, PR descriptions, coverage reports, licenses, SQL plans, TODOs, CI failures, async code and review checklists. API compatibility and release notes between tags now have more precise checks.
+- The [README](README.md#start) keeps one prompt and adds a sample conversation, four outcomes and [six reproducible measurements](docs/benefits.md#english). The manual picker now has search and seven task groups.
+- [Installation plans](docs/recipes.en.md#terminal) show each skill’s benefit and an example invocation. Documented multiple selections with `npx skills`, the destination used by `$skill-installer` and [how to update](docs/recipes.en.md#update).
+- Added checks for grouping, search, synchronization, measurements and installation. Installing still requires a separate choice.
+
 ## v1.5.1 · December 29, 2026
 
 - The [README](README.md#start) shows how one prompt narrows down 17 skills. It includes [two examples](README.md#dialogue), [reproducible measurements](docs/benefits.md#english) and a live `main` check badge.

@@ -74,6 +74,13 @@ class PromptGuards(unittest.TestCase):
             self.assertNotEqual(subprocess.run(command, cwd=root, capture_output=True).returncode, 0)
             self.assertEqual(target.read_bytes(), b"edited")
 
+    def test_picker_rejects_missing_or_duplicated_groups(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        for broken in (page.replace('id="group-code"', 'id="group-debug"'),
+                       page.replace('id="group-code"', 'id="no-group"')):
+            with self.assertRaisesRegex(ValueError, "group"):
+                sync_prompts.render(broken)
+
     def test_recipe_integrity(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,7 +89,7 @@ class PromptGuards(unittest.TestCase):
             sample = root / "recipes" / "form.en.md"
             good = sample.read_text(encoding="utf-8")
             with patch.object(sync_prompts, "ROOT", root):
-                self.assertEqual(len(sync_prompts.read_recipes()), 17)
+                self.assertEqual(len(sync_prompts.read_recipes()), 27)
                 for bad in (good.replace("test-form", "new-name"), good.replace("**Check**", ""),
                             good.replace("**Skip**", ""), good.replace("**Bad**", ""), good.replace("**Good**", ""),
                             good.replace("description: ", "description: key: "),

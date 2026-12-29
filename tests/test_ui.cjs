@@ -96,9 +96,10 @@ for (const guide of Object.values(guides)) {
   languages[0].click();
   elements.openRecipes.click();
   assert(elements.welcomePage.hidden && !elements.toolTabs.hidden);
-  // Exercise all 833 sets of 1–3 recipes in two languages and two scopes.
+  // Exercise all 3303 sets of 1–3 recipes in two languages and two scopes.
   const ids = ["logs","search","form","calls","precommit","trace","coverage",
-    "diff","unused","secrets","changelog","commit","perf","failed","deps","config","api"];
+    "diff","unused","secrets","changelog","commit","perf","failed","deps","config","api",
+    "conflicts","similar","pr","report","licenses","sql","todo","ci","async","review"];
   const hash = s => require("node:crypto").createHash("sha256").update(s).digest("hex");
   const isOn = k => elements["pick-"+k]["aria-pressed"] === "true";
   assert(!elements.recipesHome.hidden && elements.quickStart.hidden && elements.setup.hidden);
@@ -172,7 +173,7 @@ for (const guide of Object.values(guides)) {
       }
     }
   }
-  assert.equal(total,3332);
+  assert.equal(total,13212);
   languages[0].click();
   elements["pick-logs"].click();
   elements["pick-trace"].click();elements["pick-coverage"].click();
@@ -645,5 +646,5 @@ for (const guide of Object.values(guides)) {
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log("3332 recipe plans, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
+  console.log("13212 recipe plans, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

@@ -169,6 +169,14 @@ def render(text, reports=None):
         ids = re.findall(rf'id="{prefix}([a-z0-9-]+)"', text)
         if sorted(ids) != sorted(skills):
             raise ValueError(f"Recipe controls do not match the catalog: {prefix}")
+    groups = re.findall(r'<details class="skillGroup" id="group-([\w-]+)"[^>]*>(.*?)</details>', text, re.S)
+    if len(set(key for key, _ in groups)) != len(groups) or any(
+            'id="pick-' not in body or not re.search(r'<summary><span data-en="[^"]+">[^<]+</span>', body)
+            for _, body in groups):
+        raise ValueError("Each recipe group needs a unique ID, both labels and at least one recipe.")
+    cards = [key for _, body in groups for key in re.findall(r'id="pick-([\w-]+)"', body)]
+    if sorted(cards) != sorted(skills):
+        raise ValueError("Every recipe belongs to exactly one manual picker group.")
     text = embed(text, "recipeFiles", skills)
     for name in ("usage", "maintenance"):
         engine = (ROOT / f"scripts/{name}.cjs").read_text(encoding="utf-8").rstrip()

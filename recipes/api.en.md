@@ -1,23 +1,23 @@
 ---
 name: codex-fit-check-api-compatibility
-description: Use to check backward compatibility after a request, response or public API signature changes.
+description: Use to check backward compatibility of public functions and HTTP APIs after signature, request or response changes.
 ---
 
 # API compatibility
 
-**When** — you need to know if an older client will still work.
+**When** — you need to know whether an older client or caller will still work.
 
-**Skip** — only the internal implementation changed.
+**Skip** — only internal code changes and the contract stays the same.
 
 **How**
-1. Compare old and new contracts. Identify the client and server versions in scope.
-2. Check if the new server accepts old requests and old clients can read new responses. Check required fields, types and allowed values.
-3. Find a consumer or contract test. Without one, mark the risk as possible. Do not send requests.
+1. Confirm old and new versions. Compare public names, argument order, types, required fields, defaults and errors.
+2. Check an old call or request against the new contract. For responses, inspect the old reader for nulls and new enum values.
+3. Verify against a consumer or contract test. Separate confirmed breaks from risks to unknown clients. Do not send requests.
 
-**Return** — up to 3 risks with field, affected client and compatibility option. Omit full schemas and live data.
+**Return** — up to 3 risks with field or function, affected client and compatibility option. Omit full schemas and live data.
 
-**Check** — give a minimal fictional example to check against both versions.
+**Check** — trace one fictional call through both versions and identify the first difference.
 
-**Bad** — Every edit in the specification.
+**Bad** — Any new field breaks the API.
 
-**Good** — POST /cart now requires currency. An old client sending {"items":[1]} fails the new schema. Keep the previous default.
+**Good** — POST /cart now requires currency. A request without it passed v1 validation but fails in v2. Preserve the previous default.

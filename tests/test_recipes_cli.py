@@ -75,6 +75,23 @@ class RecipeCommands(unittest.TestCase):
         self.assertFalse(note.exists())
         self.assertTrue((self.project / LOGS / "SKILL.md").exists())
 
+    def test_update_one_skill_requires_explicit_undo_of_its_unmodified_copy(self):
+        module = runpy.run_path(str(SCRIPT))
+        folder = self.home / LOGS
+        folder.mkdir(parents=True)
+        old = (ROOT / "recipes/logs.md").read_bytes() + b"\nPrevious release.\n"
+        (folder / "SKILL.md").write_bytes(old)
+        (folder / module["RECEIPT"]).write_bytes(module["receipt"](folder, "logs", "ru", old))
+        self.call("enable", "form")
+        for action in ("plan", "enable"):
+            self.call(action, "logs", code=1)
+            self.assertEqual((folder / "SKILL.md").read_bytes(), old)
+        self.call("undo", "logs")
+        self.assertIn("Будет создан", self.call("plan", "logs"))
+        self.call("enable", "logs")
+        self.assertEqual((folder / "SKILL.md").read_bytes(), (ROOT / "recipes/logs.md").read_bytes())
+        self.assertTrue((self.home / FORM / "SKILL.md").exists())
+
     def test_reject_invalid_selection(self):
         for keys in ((), ("logs", "logs"), ("custom",), ("search", "logs", "calls", "form")):
             self.call("enable", *keys, code=2)
@@ -92,7 +109,8 @@ class RecipeCommands(unittest.TestCase):
         plan = self.call("plan", "logs", "trace")
         self.assertIn("План без записи", plan)
         self.assertIn("Будет создан · ~/.agents/skills/codex-fit-analyze-logs/SKILL.md", plan)
-        self.assertIn("$codex-fit-analyze-logs", plan)
+        self.assertIn("Результат · общее число ошибок", plan)
+        self.assertIn("$codex-fit-analyze-logs Сгруппируй ошибки в app.log по коду.", plan)
         self.assertIn("$codex-fit-debug-stacktrace", plan)
         self.assertIn(".codex-fit.json", plan)
         for action in ("enable", "undo"):
@@ -101,6 +119,8 @@ class RecipeCommands(unittest.TestCase):
         local = self.call("plan", "coverage", project=True, lang="en")
         self.assertIn("Will create · <project>/.agents/skills/codex-fit-check-test-coverage/SKILL.md", local)
         self.assertIn('undo --lang en --project "<project path>" coverage', local)
+        self.assertIn("Result · covered behavior", local)
+        self.assertIn("$codex-fit-check-test-coverage Do tests check the new price limit?", local)
         self.assertNotIn("--global", local)
         self.assertEqual(list(self.project.iterdir()), [])
 
@@ -130,8 +150,10 @@ class RecipeCommands(unittest.TestCase):
         self.assertFalse((self.home / ".agents/skills/codex-fit-find-unused-code").exists())
 
     def test_all_recipes_in_batches_in_a_profile_and_a_project(self):
-        names = runpy.run_path(str(SCRIPT))["NAMES"]
-        self.assertEqual(len(names), 17)
+        module = runpy.run_path(str(SCRIPT))
+        names = module["NAMES"]
+        self.assertEqual(len(names), 27)
+        self.assertEqual(module["EXAMPLES"].keys(), names.keys())
         keys = list(names)
         for lang, suffix, project in (("ru", ".md", False), ("en", ".en.md", True)):
             base = (self.project if project else self.home) / ".agents/skills"
@@ -140,13 +162,17 @@ class RecipeCommands(unittest.TestCase):
                 with self.subTest(lang=lang, batch=batch):
                     options = dict(lang=lang, project=project)
                     plan = self.call("plan", *batch, **options)
+                    marker = "  Результат · " if lang == "ru" else "  Result · "
+                    results = [line[len(marker):] for line in plan.splitlines() if line.startswith(marker)]
+                    self.assertEqual(len(results), len(batch))
+                    self.assertTrue(all(1 <= len(line) <= 140 for line in results))
                     self.assertFalse(list(base.glob("*/SKILL.md")))
                     self.call("enable", *batch, **options)
                     folders = {"codex-fit-" + names[key] for key in batch}
                     self.assertEqual({p.name for p in base.iterdir()}, folders)
                     for key in batch:
                         name = "codex-fit-" + names[key]
-                        self.assertIn("$" + name, plan)
+                        self.assertRegex(plan, rf"\${name} [^\r\n]+")
                         self.assertIn(f".agents/skills/{name}/SKILL.md", plan)
                         source = ROOT / "recipes" / (key + suffix)
                         self.assertEqual((base / name / "SKILL.md").read_bytes(), source.read_bytes())

@@ -11,19 +11,25 @@
 
 Две ошибки `E_IO` находятся в строках 1 и 5 000, третья — в строке 10 000. Можно сразу открыть нужные места.
 
-## Три замера на тестовых данных
+## Шесть замеров на тестовых данных
 
 | Задача | Токены до → после | Исходный текст, байт | Сводка, байт |
 |---|---:|---:|---:|
 | [Разбор лога](../recipes/logs.md) | 139 006 → 35 | 316 779 | 79 |
 | [Поиск в коде](../recipes/search.md) | 2 033 → 30 | 6 223 | 107 |
 | [Проверка перед коммитом](../recipes/precommit.md) | 1 563 → 32 | 4 390 | 129 |
+| [Разбор PR](../recipes/diff.md) | 1 416 → 37 | 3 984 | 128 |
+| [Сбои тестов](../recipes/failed.md) | 1 387 → 48 | 4 172 | 158 |
+| [Покрытие правки](../recipes/report.md) | 830 → 32 | 1 298 | 103 |
 
 **Что осталось в сводке**
 
 - **Лог.** Оба кода, число ошибок и номера строк. Все 10 000 записей JSONL разобраны.
 - **Поиск.** Все 102 совпадения `retry_limit` из `git grep -n -F` сгруппированы по двум файлам. В `src/retry.py:1–2` заданы границы, в `tests/test_retry.py:4–103` проверяются 100 значений.
 - **Коммит.** По `git status --short` и `git diff --cached` видно, что в коммит попадут два файла. `notes.txt` останется за его пределами. В `tests/test_retry.py:42` лишний пробел. Секреты не проверялись.
+- **PR.** В `src/retry.py:2` лимит повторов вырос с 5 до 10. Изменились 44 проверки для входных значений от 6 до 49. Тесты не запускались. Стоит проверить, хватит ли времени на дополнительные попытки.
+- **Тесты.** В примере отчёта JUnit из 100 тестов 90 прошли, 2 пропущены. У 6 тестов при подготовке не нашёлся `rates.csv`. В двух других ожидали 3, получили 5. Сначала проверьте наличие файла.
+- **Покрытие.** Из пяти изменённых строк, для которых есть данные, тесты выполнили три. Пропущены строки 22 и 24 в `src/cart.py`. По `src/rules.py:8` данных нет. Комментарий в строке 19 не учитывался.
 
 > [!NOTE]
 > **Считаем только токены двух текстов** в кодировке `o200k_base`. Скрипт не вызывает модель, не учитывает инструкции навыка и не измеряет общий расход чата. Сокращайте вывод до передачи модели. Если Codex и так фильтрует данные локально, разницы может не быть. [Сравнить два запуска на своей задаче](usage.md)
@@ -38,6 +44,8 @@ python3 -I -B examples/benefits.py
 ```
 
 Скрипт работает без сети во временном репозитории. Он сверяет номера строк в логе, все совпадения поиска и результат `git diff --cached --check`. В [демо на 59 байт](../examples/log_demo.py) идентификаторы записей идут общим списком. Здесь видно, где встретился каждый код.
+
+В примере PR скрипт меняет лимит в копии файла и проверяет каждую изменённую строку с ожидаемым результатом в `git diff`. Два других примера независимы от PR. Скрипт сверяет суммы по группам с итогами вымышленного отчёта JUnit и сопоставляет изменённые строки с данными покрытия в тестовом JSON. Сетевые запросы и запуск тестов проекта не нужны.
 
 В обеих версиях страницы измерены одни и те же англоязычные сводки из поля `summary`. Считаем байты UTF-8 с переводами строк LF, включая последний. JSON с результатами измерений в расчёт не входит.
 
@@ -67,19 +75,25 @@ python3 -I -B examples/benefits.py --include-text | node -e "const t = require('
 
 The two `E_IO` errors are on lines 1 and 5,000. The third error is on line 10,000. You can jump straight to any of them.
 
-## Three measurements on synthetic data
+## Six measurements on synthetic data
 
 | Task | Tokens before → after | Full text in bytes | Summary in bytes |
 |---|---:|---:|---:|
 | [Analyze logs](../recipes/logs.en.md) | 139,006 → 35 | 316,779 | 79 |
 | [Search code](../recipes/search.en.md) | 2,033 → 30 | 6,223 | 107 |
 | [Check a commit](../recipes/precommit.en.md) | 1,563 → 32 | 4,390 | 129 |
+| [Explain a PR](../recipes/diff.en.md) | 1,416 → 37 | 3,984 | 128 |
+| [Test failures](../recipes/failed.en.md) | 1,387 → 48 | 4,172 | 158 |
+| [Changed-line coverage](../recipes/report.en.md) | 830 → 32 | 1,298 | 103 |
 
 **What the summaries keep**
 
 - **Log.** Both error codes, counts and line numbers. All 10,000 JSONL records parsed successfully.
 - **Search.** All 102 matches for `retry_limit` from `git grep -n -F` fall into two files. Lines 1–2 in `src/retry.py` define the bounds. Lines 4–103 in `tests/test_retry.py` check 100 values.
 - **Commit.** The summary of `git status --short` and `git diff --cached` identifies two staged files, an untracked `notes.txt` and a trailing space at `tests/test_retry.py:42`. Secrets were not checked.
+- **PR.** Line 2 of `src/retry.py` raises the retry cap from 5 to 10. This changes 44 assertions for inputs 6–49. Tests were not run. Check whether the extra retries fit the time budget.
+- **Tests.** Of 100 cases in the sample JUnit report, 90 passed and 2 were skipped. Six had setup errors because `rates.csv` was missing. Two expected 3 and got 5. Check the fixture first.
+- **Coverage.** Tests ran three of the five changed lines with known coverage. Lines 22 and 24 in `src/cart.py` were missed. The report has no data for `src/rules.py:8`. The comment on line 19 is excluded.
 
 > [!NOTE]
 > **These are text sizes in `o200k_base` tokens.** The script makes no model calls. It excludes skill instructions and does not measure total chat usage. Filter output before it reaches the model. Codex may already do this for your task. [Compare two runs on your own task](usage.md#english)
@@ -94,6 +108,8 @@ python3 -I -B examples/benefits.py
 ```
 
 The script runs offline in a temporary repository. It checks the log locations, all search results and the output of `git diff --cached --check`. The [59-byte demo](../examples/log_demo.py) lists the record IDs together. Here each error code has its own line numbers.
+
+The PR example changes the cap in a file copy and checks every changed assertion in `git diff`. The two report examples are independent of this PR. The script reconciles grouped failures with the totals in synthetic JUnit XML and compares changed lines with a synthetic JSON coverage report. Neither example runs your project's tests.
 
 Both tables use the same English text from the `summary` fields. Sizes count UTF-8 bytes with LF line endings, including the final LF. The JSON wrapper and measurements are excluded.
 

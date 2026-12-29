@@ -9,13 +9,49 @@ import stat
 import sys
 
 SOURCE = Path(__file__).absolute().parents[1] / "recipes"
-NAMES = dict(logs="analyze-logs", search="search-code", form="test-form",
-             calls="find-callers", precommit="precommit",
-             trace="debug-stacktrace", coverage="check-test-coverage",
-             diff="explain-diff", unused="find-unused-code", secrets="check-diff-safety",
-             changelog="draft-changelog", commit="draft-commit", perf="review-performance",
-             failed="triage-test-failures", deps="plan-dependency-update",
-             config="compare-configs", api="check-api-compatibility")
+NAMES = {
+    "logs": "analyze-logs", "search": "search-code", "form": "test-form",
+    "calls": "find-callers", "precommit": "precommit",
+    "trace": "debug-stacktrace", "coverage": "check-test-coverage",
+    "diff": "explain-diff", "unused": "find-unused-code", "secrets": "check-diff-safety",
+    "changelog": "draft-changelog", "commit": "draft-commit", "perf": "review-performance",
+    "failed": "triage-test-failures", "deps": "plan-dependency-update",
+    "config": "compare-configs", "api": "check-api-compatibility",
+    "conflicts": "resolve-conflicts-plan", "similar": "find-duplicate-code",
+    "pr": "draft-pr", "report": "read-coverage-report", "licenses": "review-dependency-licenses",
+    "sql": "read-query-plan", "todo": "triage-todos", "ci": "group-ci-errors",
+    "async": "review-async", "review": "review-checklist",
+}
+# Short requests for a new Codex chat, never shell commands.
+EXAMPLES = {
+    "logs": ("Сгруппируй ошибки в app.log по коду.", "Group errors in app.log by code."),
+    "search": ("Где задан таймаут клиента?", "Where does the client set its timeout?"),
+    "form": ("Проверь отмену в тестовой форме.", "Check Cancel on the test form."),
+    "calls": ("Кто вызывает parseDate()?", "What calls parseDate()?"),
+    "precommit": ("Проверь, что попадёт в коммит.", "Check what is staged for commit."),
+    "trace": ("Где причина сбоя в trace.txt?", "Trace the crash in trace.txt."),
+    "coverage": ("Проверяют ли тесты новую границу цены?", "Do tests check the new price limit?"),
+    "diff": ("Что изменилось в расчёте скидки?", "How did this diff change discount logic?"),
+    "unused": ("Используется ли oldParser()?", "Is oldParser() still in use?"),
+    "secrets": ("Проверь diff на утечки без вывода значений.", "Check the diff for leaks. Hide values."),
+    "changelog": ("Что добавить в CHANGELOG с v1.2?", "Draft a changelog entry since v1.2."),
+    "commit": ("Предложи сообщение для текущего коммита.", "Draft a message for the staged changes."),
+    "perf": ("Почему замедлился список заказов?", "Why did the order list slow down?"),
+    "failed": ("Почему упали тесты корзины?", "Why did the cart tests fail?"),
+    "deps": ("Составь план перехода на pytest 9.", "Plan the upgrade to pytest 9."),
+    "config": ("Сравни old.json и new.json по ключам.", "Compare keys in old.json and new.json."),
+    "api": ("Что сломает переименование поля id?", "Will renaming id break existing clients?"),
+    "conflicts": ("Предложи план для конфликтов слияния.", "Plan how to resolve the current merge conflicts."),
+    "similar": ("Где ещё так же проверяют цену?", "Find similar price checks in checkout."),
+    "pr": ("Подготовь описание PR по diff с main.", "Draft the PR description from the diff with main."),
+    "report": ("Какие новые строки не покрыты по lcov.info?", "Which new lines lack coverage in lcov.info?"),
+    "licenses": ("Сверь лицензии новых пакетов с политикой проекта.", "Check new packages against our license policy."),
+    "sql": ("Найди узкое место по плану в explain.txt.", "Find the bottleneck in explain.txt."),
+    "todo": ("Какие FIXME в модуле оплаты ещё актуальны?", "Which payment FIXMEs are still relevant?"),
+    "ci": ("Сгруппируй сбои сборки из ci.log.", "Group build failures in ci.log."),
+    "async": ("Возможна ли гонка при отмене загрузки?", "Can cancelling the download cause a race?"),
+    "review": ("Что проверить в правке расчёта налога?", "What should I review in this tax change?"),
+}
 RECEIPT = ".codex-fit.json"
 LABELS = {
     "plan": ("Будет создан", "Will create"),
@@ -268,15 +304,21 @@ def main():
             action, folder, data = operation
             label = LABELS[action][0 if ru else 1]
             if args.action == "plan":
-                title = data.decode("utf-8").split("\n# ", 1)[1].splitlines()[0]
+                body = data.decode("utf-8")
+                title = body.split("\n# ", 1)[1].splitlines()[0]
                 caption = f"{title} ({key})" if title.isprintable() and len(title) <= 80 else key
                 print(f"\n{number}. {caption}")
+                result = criterion(body, "В чат" if ru else "Return").partition(". ")[0].replace("`", "")
+                if not result.isprintable() or len(result) > 140:
+                    raise ValueError
+                print("  Результат" if ru else "  Result", "·", result)
                 label = "  " + label
             print(label, "·", root_label + (folder / "SKILL.md").relative_to(base).as_posix())
             if action in ("plan", "enable"):
                 added.append(key)
             if action in ("plan", "enable", "same"):
-                print("  Вызов в новом чате" if ru else "  In a new chat", "·", "$" + folder.name)
+                example = EXAMPLES[key][0 if ru else 1]
+                print("  Вызов в новом чате" if ru else "  In a new chat", "·", "$" + folder.name, example)
         next_steps(args, added)
     except (ValueError, OSError, RuntimeError):
         print(("Остановлено. Проверьте папку, ссылки, файлы и запись Codex Fit. Перезапись запрещена."

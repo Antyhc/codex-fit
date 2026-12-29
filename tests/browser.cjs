@@ -101,8 +101,25 @@ async function checkPage(browser, width, language) {
     assert((await installBox.innerText()).includes("$codex-fit-analyze-logs"));
     assert(recipeText.includes(await installBox.locator("p").innerText()));
     assert(recipeText.includes(await page.locator("#sampleBody").innerText()));
-    assert.equal(await page.locator(".skillGroup .recipePick").count(),17);
-    for(const id of ["git","code","quality"]) await page.locator("#group-"+id+" > summary").press("Enter");
+    assert.equal(await page.locator(".skillGroup .recipePick").count(),27);
+    assert.equal(await page.locator(".skillGroup").count(),7);
+    const filter=page.locator("#recipeFilter");
+    await filter.fill("ci");
+    await visible("#pick-ci");
+    assert(await page.locator("#pick-trace").isHidden());
+    await filter.fill("EXPLAIN");
+    await visible("#pick-sql");
+    assert(await page.locator("#pick-logs").isHidden());
+    await action("pick-sql");
+    assert((await pick.inputValue()).includes("codex-fit-read-query-plan"));
+    await action("pick-sql");
+    await filter.fill("zz-missing-skill-99");
+    assert.equal(await page.locator(".skillGroup:visible").count(),0);
+    assert((await page.locator("#recipeMatches").innerText()).includes(await page.locator("#name-logs").textContent()));
+    assert.equal(await pick.inputValue(),recipeText);
+    await filter.fill("");
+    await visible("#pick-logs");
+    for(const id of ["git","code","quality","release","speed","compat"]) await page.locator("#group-"+id+" > summary").press("Enter");
     // Check the visible catalog against both sets of source headings, including collapsed groups.
     const cards = page.locator(".skillGroup .recipePick");
     const rendered = await cards.evaluateAll(buttons => buttons.map(button => ({
@@ -111,7 +128,7 @@ async function checkPage(browser, width, language) {
       hint: button.querySelector("small").textContent,
       visible: button.getClientRects().length > 0 && button.scrollWidth <= button.clientWidth + 1
     })));
-    assert.equal(new Set(rendered.map(card => card.id)).size,17);
+    assert.equal(new Set(rendered.map(card => card.id)).size,27);
     for(const card of rendered){
       const file = card.id + (language === "en" ? ".en.md" : ".md");
       const source = readFileSync(path.resolve(__dirname,"..","recipes",file),"utf8");

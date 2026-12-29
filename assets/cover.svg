@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="824" height="166" viewBox="0 0 824 166" role="img" aria-labelledby="heading desc" xml:lang="en">
   <title id="heading">Open Codex Fit</title>
-  <desc id="desc">One prompt. Codex compares your profile with 17 skills. Review the plan and choose what to add.</desc>
+  <desc id="desc">One prompt. Codex compares your profile with 27 skills. Review the plan and choose what to add.</desc>
   <rect width="824" height="166" rx="22" fill="#102641"/>
   <clipPath id="grid"><rect width="824" height="166" rx="22"/></clipPath>
   <g fill="none" stroke="#315479" stroke-width="1.5">
@@ -9,8 +9,8 @@
     <circle cx="475" cy="124" r="4" fill="#d2ff88" stroke="none"/>
   </g>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
-    <text x="34" y="51" font-weight="700" font-size="32" fill="#fff">One prompt. Skills picked for you.</text>
-    <text x="34" y="93" font-size="29" fill="#d2e6ff">Codex suggests. You choose.</text>
+    <text x="34" y="51" font-weight="700" font-size="40" fill="#fff">One prompt. 27 skills.</text>
+    <text x="34" y="93" font-size="26" fill="#d2e6ff">Codex suggests up to 3. You choose.</text>
     <text x="34" y="139" textLength="226" lengthAdjust="spacingAndGlyphs" fill="#c6ff6a" font-weight="700" font-size="28">Open on the web</text>
     <path d="M280 137l16-16m-14 0h14v14" fill="none" stroke="#c6ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
@@ -19,7 +19,7 @@
     <path d="M26 73 91 40l64 32-64 33z" fill="#213f61"/>
     <path d="M26 60 91 27l64 32-64 33z" fill="#285080"/>
     <path d="M26 46 91 13l64 32-64 33z" fill="#d2ff88" stroke="#d2ff88"/>
-    <path d="m68 46 17 8 27-16" stroke="#122b44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m68 46 27 8 27-16" stroke="#122b44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M26 46v27m129-28v27M91 78v27" stroke-dasharray="2 4"/>
     <path d="M34 14v12m-6-6h12m102 79v10m-5-5h10" stroke="#cdff80" stroke-width="2"/>
   </g>

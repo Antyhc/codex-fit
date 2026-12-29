@@ -2,9 +2,11 @@
 
 [Русский](recipes.md) · [Home](../README.md)
 
-**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 17 skills. Review the plan before replying with the numbers you want.
+**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 27 skills. Review the plan before replying with the numbers you want.
 
 **Already picked a skill?** The [Codex Fit script](#terminal) shows paths and an undo command for English or Russian copies. English copies also support [`npx skills`](#npx) and [`$skill-installer`](#skill-installer).
+
+[Other installers](#installers) · [Update selected skills](#update) · [Verify](#check)
 
 > [!WARNING]
 > Install only the skill you chose. First make sure you trust the source and the installer. Read `SKILL.md` and check the destination. Even `npx skills add … --list` can download and run third-party software.
@@ -59,6 +61,16 @@ Type the name starting with `$` in Codex chat, followed by your task. For exampl
 | [Dependency upgrade plan](../recipes/deps.en.md) | `deps` | `$codex-fit-plan-dependency-update` |
 | [Compare JSON or XML](../recipes/config.en.md) | `config` | `$codex-fit-compare-configs` |
 | [API compatibility](../recipes/api.en.md) | `api` | `$codex-fit-check-api-compatibility` |
+| [Git conflict plan](../recipes/conflicts.en.md) | `conflicts` | `$codex-fit-resolve-conflicts-plan` |
+| [Similar code](../recipes/similar.en.md) | `similar` | `$codex-fit-find-duplicate-code` |
+| [PR description](../recipes/pr.en.md) | `pr` | `$codex-fit-draft-pr` |
+| [Coverage report](../recipes/report.en.md) | `report` | `$codex-fit-read-coverage-report` |
+| [Dependency licenses](../recipes/licenses.en.md) | `licenses` | `$codex-fit-review-dependency-licenses` |
+| [SQL query plan](../recipes/sql.en.md) | `sql` | `$codex-fit-read-query-plan` |
+| [TODOs in code](../recipes/todo.en.md) | `todo` | `$codex-fit-triage-todos` |
+| [CI failure groups](../recipes/ci.en.md) | `ci` | `$codex-fit-group-ci-errors` |
+| [Async code](../recipes/async.en.md) | `async` | `$codex-fit-review-async` |
+| [Review checklist](../recipes/review.en.md) | `review` | `$codex-fit-review-checklist` |
 
 Codex can choose skills automatically. Starting with 0.176.0, [Codex CLI](https://developers.openai.com/codex/skills/) lists names and paths without descriptions by default. If you need a specific skill, call it by name.
 
@@ -73,7 +85,7 @@ Run `catalog` to see when each recipe fits and when to skip it. This works offli
 python3 -I -B scripts/recipes.py catalog --lang en
 ```
 
-Choose a scope and run `plan`. It writes no files. The plan lists new and existing files, how to call each skill and the commands to install and undo new copies. Replace `logs` with up to three space-separated recipe keys.
+Choose a scope and run `plan`. It writes no files. The plan shows each skill’s expected result, an example request, paths to new and existing files and commands to install or undo new copies. Replace `logs` with up to three space-separated recipe keys.
 
 ### All projects
 
@@ -147,6 +159,14 @@ If you chose log analysis, install just that skill for Codex. Add `-g` for all p
 npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs -a codex
 ```
 
+If you chose **both log analysis and PR drafting**, use this command instead. It names both skills explicitly.
+
+```sh
+npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit-draft-pr -a codex
+```
+
+Check the names, destination paths and scope. Stop if extra skills appear or the targets contain unrelated files. After installation check the actual `SKILL.md` paths and any changes to `skills-lock.json`.
+
 Before removing a skill, check that you installed this copy with `npx` and it is unchanged. Run `npx skills remove codex-fit-analyze-logs -a codex` in the same project. If you installed with `-g`, use it for removal too.
 
 <a id="skill-installer"></a>
@@ -165,6 +185,17 @@ Record the new file’s path and SHA-256 hash. The installer uses `$CODEX_HOME/s
 If the skill folder doesn’t exist yet, copy the complete recipe into its `SKILL.md`, including the first lines between `---`. Record the path and SHA-256 hash of the new file.
 
 **Undo after chat or manual setup.** Delete only the newly created `SKILL.md` if its path and SHA-256 match your original record. If the file changed or its origin is unclear, keep it and compare versions. Never delete the entire folder.
+
+<a id="update"></a>
+## Update selected skills
+
+**Compare versions first.** Pick one skill and review the new file from a trusted revision. Check the name, language, scope and actual path. If the copy has local edits, is a link or has an unclear origin, stop and inspect the differences. Back up the entire skill folder, including hidden files, outside all skill directories.
+
+- **Codex Fit script.** It never overwrites files. If you have the original `.codex-fit.json`, run `undo` for just that ID with the original language and scope. From the new checkout, run `plan` with the same arguments. Check the path before confirming your choice with `enable`.
+- **Chat, manual copy or `$skill-installer`.** Check the old SHA-256 against the installation record. If it matches, you can manually replace just the selected `SKILL.md` with the reviewed file. Record the new SHA-256 and path. Avoid installing a second copy elsewhere.
+- **`npx skills`.** Back up any lockfile too. [Update by name](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-update) in the original scope. For example, `npx skills update -p codex-fit-analyze-logs` updates log analysis in the current project. For a global copy, replace `-p` with `-g`. Always specify the skill name.
+
+Restart Codex and [test the skill](#check) in a fresh chat. To roll back, check for edits since the update first. Restore only that copy at the original path and its associated records, preserving unrelated changes.
 
 <a id="check"></a>
 ## Verify the result
