@@ -192,6 +192,16 @@ def render(text, reports=None):
             **{arm: {"format": "codex-fit/1", "runs": [pair[arm] for pair in pairs.values()]} for arm in "AB"}
         }
     text = embed(text, "measuredRuns", experiment)
+    build = runpy.run_path(str(ROOT / "scripts/large_report.py"))["report"]
+    data = {}
+    for key, filename in (("standard", "large"), ("visible", "descriptions")):
+        rows = json.loads((ROOT / f"examples/ab/{filename}.json").read_text(encoding="utf-8"))
+        data[key] = build(rows, key == "visible")
+        pairs = data[key]["pairs"]["BC"]
+        if (any(arm["runs"] != 6 for arm in data[key]["arms"].values())
+                or any(pairs[t]["attempted"] != 2 for t in ("logs", "search", "precommit"))):
+            raise ValueError(f"Incomplete published series in {filename}.")
+    text = embed(text, "largeRuns", data)
     for name in ("usage", "maintenance"):
         engine = (ROOT / f"scripts/{name}.cjs").read_text(encoding="utf-8").rstrip()
         start, end = f"// BEGIN FIT {name.upper()}", f"// END FIT {name.upper()}"

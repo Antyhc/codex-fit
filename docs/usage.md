@@ -1,5 +1,7 @@
 # Как сравнить два запуска Codex
 
+**v1.8** · [Миллион строк, 600 файлов и индекс Git](large.md) · [Сравнить на сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-large)
+
 [English](#english) · [На главную](../README.ru.md) · [Скачать ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
 
 **A** — как вы работали раньше. **B** — та же задача после одной правки. Расчёт выполняется на вашем устройстве без вызовов модели.
@@ -108,6 +110,8 @@ node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 
 <a id="english"></a>
 ## Compare two runs of the same task
+
+**v1.8** · [A million lines, 600 files and the Git index](large.md#english) · [Compare on the website](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-large)
 
 [Home](../README.md) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
 

@@ -1,5 +1,6 @@
 """Run plan, enable and undo only in synthetic homes and project folders."""
 from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import shutil
@@ -26,9 +27,9 @@ class RecipeCommands(unittest.TestCase):
         self.project.mkdir()
         self.env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home))
 
-    def call(self, operation, *keys, lang="ru", project=False, code=0):
+    def call(self, operation, *keys, lang="ru", project=False, code=0, script=SCRIPT):
         scope = ["--project", str(self.project)] if project else ["--global"]
-        result = subprocess.run([sys.executable, "-I", "-B", SCRIPT, operation, "--lang", lang, *scope, *keys],
+        result = subprocess.run([sys.executable, "-I", "-B", script, operation, "--lang", lang, *scope, *keys],
                                 cwd=self.root, env=self.env, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, code, result.stderr)
         self.assertNotIn(b"private-edit", result.stdout + result.stderr)
@@ -162,6 +163,126 @@ class RecipeCommands(unittest.TestCase):
         for keys in ((), ("logs", "logs"), ("custom",), ("search", "logs", "calls", "form")):
             self.call("enable", *keys, code=2)
         self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_helpers_require_explicit_supported_choices(self):
+        for args in (("enable", "logs", "form"), ("plan", "form"), ("undo", "logs"),
+                     ("updates",), ("catalog",), ("enable",)):
+            self.call(*args, "--with-tools", code=2)
+        self.assertEqual(list(self.home.iterdir()), [])
+        self.assertNotIn("--with-tools", self.call("plan", "logs"))
+        self.call("enable", "logs")
+        folder = self.home / LOGS
+        before = {p.name: p.read_bytes() for p in folder.iterdir()}
+        self.assertEqual(set(before), {"SKILL.md", ".codex-fit.json"})
+        self.assertEqual(json.loads(before[".codex-fit.json"])["format"], "codex-fit/recipe/1")
+        self.call("enable", "--with-tools", "search", "logs", code=1)
+        self.assertEqual(list(folder.parent.iterdir()), [folder])
+        self.assertEqual({p.name: p.read_bytes() for p in folder.iterdir()}, before)
+
+    def test_opt_in_bundle_plan_receipts_idempotence_and_undo(self):
+        keys = ("logs", "search", "precommit")
+        names = runpy.run_path(str(SCRIPT))["NAMES"]
+        for lang, base, label in (("ru", self.home, "~"), ("en", self.project, "<project>")):
+            options = dict(lang=lang, project=(base == self.project))
+            plan = self.call("plan", "--with-tools", *keys, **options)
+            self.assertFalse(list(base.iterdir()))
+            self.assertIn("доверенного" if lang == "ru" else "trusted", plan)
+            self.assertIn("--with-tools logs search precommit", plan)
+            self.assertNotIn("--with-tools", next(line for line in plan.splitlines() if " undo " in line))
+            self.call("enable", "--with-tools", *keys, **options)
+            for key in keys:
+                relative = ".agents/skills/codex-fit-" + names[key]
+                folder = base / relative
+                tool = (ROOT / "tools" / (key + ".py")).read_bytes()
+                self.assertEqual((folder / "summary.py").read_bytes(), tool)
+                self.assertIn(f"{label}/{relative}/summary.py", plan)
+                stamp = json.loads((folder / ".codex-fit.json").read_bytes())
+                self.assertEqual(stamp["format"], "codex-fit/recipe/2")
+                self.assertEqual(stamp["tool_sha256"], sha256(tool).hexdigest())
+                self.assertIn(stamp["tool_sha256"], plan)
+                self.assertEqual(stamp["sha256"], sha256((folder / "SKILL.md").read_bytes()).hexdigest())
+                self.assertIn(stamp["sha256"], plan)
+            times = {p: p.stat().st_mtime_ns for p in base.rglob("*")}
+            for args in (("--with-tools", *keys), keys):
+                self.call("enable", *args, **options)
+            status = self.call("updates", **options)
+            self.assertEqual(status.count("Совпадает" if lang == "ru" else "Matches"), 3)
+            self.assertEqual(times, {p: p.stat().st_mtime_ns for p in base.rglob("*")})
+            self.call("undo", *keys, **options)
+            self.assertFalse(list((base / ".agents/skills").iterdir()))
+
+    def test_helper_update_compares_the_original_copy_without_executing_code(self):
+        # A separate release copy lets us change helper bytes without touching the actual sources.
+        root = self.root / "version"
+        for subdir in ("scripts", "recipes", "tools"):
+            (root / subdir).mkdir(parents=True)
+        script = root / "scripts/recipes.py"
+        shutil.copyfile(SCRIPT, script)
+        shutil.copyfile(ROOT / "recipes/logs.md", root / "recipes/logs.md")
+        source = root / "tools/logs.py"
+        old = b"raise SystemExit('old helper')\n"
+        source.write_bytes(old)
+        self.call("plan", "--with-tools", "logs", script=script)
+        self.call("enable", "--with-tools", "logs", script=script)
+        source.write_bytes(b"raise SystemExit('new helper')\n")
+        status = self.call("updates", script=script)
+        self.assertIn("logs (ru) · Есть отличия · summary.py", status)
+        self.assertNotIn("old helper", status)
+        diff = self.call("updates", "--diff", "logs", script=script)
+        self.assertIn("--- installed/summary.py", diff)
+        self.assertIn("+++ catalog/summary.py", diff)
+        self.assertNotIn("installed/SKILL.md", diff)
+        self.assertIn("-raise SystemExit('old helper')", diff)
+        self.assertIn("+raise SystemExit('new helper')", diff)
+        self.call("enable", "--with-tools", "logs", script=script, code=1)
+        self.assertEqual((self.home / LOGS / "summary.py").read_bytes(), old)
+        source.unlink()
+        self.call("undo", "logs", script=script)
+        self.assertFalse((self.home / LOGS).exists())
+        self.call("plan", "--with-tools", "logs", script=script, code=1)
+        outside = self.root / "shared.py"
+        outside.write_bytes(old)
+        source.hardlink_to(outside)
+        self.call("enable", "--with-tools", "logs", script=script, code=1)
+        self.assertFalse((self.home / LOGS).exists())
+        self.call("enable", "logs", script=script)
+        self.assertFalse((self.home / LOGS / "summary.py").exists())
+
+    def test_edited_or_unmanaged_helpers_are_never_adopted_printed_or_removed(self):
+        self.call("enable", "--with-tools", "logs", "search")
+        folder = self.home / LOGS
+        shutil.copytree(folder, self.project / LOGS)
+        self.call("undo", "logs", project=True, code=1)
+        tool = folder / "summary.py"
+        tool.unlink()
+        self.call("undo", "logs", code=1)
+        tool.write_bytes(b"private-edit")
+        self.call("updates", "--diff", "logs", code=1)
+        self.call("enable", "--with-tools", "logs", code=1)
+        self.call("undo", "search", "logs", code=1)
+        self.assertTrue((folder.parent / "codex-fit-search-code/summary.py").exists())
+        (folder / ".codex-fit.json").unlink()
+        stamp = sha256((folder / "SKILL.md").read_bytes()).hexdigest()
+        self.call("updates", "--diff", "logs", "--sha256", stamp, code=1)
+        self.call("enable", "--with-tools", "logs", code=1)
+        self.call("undo", "logs")
+        self.assertEqual(tool.read_bytes(), b"private-edit")
+
+    def test_helper_links_are_rejected_even_with_matching_bytes(self):
+        self.call("enable", "--with-tools", "logs")
+        tool = self.home / LOGS / "summary.py"
+        original = self.root / "outside.py"
+        tool.rename(original)
+        for create_link in (tool.hardlink_to, tool.symlink_to):
+            try:
+                create_link(original)
+            except OSError:
+                self.skipTest("Links not supported on this runner")
+            self.call("undo", "logs", code=1)
+            self.call("updates", "--diff", "logs", code=1)
+            self.call("enable", "--with-tools", "logs", code=1)
+            self.assertTrue(original.exists())
+            tool.unlink()
 
     def test_no_traversal_through_links(self):
         try:

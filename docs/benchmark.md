@@ -1,6 +1,8 @@
 <a id="ru"></a>
 # Что показали 56 запусков Codex
 
+**v1.8** · [Миллион строк, 600 файлов и индекс Git](large.md) · [Сравнить на сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-large)
+
 [English](#english) · [Открыть графики](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-real) · [Повторить](#run-ru) · [Начать с одного запроса](../README.ru.md#start)
 
 **Экономия токенов не подтвердилась.** Если задачу уже удобно решать, пропустите навык. Для повторяющейся работы выберите один, попробуйте его по имени и проверьте ответ. Одна установка ещё не гарантирует, что Codex прочитает инструкцию.
@@ -57,6 +59,8 @@ python3 -I -B scripts/check_selection.py
 
 <a id="english"></a>
 # What 56 real Codex sessions showed
+
+**v1.8** · [A million lines, 600 files and the Git index](large.md#english) · [Compare on the website](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-large)
 
 [Русский](#ru) · [View charts](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-real) · [Reproduce](#run-en) · [Start with one prompt](../README.md#start)
 

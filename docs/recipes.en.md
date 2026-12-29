@@ -6,7 +6,7 @@
 
 **Already picked a skill?** The [Codex Fit script](#terminal) shows paths and an undo command for English or Russian copies. English copies also support [`npx skills`](#npx) and [`$skill-installer`](#skill-installer).
 
-[Other installers](#installers) · [Check for changes](#updates) · [Update selected skills](#update) · [Verify](#check)
+[Optional helpers](#helpers) · [Other installers](#installers) · [Check for changes](#updates) · [Update selected skills](#update) · [Verify](#check)
 
 > [!WARNING]
 > Install only the skill you chose. First make sure you trust the source and the installer. Read `SKILL.md` and check the destination. Even `npx skills add … --list` can download and run third-party software.
@@ -73,6 +73,30 @@ Type the name starting with `$` in Codex chat, followed by your task. For exampl
 | [Review checklist](../recipes/review.en.md) | `review` | `$codex-fit-review-checklist` |
 
 Codex can choose skills automatically. Starting with 0.176.0, [Codex CLI](https://developers.openai.com/codex/skills/) lists names and paths without descriptions by default. If you need a specific skill, call it by name.
+
+<a id="helpers"></a>
+## Get a compact summary
+
+The default installer saves just instructions and an undo receipt. Three optional Python 3.10+ scripts produce compact JSON. Review the script you pick and approve execution separately. It inherits the caller’s permissions.
+
+| Script and arguments | What it returns |
+|---|---|
+| [logs.py](../tools/logs.py) `app.jsonl` | UTF-8 JSONL records with `level` equal to `ERROR`. Up to five `code` values and three line numbers per code. Check `invalid` for unusable records. |
+| [search.py](../tools/search.py) `retry.limit src` | Count of lines with a case-sensitive literal match and first line per file for up to five files. Only Git-tracked UTF-8 text files in the working tree. |
+| [precommit.py](../tools/precommit.py) without arguments | Up to ten entries per list. Staged, unstaged and untracked files, plus added staged lines ending in spaces or tabs. Check secrets separately. |
+
+**Run once without installing.** From your project root, choose one command. Substitute the path to your [extracted copy](#terminal) and a file inside the project. Both Git scripts need a regular `.git` directory. The precommit check stops on conflicts or local Git filters. Use a trusted project and Git executable. The check reports renames as deletion and addition. Review paths and error codes before sharing. The `omitted` count shows how many codes, files or entries were left out of the summary.
+
+- Windows PowerShell · `py -3 -I -B "C:\codex-fit\tools\logs.py" app.jsonl`
+- Linux and macOS · `python3 -I -B "$HOME/codex-fit/tools/logs.py" app.jsonl`
+
+**Save alongside a skill.** Preview the plan from the Codex Fit folder. With `--with-tools`, choose only `logs`, `search` or `precommit`, individually or together. On Windows replace `python3` with `py -3`. For one project replace `--global` with `--project "/path/to/project"`.
+
+```sh
+python3 -I -B scripts/recipes.py plan --lang en --global --with-tools logs
+```
+
+Check the source, paths and SHA-256 hashes. If you agree, run `python3 -I -B scripts/recipes.py enable --lang en --global --with-tools logs`. You’ll find `~/.agents/skills/codex-fit-analyze-logs/summary.py` alongside `SKILL.md`. The installer never runs it. If the folder exists, [compare versions](#updates) first.
 
 <a id="terminal"></a>
 ## From a terminal
@@ -217,6 +241,8 @@ python3 -I -B scripts/recipes.py updates --lang en --global --diff logs
 ```
 
 The check only looks for known skills under `.agents/skills/` in the chosen scope. It detects the language of copies with a `.codex-fit.json` receipt. Compare `$skill-installer` copies under `$CODEX_HOME/skills/` separately.
+
+For a [skill with a helper](#helpers), `updates --diff logs` checks both files against the receipt and shows differences from the new copy. `undo` removes both files and the receipt only after verification. Omit `--with-tools` from both commands. When reinstalling, include the flag in `plan` and `enable` only if you still want the script.
 
 <a id="update"></a>
 ## Update selected skills

@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v1.8.0 · 29 декабря 2026
+
+- Оставили один стартовый запрос и выбор по номеру. Уточнили описания трёх навыков на русском и английском.
+- Добавили [скрипты для логов, поиска и Git](docs/recipes.md#helpers). Они работают отдельно или устанавливаются с навыком по явному флагу `--with-tools`. Проверка обновлений и отмена учитывают оба файла.
+- [36 новых запусков Codex](docs/large.md) прошли проверку на тестовых данных. Скрипты дали короткую сводку, общий расход в сравнении с обычным Codex вырос на 31,73%. [На сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-large) можно сравнить задачи и проверить влияние описаний.
+
 ## v1.7.0 · 29 декабря 2026
 
 - [Стартовый запрос](README.ru.md#start) предлагает назвать одну частую задачу, если информации мало. В [каталоге](recipes/README.ru.md) уточнили, когда пропускать шесть похожих навыков. Добавили [восемь проверок подбора](docs/selection.md).
@@ -117,6 +123,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v1.8.0 · December 29, 2026
+
+- Kept the single prompt and numbered choice. Refined three skill descriptions in English and Russian.
+- Added [standalone tools for logs, search and Git](docs/recipes.en.md#helpers). Only the explicit `--with-tools` option bundles a tool. Update checks and undo verify both files.
+- [36 new Codex runs](docs/large.md#english) passed on synthetic inputs. Helpers produced short summaries. Total tokens rose 31.73% compared with plain Codex. [Compare tasks and description tests](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-large).
+
 ## v1.7.0 · December 29, 2026
 
 - The [starter prompt](README.md#start) asks for one recurring task when needed. The [catalog](recipes/README.md) clarifies when to skip six overlapping skills. Added [eight selection checks](docs/selection.md#english).

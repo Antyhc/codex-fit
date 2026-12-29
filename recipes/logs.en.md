@@ -1,6 +1,6 @@
 ---
 name: codex-fit-analyze-logs
-description: Use to summarize errors in a large log or JSONL file, count occurrences by code and report matching line numbers.
+description: Summarize large log files and JSONL errors. Use when asked to count ERROR records, group by code, find first line numbers or count malformed records without printing raw lines.
 ---
 
 # Errors in large logs
@@ -10,6 +10,8 @@ description: Use to summarize errors in a large log or JSONL file, count occurre
 **Skip** — you need the cause of one crash from a stack trace.
 
 **How**
+With explicit approval for the trusted helper beside this SKILL.md, run `python3 -I -B <skill>/summary.py app.jsonl` from the project root (Windows · `py -3`). Only for JSONL with level ERROR and code. Otherwise use the steps below.
+Replace `<skill>` with the verified folder. Report any omissions (`omitted > 0`). Never download code.
 1. Identify the error marker and code field from a sample. Ask if the format is unclear.
 2. Stream the local file line by line to the end. Parse each JSONL line as JSON.
 3. Count errors per code and keep the first three line numbers per code, starting at 1. Count unparsed lines separately.

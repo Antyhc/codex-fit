@@ -475,6 +475,20 @@ for (const guide of Object.values(guides)) {
       assert.equal(actual.totals[arm.toLowerCase()].total,sum);
     }
   }
+  for (const [mode,comparison] of [["large","AD"],["previous","BD"],["shown","BC"],["hidden","BC"]]) {
+    elements.realMode.value=mode;
+    elements.realMode.onchange();
+    const actual=await download();
+    const rows=JSON.parse(readFileSync("examples/ab/"+(mode==="shown"?"descriptions":"large")+".json","utf8"));
+    assert.equal(actual.comparison,comparison);
+    assert.deepEqual(actual.items.all.total,Array.from(comparison,arm=>rows.filter(r=>r.arm===arm)
+      .reduce((n,r)=>n+r.usage.input_tokens+r.usage.output_tokens,0)));
+    assert.equal(elements.largeRows.children.length,3);
+    assert(!elements.largeResults.hidden && elements.results.hidden);
+  }
+  elements.realMode.value="auto";
+  elements.realMode.onchange();
+  assert(elements.largeResults.hidden && !elements.results.hidden);
   elements.tryReal.click();
   assert.equal((await download()).totals.a.total,110);
   elements.tryDemo.click();

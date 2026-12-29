@@ -47,7 +47,8 @@ class PromptGuards(unittest.TestCase):
             for path in ("README.md", "README.ru.md", "START.md", "START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
                          "scripts/usage.cjs", "scripts/maintenance.cjs", "scripts/recipes.py", "scripts/ab_report.py",
                          "examples/ab/auto.json", "examples/ab/named.json", "examples/ab/recheck.json",
-                         "examples/ab/selection.json"):
+                         "examples/ab/selection.json", "scripts/large_report.py",
+                         "examples/ab/large.json", "examples/ab/descriptions.json"):
                 shutil.copyfile(ROOT / path, root / path)
             command = [sys.executable, "-I", "-B", "scripts/sync_prompts.py"]
             subprocess.run(command, cwd=root, capture_output=True, check=True)

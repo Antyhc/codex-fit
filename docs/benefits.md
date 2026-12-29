@@ -1,6 +1,8 @@
 <a id="ru"></a>
 # Сколько текста попадёт в чат
 
+**v1.8** · [Миллион строк, 600 файлов и индекс Git](large.md) · [Сравнить на сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-large)
+
 [English](#english) · [На главную](../README.ru.md) · [Как повторить](#repeat-ru)
 
 Здесь измерен размер текста до и после обработки. Чтобы узнать, сколько токенов ушло на всю задачу с учётом инструкций и команд, откройте [замеры в Codex CLI](benchmark.md) или [результаты на сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-real).
@@ -66,6 +68,8 @@ python3 -I -B examples/benefits.py --include-text | node -e "const t = require('
 
 <a id="english"></a>
 # How much text goes into chat?
+
+**v1.8** · [A million lines, 600 files and the Git index](large.md#english) · [Compare on the website](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-large)
 
 [Русский](#ru) · [Back to the README](../README.md) · [Reproduce the results](#repeat-en)
 

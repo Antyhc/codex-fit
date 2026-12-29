@@ -54,6 +54,8 @@ EXAMPLES = {
     "review": ("Что проверить в правке расчёта налога?", "What should I review in this tax change?"),
 }
 RECEIPT = ".codex-fit.json"
+HELPER = "summary.py"
+HELPER_ARGS = {"logs": " app.jsonl", "search": " retry.limit src", "precommit": ""}
 LABELS = {
     "plan": ("Будет создан", "Will create"),
     "enable": ("Включено", "Enabled"),
@@ -89,11 +91,32 @@ def read(path):
     return path.read_bytes()
 
 
-def receipt(folder, key, lang, data):
+def receipt(folder, key, lang, data, tool=None):
     # Bind the receipt to this location without storing the user's path.
     record = dict(format="codex-fit/recipe/1", recipe=key, lang=lang, sha256=sha256(data).hexdigest(),
                   location=sha256(os.fsencode(os.path.normcase(folder))).hexdigest())
+    if tool is not None:
+        record.update(format="codex-fit/recipe/2", tool_sha256=sha256(tool).hexdigest())
     return (json.dumps(record, sort_keys=True) + "\n").encode()
+
+
+def verified_copy(folder, key, data):
+    """Verify every file before showing a diff, reusing a bundle or removing it."""
+    note = folder / RECEIPT
+    expected = {folder / "SKILL.md", note}
+    tool = None
+    if exists(folder / HELPER, directory=False):
+        if key not in HELPER_ARGS:
+            raise ValueError
+        expected.add(folder / HELPER)
+        tool = read(folder / HELPER)
+    if set(folder.iterdir()) != expected:
+        raise ValueError
+    stamp = read(note)
+    for lang in ("ru", "en"):
+        if stamp == receipt(folder, key, lang, data, tool):
+            return lang, tool
+    raise ValueError
 
 
 def metadata(key, text):
@@ -184,23 +207,37 @@ def bundled(key, lang):
     return data
 
 
+def bundled_tool(key):
+    """Only copy reviewed bytes. Never import or execute a helper."""
+    if key not in HELPER_ARGS:
+        raise ValueError
+    tool = read(SOURCE.parent / "tools" / (key + ".py"))
+    if not tool.decode("utf-8").strip() or b"\0" in tool:
+        raise ValueError
+    return tool
+
+
 def compare_copy(folder, key, lang, saved_hash):
     """Distinguish a release difference from a local edit. Never adopt a manual copy."""
     skill, note = folder / "SKILL.md", folder / RECEIPT
     installed = read(skill)
     managed = exists(note, directory=False)
+    tool = None
     if managed:
-        stamp = read(note)
-        if set(folder.iterdir()) != {skill, note}:
-            raise ValueError
-        lang = next((code for code in ("ru", "en") if stamp == receipt(folder, key, code, installed)), None)
-        if lang is None:
-            raise ValueError
+        lang, tool = verified_copy(folder, key, installed)
+    elif exists(folder / HELPER, directory=False):
+        # A manually supplied Markdown hash cannot authenticate executable code.
+        raise ValueError
     if saved_hash and sha256(installed).hexdigest() != saved_hash.lower():
         raise ValueError
     candidate = bundled(key, lang)
+    changes = {}
+    if tool is not None:
+        new_tool = bundled_tool(key)
+        if tool != new_tool:
+            changes[HELPER] = tool, new_tool
     if installed == candidate:
-        return "same", lang, None
+        return ("different" if changes else "same"), lang, changes
     if not managed:
         other = "en" if lang == "ru" else "ru"
         if installed == bundled(key, other):
@@ -208,7 +245,8 @@ def compare_copy(folder, key, lang, saved_hash):
         if not saved_hash:
             return "manual", lang, None
     metadata(key, installed.decode("utf-8"))
-    return "different", lang, (installed, candidate)
+    changes["SKILL.md"] = installed, candidate
+    return "different", lang, changes
 
 
 def preview(data):
@@ -244,11 +282,12 @@ def updates(base, args):
                              "Check failed. Verify the path, files and original hash."), file=sys.stderr)
             continue
         found += 1
-        print(f"{key} ({lang}) · {labels[status]}")
+        files = " · " + ", ".join(changes) if changes else ""
+        print(f"{key} ({lang}) · {labels[status]}{files}")
         if changes and args.diff:
-            before, after = changes
-            sys.stdout.writelines(unified_diff(preview(before), preview(after),
-                                               fromfile="installed/SKILL.md", tofile="catalog/SKILL.md", n=1))
+            for name, (before, after) in changes.items():
+                sys.stdout.writelines(unified_diff(preview(before), preview(after),
+                                                   fromfile="installed/" + name, tofile="catalog/" + name, n=1))
         elif changes:
             print("  " + ("Посмотреть отличия" if ru else "Review changes"), "·", f"--diff {key}")
         elif status == "manual":
@@ -259,45 +298,69 @@ def updates(base, args):
     return int(bool(failed) or bool(args.diff and not found))
 
 
-def inspect(base, key, lang, action):
+def inspect(base, key, lang, action, with_tools=False):
     name = "codex-fit-" + NAMES[key]
     folder = base / ".agents" / "skills" / name
     skill, note = folder / "SKILL.md", folder / RECEIPT
     if action == "undo":
         if not exists(folder):
-            return "absent", folder, None
+            return "absent", folder, None, None
         if not exists(note, directory=False):
-            return "unmanaged", folder, None
+            return "unmanaged", folder, None, None
         data = read(skill)
-        if set(folder.iterdir()) != {skill, note} or read(note) != receipt(folder, key, lang, data):
+        language, tool = verified_copy(folder, key, data)
+        if language != lang:
             raise ValueError
-        return action, folder, data
+        return action, folder, data, tool
     data = bundled(key, lang)
+    tool = bundled_tool(key) if with_tools else None
     if exists(folder):
         if read(skill) != data:
             raise ValueError
-        return "same", folder, data
-    return action, folder, data
+        if exists(note, directory=False):
+            language, current = verified_copy(folder, key, data)
+            if language != lang or (with_tools and current != tool):
+                raise ValueError
+            tool = current
+        elif with_tools or exists(folder / HELPER, directory=False):
+            raise ValueError
+        return "same", folder, data, tool
+    return action, folder, data, tool
 
 
 def apply(base, key, lang, operation):
-    action, folder, data = operation
+    action, folder, data, tool = operation
     if action not in ("enable", "undo"):
         return
-    if inspect(base, key, lang, action) != operation:
+    if inspect(base, key, lang, action, tool is not None) != operation:
         raise ValueError
     skill, note = folder / "SKILL.md", folder / RECEIPT
     if action == "undo":
         skill.unlink()
+        if tool is not None:
+            (folder / HELPER).unlink()
         note.unlink()
         folder.rmdir()
         return
     folder.mkdir(mode=0o700, parents=True)
-    # Write the marker first. A failed transfer must not expose an untracked skill.
-    with note.open("xb") as file:
-        file.write(receipt(folder, key, lang, data))
-    with skill.open("xb") as file:
-        file.write(data)
+    # Publish SKILL.md last. Only clean up our own unmodified files on failure.
+    files = {note: receipt(folder, key, lang, data, tool)}
+    if tool is not None:
+        files[folder / HELPER] = tool
+    files[skill] = data
+    created = []
+    try:
+        for path, content in files.items():
+            with path.open("xb") as file:
+                created.append(path)
+                file.write(content)
+    except OSError:
+        for path in reversed(created):
+            if read(path) == files[path]:
+                path.unlink()
+        if not any(folder.iterdir()):
+            folder.rmdir()
+        raise
 
 
 def next_steps(args, added):
@@ -316,7 +379,8 @@ def next_steps(args, added):
         print("Подставьте тот же путь к проекту." if ru else "Substitute the same project path.")
     if args.action == "plan":
         print("\nУстановить после проверки плана" if ru else "\nInstall after reviewing the plan")
-        print(f"{python} -I -B scripts/recipes.py enable --lang {args.lang} {where} {' '.join(added)}")
+        flags = " --with-tools" if args.with_tools else ""
+        print(f"{python} -I -B scripts/recipes.py enable --lang {args.lang} {where}{flags} {' '.join(added)}")
     print("\nОтменить установку · только новые файлы с совпадающим хешем и записью" if ru else
           "\nUndo this installation · only new files with matching hashes and receipts")
     print(f"{python} -I -B scripts/recipes.py undo --lang {args.lang} {where} {' '.join(added)}")
@@ -339,6 +403,9 @@ def main():
                               "enable creates files, undo removes new copies"))
     parser.add_argument("--lang", choices=("ru", "en"), required=True,
                         help="Язык навыка и отчёта" if ru else "Skill and report language")
+    parser.add_argument("--with-tools", action="store_true",
+                        help=("plan, enable · добавить проверенные вами скрипты Python для logs, search, precommit"
+                              if ru else "plan, enable · include Python scripts you reviewed for logs, search, precommit"))
     parser.add_argument("--diff", choices=NAMES, metavar="ID",
                         help="updates · показать отличия одного навыка" if ru else "updates · show one skill diff")
     parser.add_argument("--sha256", metavar="SHA256",
@@ -352,6 +419,10 @@ def main():
     parser.add_argument("recipes", metavar="ID", nargs="*", help=", ".join(NAMES))
     args = parser.parse_intermixed_args()
     scoped = args.profile or args.project is not None
+    if args.with_tools and (args.action not in ("plan", "enable") or
+                            any(key not in HELPER_ARGS for key in args.recipes)):
+        parser.error("--with-tools доступен только в plan и enable для logs, search, precommit." if ru else
+                     "Use --with-tools only with plan or enable for logs, search, precommit.")
     if (args.diff and args.action != "updates") or (args.sha256 is not None and
             (not args.diff or not re.fullmatch(r"[a-fA-F0-9]{64}", args.sha256))):
         parser.error("Используйте updates --diff ID и при необходимости --sha256 SHA256." if ru else
@@ -385,9 +456,15 @@ def main():
         root_label = "~/" if args.profile else ("<проект>/" if ru else "<project>/")
         for key in args.recipes:
             try:
-                jobs[key] = inspect(base, key, args.lang, args.action)
+                jobs[key] = inspect(base, key, args.lang, args.action, args.with_tools)
             except (ValueError, OSError):
                 print(("Проверьте навык" if ru else "Check skill"), "codex-fit-" + NAMES[key], file=sys.stderr)
+                if args.with_tools:
+                    print(("Проверьте исходный скрипт. Если навык уже есть, сначала сравните файлы через updates. "
+                           "В существующую папку код не добавляется." if ru else
+                           "Check the source script. For an existing skill, run updates to compare files first. "
+                           "No code is added to existing folders."),
+                          file=sys.stderr)
                 raise
         if args.action == "plan":
             new = sum(item[0] == "plan" for item in jobs.values())
@@ -395,10 +472,15 @@ def main():
                   f"Plan only, no files written · {new} of {len(jobs)} skills to add")
         print(("Все проекты" if ru else "All projects") if args.profile else
               ("Только выбранный проект" if ru else "Selected project only"))
+        if args.action != "undo" and any(job[3] is not None for job in jobs.values()):
+            print("Внимание! Запускайте только проверенный код из доверенного источника. "
+                  "Скрипты работают с правами запустившего их процесса. Установщик их не запускает." if ru else
+                  "Warning! Only run code you have reviewed from a trusted source. "
+                  "Scripts inherit the caller's permissions. The installer does not run them.")
         added = []
         for number, (key, operation) in enumerate(jobs.items(), 1):
             apply(base, key, args.lang, operation)
-            action, folder, data = operation
+            action, folder, data, tool = operation
             label = LABELS[action][0 if ru else 1]
             if args.action == "plan":
                 body = data.decode("utf-8")
@@ -411,6 +493,18 @@ def main():
                 print("  Результат" if ru else "  Result", "·", result)
                 label = "  " + label
             print(label, "·", root_label + (folder / "SKILL.md").relative_to(base).as_posix())
+            if tool is not None:
+                relative = (folder / HELPER).relative_to(base).as_posix()
+                print(label, "·", root_label + relative)
+                if action != "undo":
+                    if args.with_tools:
+                        print("  Исходник" if ru else "  Source", "·", f"tools/{key}.py")
+                    print("  SHA-256 · SKILL.md ·", sha256(data).hexdigest())
+                    print("  SHA-256 ·", HELPER, "·", sha256(tool).hexdigest())
+                    python = "py -3" if os.name == "nt" else "python3"
+                    prefix = "$HOME/" if args.profile else ""
+                    print("  Из корня проекта" if ru else "  From the project root", "·",
+                          f'{python} -I -B "{prefix}{relative}"{HELPER_ARGS[key]}')
             if action in ("plan", "enable"):
                 added.append(key)
             if action in ("plan", "enable", "same"):

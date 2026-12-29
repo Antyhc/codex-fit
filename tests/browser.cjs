@@ -292,6 +292,12 @@ async function checkPage(browser, width, language) {
     assert(await page.locator("#results").isHidden());
     await action("tryReal");
     await visible("#realNote");
+    for (const mode of ["large","previous","shown","hidden"]) {
+      await page.selectOption("#realMode",mode);
+      await visible("#largeResults");
+      assert.equal(await page.locator("#largeRows tr").count(),3);
+      assert((await page.locator("#realValid").innerText()).includes("6/6"));
+    }
     for (const [mode, count] of [["auto",12],["recheck",2],["selection",8],["named",6]]) {
       await page.selectOption("#realMode",mode);
       assert.equal(await page.locator("#pairs tr").count(),count);
@@ -314,6 +320,10 @@ async function checkPage(browser, width, language) {
     assert.match(await page.locator("#overall").innerText(), /16[.,]67/);
     await action("goSettings");
     await visible("#settingsPage");
+    await page.locator("#localHelpers > summary").press("Enter");
+    await page.selectOption("#helperTask","search");
+    assert((await page.locator("#helperWin").innerText()).includes("plan --lang "+language+" --global --with-tools search"));
+    await page.locator("#localHelpers > summary").press("Enter");
     await page.locator("#checkSkills > summary").press("Enter");
     await visible("#checkSkills code:first-of-type");
     assert((await page.locator("#checkSkills").innerText()).includes("updates --lang "+language+" --global"));
