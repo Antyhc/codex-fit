@@ -305,7 +305,9 @@ const FitUsage = (() => {
     }
     return {change, influence};
   }
-  function compare(a, b, target = "") {
+  // Keep the original runs private. Both reports use the same validated trial
+  // keys and flags, but only the sanitized row can leave the pairing step.
+  function pairRuns(a, b, target) {
     if (target && !/^[^/\s]{1,120}\/[^/\s]{1,120}$/.test(target)) fail("target");
     if (target && ![...a,...b].some(r=>r.source==="cli")) fail("target");
     const groups = new Map(), tasks = new Map();
@@ -320,7 +322,7 @@ const FitUsage = (() => {
       }
     }
     if (!groups.size) fail("format");
-    const rows = [], all = new Set();
+    const pairs = [];
     for (const {task,trial,a:left,b:right} of groups.values()) {
       const flags = new Set(), x = reportRow(left,target), y = reportRow(right,target);
       const expected = right ? right.expected : "unknown";
@@ -346,10 +348,15 @@ const FitUsage = (() => {
       }
       const usable = [x,y].every(r => r.status === "ok" && r.values.total != null);
       if (usable && !x.values.total) flags.add("zero_base");
-      for (const flag of flags) all.add(flag);
       const change = usable ? delta(x.values.total,y.values.total) : null;
-      rows.push({task, trial, a:x, b:y, expected, flags:[...flags], change});
+      const row = {task, trial, a:x, b:y, expected, flags:[...flags], change};
+      pairs.push({row,left,right});
     }
+    return pairs;
+  }
+  function compare(a, b, target = "") {
+    const rows = pairRuns(a,b,target).map(pair=>pair.row);
+    const all = new Set(rows.flatMap(r=>r.flags));
     const totals = {};
     for (const side of ["a","b"]) {
       const runs = rows.map(r => r[side]);
@@ -368,6 +375,69 @@ const FitUsage = (() => {
             matchedInfluence:checked.influence, totals, change, spread:spread(rows.map(r=>r.change)),
             flags:[...all], influence, rows};
   }
+  // Pay for every recorded attempt, even a rejected answer. Explicit totals
+  // for failed summary runs count, but an interrupted CLI can omit the last turn.
+  function allAttempts(runs) {
+    const present = runs.filter(r=>r && r.status !== "missing");
+    const accepted = present.filter(r=>r.status === "ok" && r.quality === "pass").length;
+    const total = present.length !== runs.length ? null : sum(present.map(r=>r.status === "ok" || (r.source === "summary" && r.status === "failed")
+      ? r.values.total : null));
+    const graded = present.every(r=>r.status !== "ok" || r.quality !== "unknown");
+    return {attempts:present.length, accepted, total,
+            tokensPerAccepted:graded && accepted && total !== null ? total / accepted : null};
+  }
+  function trialStability(task, pairs) {
+    const flags = new Set(), clean = [], conditions = new Set();
+    for (const {row,left,right} of pairs) {
+      const {a,b} = row;
+      if (a.status !== "ok" || b.status !== "ok" || a.values.total == null || b.values.total == null) {
+        flags.add("missing");
+      }
+      if (!left || !right) continue;
+      const quality = a.quality === "pass" && b.quality === "pass";
+      const active = left.expected === "on" && right.expected === "on" &&
+                     a.activation === "not_seen" && b.activation === "seen";
+      if (!quality) flags.add("quality");
+      if (!active) flags.add("activation");
+      if (row.flags.some(k=>fields.includes(k) || ["source","same_thread","unverified"].includes(k))) {
+        flags.add("conditions");
+      }
+      if (a.values.total === 0 || b.values.total === 0) flags.add("zero");
+      if (!quality || !active || row.flags.some(k=>k !== "zero_base")) continue;
+      conditions.add(JSON.stringify([left.source,...fields.map(k=>left[k])]));
+      clean.push(row);
+    }
+    // Matching within each A/B pair does not make different setups comparable
+    // across trials. Do not select one of several configurations post hoc.
+    if (conditions.size > 1) {
+      flags.add("conditions");
+      clean.length = 0;
+    }
+    let baselineSpread = null, candidateSpread = null, change = null;
+    if (clean.length < 2) {
+      flags.add("insufficient");
+    } else {
+      const a = clean.map(r=>r.a.values.total), b = clean.map(r=>r.b.values.total);
+      baselineSpread = delta(Math.min(...a),Math.max(...a));
+      candidateSpread = delta(Math.min(...b),Math.max(...b));
+      change = delta(sum(a),sum(b));
+      if (clean.some(r=>r.change < 0) && clean.some(r=>r.change > 0)) flags.add("conflicting");
+      if (change !== null && [baselineSpread,candidateSpread].some(n=>n !== null && Math.abs(change) <= n)) {
+        flags.add("within_spread");
+      }
+    }
+    return {task,pairs:pairs.length,matched:clean.length,baselineSpread,candidateSpread,change,flags:[...flags]};
+  }
+  function stability(a,b,target = "") {
+    const pairs = pairRuns(a,b,target), groups = new Map();
+    for (const pair of pairs) {
+      const task = pair.row.task;
+      if (!groups.has(task)) groups.set(task,[]);
+      groups.get(task).push(pair);
+    }
+    return {a:allAttempts(pairs.map(p=>p.left)), b:allAttempts(pairs.map(p=>p.right)),
+            tasks:Array.from(groups,([task,rows])=>trialStability(task,rows))};
+  }
   // Four synthetic tasks. The fourth accounts for the entire reduction, yet
   // there is no evidence that the candidate ran on that task.
   function demo() {
@@ -382,6 +452,6 @@ const FitUsage = (() => {
         usage:{input_tokens:input, cached_input_tokens:cached, output_tokens:output,
                reasoning_output_tokens:output/2}})));
   }
-  return {parse, compare, manual, metadata, maxBytes, delta, demo, doctor, withOutputStats};
+  return {parse, compare, manual, metadata, maxBytes, delta, demo, doctor, withOutputStats, stability};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = FitUsage;

@@ -370,7 +370,15 @@ async function checkPage(browser, width, language) {
     await visible("#usage");
     await visible("#entry");
     assert(await page.locator("#results").isHidden());
+    await page.locator("#stability > summary").press("Enter");
+    await visible("#controlTotals");
+    assert.match(await page.locator("#controlTotals").innerText(),/-57[.,]29%/);
     await action("tryReal");
+    await visible("#repeatTasks");
+    await page.locator("html").evaluate(n=>n.style.fontSize="200%");
+    await visible("#acceptedTotals");
+    await page.locator("html").evaluate(n=>n.style.fontSize="");
+    await page.locator("#stability > summary").press("Enter");
     await visible("#realNote");
     for (const mode of ["large","previous","shown","hidden"]) {
       await page.selectOption("#realMode",mode);

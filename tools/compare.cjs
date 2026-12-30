@@ -18,13 +18,21 @@ function read(file, withStats) {
 
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === "--help") {
-  console.log("node tools/compare.cjs A B [--mcp server/tool] [--output-stats]\nnode tools/compare.cjs --demo\nnode tools/compare.cjs --doctor FILE");
+  console.log("node tools/compare.cjs A B [--mcp server/tool] [--output-stats] [--stability]\nnode tools/compare.cjs --demo\nnode tools/compare.cjs --doctor FILE");
 } else {
   try {
     if (args.includes("--doctor")) {
       if (args.length !== 2 || args[0] !== "--doctor" || args[1].startsWith("--")) throw new Error("arguments");
       console.log(JSON.stringify(usage.doctor(readText(args[1])),null,2));
       return;
+    }
+    const stabilityPos = args.indexOf("--stability");
+    if (stabilityPos !== -1) {
+      if (stabilityPos < 2 || args.slice(0,2).some(x=>x.startsWith("--")) ||
+          args[stabilityPos-1] === "--mcp" || stabilityPos !== args.lastIndexOf("--stability")) {
+        throw new Error("arguments");
+      }
+      args.splice(stabilityPos,1);
     }
     const pos = args.indexOf("--output-stats");
     const withStats = pos !== -1;
@@ -42,6 +50,7 @@ if (args.length === 1 && args[0] === "--help") {
                        : [read(args[0],withStats),read(args[1],withStats)];
     const report = {demo,...usage.compare(a.runs,b.runs,args[3])};
     if (withStats) report.outputStats = {a:a.stats, b:b.stats};
+    if (stabilityPos !== -1) report.stability = usage.stability(a.runs,b.runs,args[3]);
     console.log(JSON.stringify(report,null,2));
   } catch (error) {
     // OS and JSON parser errors can contain private paths or excerpts.

@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="generator" content="Codex Fit 2.7.0">
+<meta name="generator" content="Codex Fit 2.8.0">
 <meta name="description" content="33 ready-to-use Codex skills for debugging, SQL, tests and code review. One prompt to find your fit. Подбор навыков для Codex одним запросом. Вы решаете, что установить.">
 <title>Codex Fit · Подбор навыков</title>
 <style>
@@ -110,6 +110,11 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;lin
 #largeResults .tasks td{white-space:normal}
 #usage #largeBarB,#usage #barB{background:#c6ff6a}
 #usage .results{margin:16px 0 0;line-height:1.44;font-variant-numeric:tabular-nums}
+#usage #stability{margin-bottom:16px}
+#stability summary{padding:10px 0;margin:0}
+#stability .banner p{margin:6px 0 0}
+#stability .scroll{max-height:24rem;font-variant-numeric:tabular-nums}
+#stability th{white-space:normal;overflow-wrap:anywhere}
 #usage .results h2{font-size:22px;letter-spacing:-.4px}
 #usage .results ul{padding-left:19px;margin:12px 0 0}
 #usage .results li{margin-top:8px;font-size:15px;color:#354b65}
@@ -1116,6 +1121,29 @@ ID        1, 5000, 10000</pre></section>
   <div><button class="smallButton primary" id="tryReal"></button><button class="smallButton" id="tryDemo"></button><button class="smallButton" id="clearUsage" data-en="Clear data">Очистить данные</button></div>
   <button class="smallButton" id="saveUsage" data-en="Save report · JSON" hidden>Скачать отчёт · JSON</button>
  </div>
+ <details id="stability">
+  <summary data-en="Repeat variability and tokens per accepted result">Разброс повторов и токены на принятый результат</summary>
+  <div class="banner">
+   <strong data-en="Control example · Search in 600 test files">Контрольный пример · Поиск в 600 тестовых файлах</strong>
+   <p id="controlTotals"></p>
+   <p data-en="Both A runs used the same setup. This difference alone cannot establish savings. Both B runs used a prepared summary. All four passed.">Оба запуска A выполнены с одинаковыми настройками. Разница между ними не доказывает экономию. В обоих запусках B использовалась готовая сводка. Все четыре ответа прошли проверку.</p>
+  </div>
+  <p class="hint" id="repeatStatus" role="status"></p>
+  <div id="repeatData" hidden>
+   <div class="scroll" tabindex="0">
+    <table><thead><tr><th data-en="All attempts">Все попытки</th><th>A</th><th>B</th></tr></thead><tbody id="acceptedTotals"></tbody></table>
+   </div>
+   <p class="hint" data-en="Divide all tokens, including failed attempts, by the number of successful runs that passed their checks. A dash means the result is unknown or none passed. This does not measure money or allowance.">Делим все токены, включая неудачные попытки, на число завершённых запусков, прошедших проверку. Прочерк означает, что данных не хватает или нет принятых результатов. Это не расчёт цены или лимита.</p>
+   <div class="scroll" tabindex="0">
+    <table class="tasks"><thead><tr>
+     <th data-en="Task">Задача</th><th data-en="Matched / all">Сопоставимо / всего</th>
+     <th data-en="Spread A">Разброс A</th><th data-en="Spread B">Разброс B</th>
+     <th data-en="Change A → B">Разница A → B</th><th data-en="Checks">Проверки</th>
+    </tr></thead><tbody id="repeatTasks"></tbody></table>
+   </div>
+   <p class="hint" data-en="Use at least two comparable pairs per task. Spread is (maximum / minimum − 1) × 100% within each setup. Compare the totals of matched pairs only. A change within the larger spread warrants another check. This rule does not test statistical significance.">Нужны хотя бы две сопоставимые пары одной задачи. Для каждой настройки разброс равен (максимум / минимум − 1) × 100%. Разницу считаем по суммам сопоставимых пар. Если она укладывается в больший разброс, перепроверьте вывод. Это ориентир, а не тест статистической значимости.</p>
+  </div>
+ </details>
  <div class="banner" id="realNote" hidden>
   <strong data-en="Actual Codex CLI runs on synthetic data · Windows">Реальные запуски Codex CLI на тестовых данных · Windows</strong>
   <label><span data-en="Choose an experiment">Выберите эксперимент</span>
@@ -2060,7 +2088,9 @@ const FitUsage = (() => {
     }
     return {change, influence};
   }
-  function compare(a, b, target = "") {
+  // Keep the original runs private. Both reports use the same validated trial
+  // keys and flags, but only the sanitized row can leave the pairing step.
+  function pairRuns(a, b, target) {
     if (target && !/^[^/\s]{1,120}\/[^/\s]{1,120}$/.test(target)) fail("target");
     if (target && ![...a,...b].some(r=>r.source==="cli")) fail("target");
     const groups = new Map(), tasks = new Map();
@@ -2075,7 +2105,7 @@ const FitUsage = (() => {
       }
     }
     if (!groups.size) fail("format");
-    const rows = [], all = new Set();
+    const pairs = [];
     for (const {task,trial,a:left,b:right} of groups.values()) {
       const flags = new Set(), x = reportRow(left,target), y = reportRow(right,target);
       const expected = right ? right.expected : "unknown";
@@ -2101,10 +2131,15 @@ const FitUsage = (() => {
       }
       const usable = [x,y].every(r => r.status === "ok" && r.values.total != null);
       if (usable && !x.values.total) flags.add("zero_base");
-      for (const flag of flags) all.add(flag);
       const change = usable ? delta(x.values.total,y.values.total) : null;
-      rows.push({task, trial, a:x, b:y, expected, flags:[...flags], change});
+      const row = {task, trial, a:x, b:y, expected, flags:[...flags], change};
+      pairs.push({row,left,right});
     }
+    return pairs;
+  }
+  function compare(a, b, target = "") {
+    const rows = pairRuns(a,b,target).map(pair=>pair.row);
+    const all = new Set(rows.flatMap(r=>r.flags));
     const totals = {};
     for (const side of ["a","b"]) {
       const runs = rows.map(r => r[side]);
@@ -2123,6 +2158,69 @@ const FitUsage = (() => {
             matchedInfluence:checked.influence, totals, change, spread:spread(rows.map(r=>r.change)),
             flags:[...all], influence, rows};
   }
+  // Pay for every recorded attempt, even a rejected answer. Explicit totals
+  // for failed summary runs count, but an interrupted CLI can omit the last turn.
+  function allAttempts(runs) {
+    const present = runs.filter(r=>r && r.status !== "missing");
+    const accepted = present.filter(r=>r.status === "ok" && r.quality === "pass").length;
+    const total = present.length !== runs.length ? null : sum(present.map(r=>r.status === "ok" || (r.source === "summary" && r.status === "failed")
+      ? r.values.total : null));
+    const graded = present.every(r=>r.status !== "ok" || r.quality !== "unknown");
+    return {attempts:present.length, accepted, total,
+            tokensPerAccepted:graded && accepted && total !== null ? total / accepted : null};
+  }
+  function trialStability(task, pairs) {
+    const flags = new Set(), clean = [], conditions = new Set();
+    for (const {row,left,right} of pairs) {
+      const {a,b} = row;
+      if (a.status !== "ok" || b.status !== "ok" || a.values.total == null || b.values.total == null) {
+        flags.add("missing");
+      }
+      if (!left || !right) continue;
+      const quality = a.quality === "pass" && b.quality === "pass";
+      const active = left.expected === "on" && right.expected === "on" &&
+                     a.activation === "not_seen" && b.activation === "seen";
+      if (!quality) flags.add("quality");
+      if (!active) flags.add("activation");
+      if (row.flags.some(k=>fields.includes(k) || ["source","same_thread","unverified"].includes(k))) {
+        flags.add("conditions");
+      }
+      if (a.values.total === 0 || b.values.total === 0) flags.add("zero");
+      if (!quality || !active || row.flags.some(k=>k !== "zero_base")) continue;
+      conditions.add(JSON.stringify([left.source,...fields.map(k=>left[k])]));
+      clean.push(row);
+    }
+    // Matching within each A/B pair does not make different setups comparable
+    // across trials. Do not select one of several configurations post hoc.
+    if (conditions.size > 1) {
+      flags.add("conditions");
+      clean.length = 0;
+    }
+    let baselineSpread = null, candidateSpread = null, change = null;
+    if (clean.length < 2) {
+      flags.add("insufficient");
+    } else {
+      const a = clean.map(r=>r.a.values.total), b = clean.map(r=>r.b.values.total);
+      baselineSpread = delta(Math.min(...a),Math.max(...a));
+      candidateSpread = delta(Math.min(...b),Math.max(...b));
+      change = delta(sum(a),sum(b));
+      if (clean.some(r=>r.change < 0) && clean.some(r=>r.change > 0)) flags.add("conflicting");
+      if (change !== null && [baselineSpread,candidateSpread].some(n=>n !== null && Math.abs(change) <= n)) {
+        flags.add("within_spread");
+      }
+    }
+    return {task,pairs:pairs.length,matched:clean.length,baselineSpread,candidateSpread,change,flags:[...flags]};
+  }
+  function stability(a,b,target = "") {
+    const pairs = pairRuns(a,b,target), groups = new Map();
+    for (const pair of pairs) {
+      const task = pair.row.task;
+      if (!groups.has(task)) groups.set(task,[]);
+      groups.get(task).push(pair);
+    }
+    return {a:allAttempts(pairs.map(p=>p.left)), b:allAttempts(pairs.map(p=>p.right)),
+            tasks:Array.from(groups,([task,rows])=>trialStability(task,rows))};
+  }
   // Four synthetic tasks. The fourth accounts for the entire reduction, yet
   // there is no evidence that the candidate ran on that task.
   function demo() {
@@ -2137,7 +2235,7 @@ const FitUsage = (() => {
         usage:{input_tokens:input, cached_input_tokens:cached, output_tokens:output,
                reasoning_output_tokens:output/2}})));
   }
-  return {parse, compare, manual, metadata, maxBytes, delta, demo, doctor, withOutputStats};
+  return {parse, compare, manual, metadata, maxBytes, delta, demo, doctor, withOutputStats, stability};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = FitUsage;
 // END FIT USAGE
@@ -2410,6 +2508,50 @@ const usagePage = (() => {
   }
   if(r.totals.b.repeats>0 && !preview)info(local('В B есть повторные чтения. Сверьте их с исходным журналом.','Repeated reads in B merit a look at the source log.'));
  }
+ // A separate control example never changes the current selection or exported A/B report.
+ const repeatFlags={
+  insufficient:['Нужны две сопоставимые пары','Need two matched pairs'],
+  conditions:['Проверьте условия','Verify conditions'],
+  quality:['Проверьте качество','Verify outcomes'],
+  activation:['Проверьте применение инструмента','Verify tool use'],
+  missing:['Неполные данные','Missing data'],
+  zero:['Нулевой минимум','Zero minimum'],
+  conflicting:['Разные направления','Mixed directions'],
+  within_spread:['В пределах разброса','Within repeat variability']
+ };
+ let repeatInputs=null;
+ function renderRepeats(){
+  el('repeatData').hidden=true;
+  for(const id of ['acceptedTotals','repeatTasks','repeatStatus'])el(id).textContent='';
+  if(!el('stability').open)return;
+  // docs/examples/ab/prepared.json · search. The signed A-to-A change is not the max/min spread.
+  const a1=59073,a2=25232,b1=12418,b2=12426;
+  el('controlTotals').textContent='A · '+fmt(a1)+' → '+fmt(a2)+' ('+percent(FitUsage.delta(a1,a2))+'). B · '+fmt(b1)+' → '+fmt(b2)+'.';
+  if(!repeatInputs){
+   el('repeatStatus').textContent=preview?
+    local('Для этой серии доступны только сводные результаты.','Only aggregate results are available for this series.'):
+    local('Для своих повторов выберите две сводки Codex Fit с номерами попыток. Открытие примера не меняет ваши данные.',
+          'To check your own repeats, choose two Codex Fit summaries with trial numbers. This example leaves your data untouched.');
+   return;
+  }
+  const {a,b,tasks}=FitUsage.stability(...repeatInputs);
+  el('repeatStatus').textContent=preview===true?local('Вымышленный пример A/B','Fictional A/B example'):
+   preview==='real'?local('Выбранный эксперимент','Selected experiment'):local('Ваше сравнение','Your comparison');
+  cellRow('acceptedTotals',[local('Принято / попыток','Accepted / attempts'),a.accepted+'/'+a.attempts,b.accepted+'/'+b.attempts]);
+  cellRow('acceptedTotals',[local('Все токены','All tokens'),fmt(a.total),fmt(b.total)]);
+  cellRow('acceptedTotals',[local('Токенов на результат','Tokens per accepted result'),fmt(a.tokensPerAccepted),fmt(b.tokensPerAccepted)]);
+  const spread=n=>n==null?'—':fmt(n)+'%';
+  for(const task of tasks)cellRow('repeatTasks',['#'+task.task,task.matched+'/'+task.pairs,
+   spread(task.baselineSpread),spread(task.candidateSpread),percent(task.change),
+   task.flags.length?task.flags.map(key=>local(...repeatFlags[key])).join('. '):local('Нет замечаний','No flags')],true);
+  el('repeatData').hidden=false;
+ }
+ el('stability').ontoggle=renderRepeats;
+ function compareRuns(...inputs){
+  report=FitUsage.compare(...inputs);
+  repeatInputs=inputs;
+  renderRepeats();
+ }
  function display(r){
   const a=r.totals.a, b=r.totals.b;
   const max=Math.max(a.total||0,b.total||0,1);
@@ -2504,6 +2646,8 @@ const usagePage = (() => {
  }
  function update(){
   report=null;
+  repeatInputs=null;
+  renderRepeats();
   el('results').hidden=true;
   el('largeResults').hidden=true;
   el('usageError').hidden=true;
@@ -2521,7 +2665,7 @@ const usagePage = (() => {
     if(['large','previous','hidden','shown'].includes(mode))return showLarge(mode);
     const sample=measuredRuns[mode];
     const inputs=sides.map(side=>FitUsage.parse(JSON.stringify(sample[side])));
-    report=FitUsage.compare(...inputs);
+    compareRuns(...inputs);
     const correct=inputs.map(rows=>rows.filter(r=>r.status==='ok'&&r.quality==='pass').length);
     const seen=inputs[1].filter(r=>r.activation==='seen').length;
     el('realMethod').textContent=mode==='selection'?
@@ -2543,7 +2687,7 @@ const usagePage = (() => {
      local('1 · Уточнение 2 · Логи 3 · Есть правило 4 · Вызовы 5 · Есть аналог 6 · Покрытие 7 · PR 8 · SQL.','1 · Clarify 2 · Logs 3 · Existing rule 4 · Calls 5 · Equivalent skill 6 · Coverage 7 · PR 8 · SQL.'):
      mode==='recheck'?local('1 · Перед коммитом.','1 · Precommit.'):
      local('1 · Логи 2 · Поиск 3 · Перед коммитом.','1 · Logs 2 · Search 3 · Precommit.');
-   }else report=FitUsage.compare(...FitUsage.demo());
+   }else compareRuns(...FitUsage.demo());
    display(report);
    return;
   }
@@ -2568,7 +2712,7 @@ const usagePage = (() => {
    if(hasCli && series)throw new Error('source');
    const a=runs('A',series),b=runs('B',series);
    if(!a.length && !b.length)return;
-   report=FitUsage.compare(a,b,target);
+   compareRuns(a,b,target);
    display(report);
   }catch(e){
    el('usageError').textContent=word(Object.prototype.hasOwnProperty.call(messages,e.message)?e.message:'format');

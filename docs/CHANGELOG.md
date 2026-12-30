@@ -2,6 +2,10 @@
 
 [English](#english) · [На главную](../README.ru.md)
 
+## v2.8.0 · 30 декабря 2026
+
+- [Сравнение повторов](usage.md#stability) показывает естественный разброс расхода и затраты токенов на принятый результат. На странице «Расход токенов» откройте раздел с повторами. В терминале добавьте --stability.
+
 ## v2.7.0 · 30 декабря 2026
 
 - [Smart Wait](wait.md) ждёт завершения процесса, появления файла или проверки GitHub Actions вне чата. Отмена одного задания не скрывает ошибку в другом.
@@ -183,6 +187,10 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](../README.md#compatibility).
 
 <a id="english"></a>
+## v2.8.0 · December 30, 2026
+
+- [Repeat checks](usage.md#stability-en) show within-setting variability and tokens per accepted result. Open the repeat section under Token usage or add --stability in the terminal.
+
 ## v2.7.0 · December 30, 2026
 
 - [Smart Wait](wait.md#english) waits outside chat for a process, file or GitHub Actions run. A cancelled job cannot hide a failure in another job.

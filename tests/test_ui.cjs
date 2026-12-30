@@ -472,6 +472,18 @@ for (const guide of Object.values(guides)) {
   assert(elements.results.hidden && elements.saveUsage.hidden);
   for(const [id,n] of Object.entries({inA:100,outA:10,cacheA:40,inB:75,outB:5}))enter(id,n);
   const manual = await download();
+  // The A/A example leaves manual values, selection and the export intact.
+  elements.stability.open=true;
+  elements.stability.ontoggle();
+  const control=JSON.parse(readFileSync("docs/examples/ab/prepared.json","utf8"))
+    .filter(x=>x.task==="search").sort((x,y)=>x.arm.localeCompare(y.arm)||x.trial-y.trial)
+    .map(x=>x.usage.input_tokens+x.usage.output_tokens);
+  const controlTotals=elements.controlTotals.textContent.replace(/[,\s](?=\d{3})/g,"");
+  assert.deepEqual(control.map(n=>controlTotals.indexOf(String(n))).every(i=>i>=0),true);
+  assert.match(controlTotals,/-57[.,]29%/);
+  assert(!elements.repeatData.hidden);
+  assert.equal(elements.acceptedTotals.children[2].children[1].textContent,"—");
+  assert.deepEqual(await download(),manual);
   assert.equal(manual.totals.a.total,110);
   assert.equal(manual.totals.b.total,80);
   assert.equal(manual.totals.b.cached,null);
@@ -481,6 +493,7 @@ for (const guide of Object.values(guides)) {
   enter("inA",100);
   enter("cacheA",101);
   assert(!elements.usageError.hidden && elements.saveUsage.hidden && elements.results.hidden);
+  assert(elements.repeatData.hidden && !elements.repeatTasks.children.length);
   enter("cacheA",40);
   for(const side of ["A","B"]){
     for (const id of ["version","effort","model"])enter(id+side,"private-"+id);
@@ -490,6 +503,8 @@ for (const guide of Object.values(guides)) {
   enter("conditions","same");
   enter("expected","on");
   assert.equal((await download()).matched,1);
+  assert.equal(elements.acceptedTotals.children[2].children[1].textContent,"110");
+  assert.equal(elements.repeatTasks.children[0].children[2].textContent,"—");
   enter("qualityB","fail");
   assert((await download()).flags.includes("quality"));
   elements.tryReal.click();
@@ -522,6 +537,7 @@ for (const guide of Object.values(guides)) {
       .reduce((n,r)=>n+r.usage.input_tokens+r.usage.output_tokens,0)));
     assert.equal(elements.largeRows.children.length,3);
     assert(!elements.largeResults.hidden && elements.results.hidden);
+    assert(elements.repeatData.hidden);
   }
   elements.realMode.value="auto";
   elements.realMode.onchange();
@@ -570,6 +586,27 @@ for (const guide of Object.values(guides)) {
   await pick("B",series);
   assert(elements.moreData.hidden);
   assert.equal((await download()).pairs,2);
+  const repeated=(variant,totals)=>new Blob([JSON.stringify({format:"codex-fit/1",runs:totals.map((tokens,i)=>({
+    task:"private-stability",trial:i+1,model:"private-model",version:"1",conditions:"private-source",
+    effort:"low",quality:"pass",expected:"on",activation:variant?"seen":"not_seen",
+    usage:{input_tokens:tokens,output_tokens:0}
+  }))})]);
+  await pick("A",repeated(false,[100,125]));
+  await pick("B",repeated(true,[95,120]));
+  const stabilityCells=elements.repeatTasks.children[0].children;
+  assert.equal(stabilityCells[0].textContent,"#1");
+  assert.equal(stabilityCells[1].textContent,"2/2");
+  assert.equal(stabilityCells[2].textContent,"25%");
+  assert.match(stabilityCells[5].textContent,/разброса/);
+  assert.match(elements.acceptedTotals.children[2].children[1].textContent,/112,5/);
+  languages[1].click();
+  assert.match(elements.repeatTasks.children[0].children[5].textContent,/Within repeat/);
+  assert.match(elements.acceptedTotals.children[2].children[1].textContent,/112\.5/);
+  assert.equal((await download()).pairs,2);
+  elements.stability.open=false;
+  elements.stability.ontoggle();
+  assert(elements.repeatData.hidden && !elements.repeatTasks.children.length);
+  languages[0].click();
   elements.clearUsage.click();
   elements.goSetup.click();
   languages[1].click();

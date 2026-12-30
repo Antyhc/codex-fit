@@ -480,6 +480,142 @@ test("Doctor CLI accepts one local file only, with sanitized errors and no write
   }
 });
 
+function trials(values, activation, updates=[]) {
+  return values.map((input_tokens,i)=>({
+    ...record,activation,trial:i+1,usage:{input_tokens,output_tokens:0},...updates[i]
+  }));
+}
+function stabilityOf(a,b,base=[],candidate=[]) {
+  return fit.stability(summary(...trials(a,"not_seen",base)),summary(...trials(b,"seen",candidate)));
+}
+test("stability recomputes paired totals and spread per task, independent of trial order",()=>{
+  const second=[{task:"private-other"},{task:"private-other"}];
+  const a=summary(...trials([100,110],"not_seen"),...trials([400,400],"not_seen",second));
+  const b=summary(...trials([300,300],"seen",second),...trials([50,55],"seen").reverse());
+  const r=fit.stability(a,b);
+  assert.deepEqual(r.tasks,[
+    {task:1,pairs:2,matched:2,baselineSpread:10,candidateSpread:10,change:-50,flags:[]},
+    {task:2,pairs:2,matched:2,baselineSpread:0,candidateSpread:0,change:-25,flags:[]}
+  ]);
+  assert.deepEqual(r.a,{attempts:4,accepted:4,total:1010,tokensPerAccepted:252.5});
+  assert.deepEqual(r.b,{attempts:4,accepted:4,total:705,tokensPerAccepted:176.25});
+  assert(!JSON.stringify(r).includes("private-"));
+  assert.throws(()=>fit.stability([...a,a[0]],b),/duplicate/);
+});
+test("stability warns about mixed signs and change inside either observed spread",()=>{
+  const [task]=stabilityOf([100,100],[70,110]).tasks;
+  assert.equal(task.change,-10);
+  assert.equal(task.baselineSpread,0);
+  assert.equal(task.candidateSpread,4000/70);
+  assert.deepEqual(task.flags,["conflicting","within_spread"]);
+  const [equal]=stabilityOf([100,120],[80,96]).tasks;
+  assert.equal(equal.change,-20);
+  assert.deepEqual(equal.flags,["within_spread"]);
+  const [control]=stabilityOf([59073,25232],[12418,12426]).tasks;
+  assert(control.baselineSpread>134);
+  assert(control.candidateSpread<0.1);
+  assert.deepEqual(control.flags,["within_spread"]);
+});
+test("stability refuses to pool repeated trials across changed conditions",()=>{
+  for (const key of ["model","effort","version","conditions"]) {
+    const changed=[{},{[key]:"private-other"}];
+    for (const base of [[],changed]) {
+      const [task]=stabilityOf([100,110],[80,85],base,changed).tasks;
+      assert.equal(task.change,null);
+      assert.equal(task.baselineSpread,null);
+      assert(task.flags.includes("conditions"));
+      assert(task.flags.includes("insufficient"));
+    }
+  }
+  const [unknown]=stabilityOf([100,110],[80,85],[{conditions:null}]).tasks;
+  assert.equal(unknown.matched,1);
+  assert.equal(unknown.change,null);
+  assert(unknown.flags.includes("conditions"));
+});
+test("stability requires known quality and evidence that the treatment ran only in B",()=>{
+  for (const [base,candidate,flag] of [
+    [{quality:"fail"},{},"quality"],[{}, {quality:"unknown"},"quality"],
+    [{activation:"seen"},{},"activation"],[{}, {activation:"not_seen"},"activation"],
+    [{expected:"unknown"},{},"activation"],[{}, {activation:"failed"},"activation"],
+    [{expected:"off"},{expected:"off",activation:"not_seen"},"activation"]
+  ]) {
+    const [task]=stabilityOf([100,100],[80,80],[base],[candidate]).tasks;
+    assert.equal(task.matched,1);
+    assert.equal(task.change,null);
+    assert(task.flags.includes(flag));
+    assert(task.flags.includes("insufficient"));
+  }
+});
+test("stability includes failed attempts in token cost while keeping them out of comparable pairs",()=>{
+  const r=stabilityOf([100,100,100,100],[80,80,40,60],[],[{},{},{quality:"fail"},{status:"failed",quality:"fail"}]);
+  assert.deepEqual(r.b,{attempts:4,accepted:2,total:260,tokensPerAccepted:130});
+  assert.equal(r.tasks[0].matched,2);
+  assert.equal(r.tasks[0].pairs,4);
+  assert.equal(r.tasks[0].change,-20);
+  assert(r.tasks[0].flags.includes("quality"));
+  const rejected=stabilityOf([10],[50],[],[{quality:"fail"}]);
+  assert.deepEqual(rejected.b,{attempts:1,accepted:0,total:50,tokensPerAccepted:null});
+});
+test("stability keeps missing, partial and ungraded attempts distinct from zero tokens",()=>{
+  const explicit=stabilityOf([100,110],[80,90],[],[{}, {status:"missing",usage:null}]);
+  const absent=stabilityOf([100,110],[80]);
+  for(const r of [explicit,absent]) {
+    assert.deepEqual(r.b,{attempts:1,accepted:1,total:null,tokensPerAccepted:null});
+    assert(r.tasks[0].flags.includes("missing"));
+  }
+  for(const wrong of [{status:"partial"},{usage:null}]){
+    const r=stabilityOf([100,110],[80,90],[],[{},wrong]);
+    assert.equal(r.b.attempts,2);
+    assert.equal(r.b.total,null);
+    assert.equal(r.b.tokensPerAccepted,null);
+  }
+  const unknown=stabilityOf([100,110],[80,90],[],[{}, {quality:"unknown"}]);
+  assert.deepEqual(unknown.b,{attempts:2,accepted:1,total:170,tokensPerAccepted:null});
+  const zero=stabilityOf([0,0],[0,0]);
+  assert.equal(zero.b.tokensPerAccepted,0);
+  assert.equal(zero.tasks[0].baselineSpread,null);
+  assert.equal(zero.tasks[0].candidateSpread,null);
+  assert.equal(zero.tasks[0].change,null);
+  assert(zero.tasks[0].flags.includes("zero"));
+});
+test("stability keeps unknown CLI quality explicit, never estimates a failed stream from earlier turns",()=>{
+  const ok=cli(cmd("1"));
+  const failed=fit.parse(jsonl([start,turn,end,turn,{type:"turn.failed",error:{message:"private-error"}}]));
+  const r=fit.stability(ok,failed,name);
+  assert.equal(r.a.total,1150);
+  assert.equal(r.a.tokensPerAccepted,null);
+  assert.equal(r.b.total,null);
+  assert.equal(r.tasks[0].change,null);
+  assert(r.tasks[0].flags.includes("quality"));
+  assert(r.tasks[0].flags.includes("activation"));
+  assert(!JSON.stringify(r).includes("private-"));
+});
+test("stability CLI is opt-in, private and compatible with output stats and MCP switches",t=>{
+  const file=runs=>JSON.stringify({format:"codex-fit/1",runs});
+  const invoke=compareFiles(t,file(trials([110,100],"not_seen")),file(trials([55,50],"seen")));
+  const plain=invoke("--output-stats");
+  assert.equal(plain.status,0);
+  for (const flags of [["--output-stats","--stability"],["--stability","--output-stats"]]) {
+    const result=invoke(...flags);
+    assert.equal(result.status,0,result.stderr);
+    const {stability,...rest}=JSON.parse(result.stdout);
+    assert.equal(JSON.stringify(rest,null,2)+"\n",plain.stdout);
+    assert.deepEqual(stability,stabilityOf([110,100],[55,50]));
+    assert(!result.stdout.includes("private-"));
+  }
+  const tool=compareFiles(t,stream(event("1","mcp_tool_call",{...mcp,status:"completed"})));
+  const mcpReport=tool("--stability","--mcp",name,"--output-stats");
+  assert.equal(mcpReport.status,0,mcpReport.stderr);
+  assert(JSON.parse(mcpReport.stdout).stability.tasks[0].flags.includes("activation"));
+  assert(!mcpReport.stdout.includes("private-"));
+  for (const bad of [invoke("--stability","--stability"),invoke("--mcp","--stability",name),
+                     invoke("--stability","private-invalid"),invoke("--stability","--doctor")]) {
+    assert.equal(bad.status,2);
+    assert.equal(bad.stdout,"");
+    assert.deepEqual(JSON.parse(bad.stderr),{error:"arguments"});
+  }
+});
+
 test("Windows exec startup warnings and nested shell actions are accounted once",()=>{
   const warning=event("start","error",{severity:"warning",message:"private notice"});
   const shell=(id,command)=>[

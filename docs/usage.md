@@ -83,6 +83,33 @@ node tools/compare.cjs --doctor run.jsonl
 
 В таблице задачи пронумерованы по порядку появления. Для нескольких попыток показаны медиана и диапазон доступных процентов. При следующей проверке полезно поменять порядок A и B.
 
+<a id="stability"></a>
+## Разброс повторов и токены на принятый результат
+
+В [разделе расхода](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage) раскройте **Разброс повторов и токены на принятый результат**. Встроенный пример показывает, как два запуска без смены настройки дали 59 073 и 25 232 токена. По одной попытке рано судить об экономии.
+
+```sh
+node tools/compare.cjs docs/examples/usage/A.json docs/examples/usage/B.json --stability
+```
+
+Для оценки одной задачи нужны хотя бы две пары с теми же версией, моделью, режимом и условиями. Оба ответа прошли проверку, в обеих записях expected=on, в A активация not_seen, в B — seen. См. [формат серий](#series). В примере команды одна пара на задачу, поэтому ожидается предупреждение insufficient. Простые выгрузки CLI не подтверждают правильность ответов.
+
+- Разброс внутри A и B равен (максимум / минимум − 1) × 100%. Если эффект по суммам не превышает больший разброс или знак менялся, проверьте дополнительные случаи. Это ориентир, а не статистический тест.
+- Для каждой стороны учитываем расход всех записанных попыток, включая отклонённые, и делим на число принятых. Если успехов нет, пропущена попытка, неизвестны суммы или не проверен завершённый ответ, результат неизвестен. Смотрите качество рядом с расходом.
+
+### Проверка на 30 запусках GitHub Actions
+
+30 декабря 2026 г., Windows, Codex CLI 0.180.0-alpha.5.1, низкий уровень рассуждения, модель по умолчанию. Одна задача, порядок A1, B1, B2, A2. A получил снимки 90 заданий из первых попыток [30 проверок](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml) за 28–30 декабря по версию 2.5.0 включительно. Для B мы заранее обработали те же данные [Smart Wait](wait.md) и передали четыре счётчика в запросе. Проверяли передачу сводки и ответ, не способность модели самостоятельно диагностировать сбой.
+
+| Запуск | Всего токенов | Ввод без кеша | Команды |
+|---|---:|---:|---:|
+| A1 | 71 335 | 7 660 | 3 |
+| B1 | 18 034 | 7 525 | 0 |
+| B2 | 18 034 | 7 525 | 0 |
+| A2 | 73 912 | 8 388 | 3 |
+
+Все четыре ответа совпали с эталоном. В обоих запусках A первая команда завершилась ошибкой из-за ограниченного режима PowerShell. Повторные попытки включены в расход, поэтому разница также отражает особенности окружения. В B счётчики уже содержали ответ. В 16 запусках все задания прошли, в 7 было упавшее задание, в 7 — только успехи и отмены. Три из семи с ошибкой одновременно содержали отмену. Вход с кешем плюс выход составили 145 247 → 36 068 (−75,17%), ввод без кеша 16 048 → 15 050 (−6,22%). Если нужны только эти числа, достаточно локального расчёта без запроса. Эти результаты не измеряют экономию денег, подписки или всех задач.
+
 <a id="series"></a>
 ## Несколько задач или повторов
 
@@ -167,6 +194,24 @@ node tools/compare.cjs --doctor run.jsonl
 - Within one turn, Doctor checks simple reads with identical nonempty results. An unrelated action breaks the sequence. Three consecutive identical successful status checks suggest waiting outside the chat. Supported forms include basic git status, gh run view and gh pr checks.
 - Large means strictly over 16 KiB of UTF-8 command output. The recorded text may already be truncated. Bytes and repeats cannot measure token savings.
 - A dash or null means a reliable count is unavailable. Incomplete runs have no totals. Reports contain aggregate numbers and fixed labels, without commands, filenames or IDs. **Clear data** resets the view and leaves local files untouched.
+
+<a id="stability-en"></a>
+### Repeat variability and tokens per accepted result
+
+In [Token usage](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage), expand **Repeat variability and tokens per accepted result**. Two runs of the same baseline search used 59,073 and 25,232 tokens. One comparison cannot establish savings.
+
+```sh
+node tools/compare.cjs docs/examples/usage/A.json docs/examples/usage/B.json --stability
+```
+
+Use at least two matched pairs per task. Keep version, model, effort and conditions fixed. Require two passing results, expected=on on each side, activation not_seen on A and seen on B. The example has one pair per task, so expect an insufficient warning. Raw CLI exports do not establish answer quality.
+
+- Within-setting spread is (maximum / minimum − 1) × 100%. If the absolute aggregate change is within the greater spread, or the direction flips between runs, collect more evidence. This warning is a heuristic.
+- Count tokens for every recorded attempt on each side, including rejected results, and divide by accepted outcomes. No successes, missing attempts, incomplete totals or ungraded completed runs leave this metric unknown. Review quality alongside it.
+
+**One task, two pairs.** December 30, 2026, Windows, CLI 0.180.0-alpha.5.1, default model at low effort. A inspected 90 job records from the first attempts of [30 workflow runs](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml) through v2.5.0. B received four counts prepared locally using [Smart Wait](wait.md#english). This checks summary delivery and answer quality. It does not test independent diagnosis in B.
+
+All four answers matched. Both A runs recovered after their first command failed in PowerShell ConstrainedLanguage mode. Totals include those retries. B received the actual counts, so the difference also reflects the environment and task preparation. Sixteen runs passed, seven had failures, seven showed only cancellations alongside successes. Three runs with failures also had cancellations. In order A1, B1, B2, A2 the totals were 71,335, 18,034, 18,034 and 73,912 tokens. Total input including cache plus output fell from 145,247 to 36,068 (−75.17%). Uncached input fell from 16,048 to 15,050 (−6.22%). The counts alone need no model. This test cannot predict costs or subscription savings.
 
 ### See how Codex performed
 
