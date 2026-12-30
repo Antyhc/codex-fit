@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import benchmark as bench
+from tools import benchmark as bench
 
 
 def events(*items, usage=None):
@@ -187,7 +187,7 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_selection_plan_and_material(self):
         import runpy
-        check = runpy.run_path(str(bench.ROOT / "scripts/check_selection.py"))
+        check = runpy.run_path(str(bench.ROOT / "tools/check_selection.py"))
         with patch.object(sys, "argv", ["check_selection.py"]), redirect_stdout(io.StringIO()) as out, \
                 patch.object(subprocess, "Popen", side_effect=AssertionError("Command started")):
             check["main"]()

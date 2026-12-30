@@ -93,9 +93,9 @@
 При наличии Node.js 20+ выполняйте команды из распакованной папки. Никаких пакетов устанавливать не нужно.
 
 ```sh
-node scripts/compare.cjs --demo
-node scripts/compare.cjs docs/examples/usage/A.json docs/examples/usage/B.json
-node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
+node tools/compare.cjs --demo
+node tools/compare.cjs docs/examples/usage/A.json docs/examples/usage/B.json
+node tools/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 ```
 
 В последней строке замените имена файлов и инструмента на свои. Код 0 означает, что отчёт сформирован. Код 2 означает ошибку чтения, формата или аргументов.
@@ -109,8 +109,8 @@ node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 Чтобы сравнить объём текста, укажите два сохранённых запуска `codex exec --json` в UTF-8. Лимит каждого файла — 16 МиБ.
 
 ```sh
-node scripts/compare.cjs A.jsonl B.jsonl --output-stats
-node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
+node tools/compare.cjs A.jsonl B.jsonl --output-stats
+node tools/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
 ```
 
 Флаг добавляет в JSON разделы `outputStats.a` и `outputStats.b`. Без флага формат отчёта прежний. Пример для стороны A с двумя выводами по 4 000 и 20 000 байт и одной командой без данных о выводе.
@@ -175,8 +175,8 @@ In the JSON report, `zero_base` flags a zero baseline, `conflicting` flags oppos
 Use two saved UTF-8 `codex exec --json` streams, up to 16 MiB per file.
 
 ```sh
-node scripts/compare.cjs A.jsonl B.jsonl --output-stats
-node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
+node tools/compare.cjs A.jsonl B.jsonl --output-stats
+node tools/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
 ```
 
 The flag adds `outputStats.a` and `outputStats.b` to the JSON report. Omitting it preserves the original format. Here is side A with two outputs of 4,000 and 20,000 bytes and one command with no recorded output.

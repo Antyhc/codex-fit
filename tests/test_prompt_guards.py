@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import sync_prompts
+from tools import sync_prompts
 
 
 class PromptGuards(unittest.TestCase):
@@ -41,22 +41,25 @@ class PromptGuards(unittest.TestCase):
 
     def test_check_reports_drift_without_rewriting(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "scripts").mkdir()
+            root = Path(tmp).resolve()
+            (root / "tools").mkdir()
             (root / "docs/examples/ab").mkdir(parents=True)
             shutil.copytree(ROOT / "recipes", root / "recipes")
-            for path in ("README.md", "README.ru.md", "docs/START.md", "docs/START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
-                         "scripts/usage.cjs", "scripts/maintenance.cjs", "scripts/recipes.py", "scripts/ab_report.py",
+            shutil.copytree(ROOT / "skills", root / "skills")
+            for path in ("README.md", "README.ru.md", "docs/START.md", "docs/START.en.md", "Codex-Fit.html", "tools/sync_prompts.py",
+                         "tools/usage.cjs", "tools/maintenance.cjs", "tools/recipes.py", "tools/ab_report.py",
                          "docs/examples/ab/auto.json", "docs/examples/ab/named.json", "docs/examples/ab/recheck.json",
-                         "docs/examples/ab/selection.json", "scripts/large_report.py",
+                         "docs/examples/ab/selection.json", "tools/large_report.py",
                          "docs/examples/ab/large.json", "docs/examples/ab/descriptions.json"):
                 shutil.copyfile(ROOT / path, root / path)
-            command = [sys.executable, "-I", "-B", "scripts/sync_prompts.py"]
+            command = [sys.executable, "-I", "-B", "tools/sync_prompts.py"]
             subprocess.run(command, cwd=root, capture_output=True, check=True)
             bundle = root / "skills" / "codex-fit-explain-diff"
             target = bundle / "SKILL.md"
-            self.assertEqual(target.read_bytes(), (root / "recipes/diff.en.md").read_bytes())
-            target.write_bytes(b"edited")
+            original = (ROOT / "skills/codex-fit-explain-diff/SKILL.md").read_bytes()
+            self.assertEqual(target.read_bytes(), original)
+            edited = original + b"\n"
+            target.write_bytes(edited)
             stale = root / "docs" / "REPORT.md"
             stale.write_bytes(b"edited")
             (root / "docs" / "REPORT.en.md").unlink()
@@ -68,8 +71,7 @@ class PromptGuards(unittest.TestCase):
             doc.write_text(doc.read_text(encoding="utf-8").replace("Pick all the Codex Fit", "Select all the Codex Fit", 1), encoding="utf-8")
             result = subprocess.run([*command, "--check"], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn(b"skills/codex-fit-explain-diff/SKILL.md", result.stderr)
-            self.assertEqual(target.read_bytes(), b"edited")
+            self.assertEqual(target.read_bytes(), edited)
             self.assertIn(b"REPORT.md", result.stderr)
             self.assertIn(b"REPORT.en.md", result.stderr)
             self.assertIn(b"Codex-Fit.html", result.stderr)
@@ -79,9 +81,55 @@ class PromptGuards(unittest.TestCase):
             self.assertEqual(profile.read_bytes(), b"edited")
             self.assertEqual(stale.read_bytes(), b"edited")
             self.assertFalse((root / "docs" / "REPORT.en.md").exists())
+            subprocess.run(command, cwd=root, capture_output=True, check=True)
+            self.assertEqual(target.read_bytes(), edited)
+            self.assertFalse((root / "recipes/diff.en.md").exists())
             (bundle / "unexpected.txt").write_text("stray file", encoding="utf-8")
             self.assertNotEqual(subprocess.run(command, cwd=root, capture_output=True).returncode, 0)
-            self.assertEqual(target.read_bytes(), b"edited")
+            self.assertEqual(target.read_bytes(), edited)
+
+    def test_legacy_launchers_are_opt_in_and_reversible(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for item in ("tools", "recipes", "skills"):
+                shutil.copytree(ROOT / item, root / item)
+            python = [sys.executable, "-I", "-B"]
+            def run(*args, code=0):
+                result = subprocess.run(args, cwd=root, capture_output=True, timeout=20)
+                self.assertEqual(result.returncode, code, result.stderr)
+                return result.stdout
+            setup = [*python, "tools/sync_prompts.py", "--legacy-commands"]
+            old = root / "scripts"
+            for lang in ("en", "ru"):
+                self.assertIn(b"codex-fit-analyze-logs", run(*python, "tools/recipes.py", "catalog", "--lang", lang))
+            self.assertFalse(old.exists())
+            run(*setup, "enable")
+            run(*setup, "enable")
+            self.assertEqual(len(list(old.glob("*.py"))), 18)
+            self.assertEqual(len(list(old.glob("*.cjs"))), 3)
+            for lang in ("en", "ru"):
+                args = ["catalog", "--lang", lang, "--profile", "game-development"]
+                self.assertEqual(run(*python, "scripts/recipes.py", *args), run(*python, "tools/recipes.py", *args))
+            if shutil.which("node"):
+                self.assertEqual(run("node", "scripts/compare.cjs", "--demo"), run("node", "tools/compare.cjs", "--demo"))
+                for name in ("maintenance.cjs", "usage.cjs"):
+                    run("node", "-e", f"require('node:assert').strictEqual(require('./scripts/{name}'), require('./tools/{name}'))")
+            script = old / "recipes.py"
+            original = script.read_bytes()
+            script.write_bytes(b"edited")
+            for action in ("enable", "undo"):
+                run(*setup, action, code=2)
+                self.assertEqual(script.read_bytes(), b"edited")
+                self.assertEqual(len(list(old.iterdir())), 22)
+            script.write_bytes(original)
+            extra = old / "my-script.py"
+            extra.write_bytes(b"mine")
+            run(*setup, "undo", code=2)
+            self.assertEqual(extra.read_bytes(), b"mine")
+            extra.unlink()
+            run(*setup, "undo")
+            run(*setup, "undo")
+            self.assertFalse(old.exists())
 
     def test_picker_rejects_missing_or_duplicated_groups(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
@@ -126,9 +174,10 @@ class PromptGuards(unittest.TestCase):
     def test_recipe_integrity(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             shutil.copytree(ROOT / "recipes", root / "recipes")
-            sample = root / "recipes" / "form.en.md"
+            shutil.copytree(ROOT / "skills", root / "skills")
+            sample = root / "skills/codex-fit-test-form/SKILL.md"
             good = sample.read_text(encoding="utf-8")
             with patch.object(sync_prompts, "ROOT", root):
                 self.assertEqual(len(sync_prompts.read_recipes()), 33)
@@ -140,7 +189,7 @@ class PromptGuards(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         sync_prompts.read_recipes()
                 sample.unlink()
-                with self.assertRaises(FileNotFoundError):
+                with self.assertRaises(ValueError):
                     sync_prompts.read_recipes()
 
     def test_first_prompt_uses_only_the_matching_catalog_and_stops_for_selection(self):
@@ -176,12 +225,13 @@ class PromptGuards(unittest.TestCase):
         for lang, suffix in (("ru", ""), ("en", ".en")):
             readme = (ROOT / sync_prompts.CATALOGS[lang]).read_text(encoding="utf-8")
             section = readme.split('<a id="recipes"></a>')[1].split('<a id="faq"></a>')[0]
-            paths = re.findall(r"\]\(recipes/([^/)]+)\)", section)
-            self.assertCountEqual([k + suffix + ".md" for k in names],
-                                  [p for p in paths if not p.startswith("README")])
+            paths = re.findall(r"\]\(((?:recipes|skills)/[^)]+)\)", section)
+            expected = {k: (f"recipes/{k}.md" if lang == "ru" else f"skills/codex-fit-{v}/SKILL.md")
+                        for k, v in names.items()}
+            self.assertCountEqual(expected.values(), [p for p in paths if not p.startswith("recipes/README")])
             guide = (ROOT / f"docs/recipes{suffix}.md").read_text(encoding="utf-8")
             for key, name in names.items():
-                self.assertIn(f"](../recipes/{key}{suffix}.md) | `{key}` | `$codex-fit-{name}`", guide)
+                self.assertIn(f"](../{expected[key]}) | `{key}` | `$codex-fit-{name}`", guide)
             for doc in (guide, section):
                 self.assertIn(f"plan --lang {lang} --global logs", doc)
                 self.assertIn("npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs -a codex", doc)
@@ -189,7 +239,7 @@ class PromptGuards(unittest.TestCase):
 
     def test_catalog_matches_every_skill_folder_and_language(self):
         pairs = sync_prompts.read_recipes()
-        self.assertEqual({name + ext for name in pairs for ext in (".md", ".en.md")} | set(sync_prompts.CATALOGS.values()),
+        self.assertEqual({name + ".md" for name in pairs} | set(sync_prompts.CATALOGS.values()),
                          {path.name for path in (ROOT / "recipes").glob("*.md")})
         for key, pair in pairs.items():
             name = "codex-fit-" + sync_prompts.INSTALLER["NAMES"][key]

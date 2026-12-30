@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import snapshot
+from tools import snapshot
 
 
 class LifecycleTests(unittest.TestCase):
@@ -51,7 +51,7 @@ class LifecycleTests(unittest.TestCase):
         record = (f"{sha256(original).hexdigest()}  before/AGENTS.md\n"
                   f"{sha256(edited).hexdigest()}  after/AGENTS.md\n")
         code = """
-        const fit = require('./scripts/maintenance.cjs');
+        const fit = require('./tools/maintenance.cjs');
         const [a,b,record] = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
         const result = fit.compare(fit.readSnapshot(JSON.stringify(a)),
           fit.readSnapshot(JSON.stringify(b)), fit.readRecord(record));

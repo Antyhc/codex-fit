@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import profile
+from tools import profile
 
 
 class InventoryTests(unittest.TestCase):
@@ -66,7 +66,7 @@ enabled = false
         (self.root / "AGENTS.md").write_text("private-rule")
         sample = [{"name": "private_name", "enabled": False, "transport": {"url": "private_url"}}]
         out = subprocess.check_output(
-            [sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), "--global", "--mcp-stdin"],
+            [sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"), "--global", "--mcp-stdin"],
             input=json.dumps(sample).encode(), cwd=self.home)
         data = json.loads(out)
         self.assertFalse(data["project_scanned"])
@@ -84,7 +84,7 @@ enabled = false
         (self.root / "config.toml").write_text('[mcp_servers.private_name]\ncommand="test"')
         for name, expected in (("private_name", "enabled"), ("private", "not_listed")):
             result = subprocess.check_output(
-                [sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"),
+                [sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"),
                  "--global", "--mcp-stdin", "--check-mcp", name],
                 input=b'[{"name":"private_name","enabled":false}]', cwd=self.home)
             self.assertNotIn(b"private", result)
@@ -172,7 +172,7 @@ enabled = false
         with patch.object(profile, "codex_inventory", side_effect=AssertionError), \
                 patch.object(sys, "argv", ["profile.py", str(project)]), patch("builtins.print"):
             profile.main()
-        run = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"),
+        run = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"),
                               str(project), "--mcp-stdin"], input=b"[]", capture_output=True)
         self.assertEqual(run.returncode, 2)
         self.assertFalse(run.stdout)

@@ -38,7 +38,7 @@ py -3 -I -B tools/dev.py check
 
 ### Подключение и обновление
 
-Следуйте [инструкции для одного проекта](automatic.md). После обновления с 2.0 проверьте шесть скриптов в `tools`. Запустите прежнюю команду установки из того же каталога с `undo`, затем с `plan` и `enable`. Чужие изменения в файле будут сохранены. В новой сессии проверьте команду в `/hooks`.
+Следуйте [инструкции для одного проекта](automatic.md). После обновления с 2.0 проверьте шесть файлов в `tools/`, которые использует обработчик — `fit.py`, `prepare.py`, `dev.py`, `logs.py`, `search.py` и `precommit.py`. Запустите прежнюю команду установки из того же каталога с `undo`, затем с `plan` и `enable`. Чужие изменения в файле будут сохранены. В новой сессии проверьте команду в `/hooks`.
 
 ```powershell
 $cli = Join-Path (Get-AppxPackage OpenAI.Codex).InstallLocation 'app\resources\codex.exe'
@@ -79,7 +79,7 @@ python3 -I -B tools/dev.py check
 
 Use `--tests tests/unit` for another directory or `--pattern test_search.py` for a subset. Check the exit code, test count and `clipped`. For complete output, `--full` **runs the tests again**. Consider side effects first. Reports may contain private paths, messages and data.
 
-**Enable or update** following [the single-project instructions](automatic.md#english). To upgrade from 2.0, review the six files in `tools`, run `undo`, `plan` and `enable` from the same directory, then review the command in `/hooks` in a new local session. Use `python3 -I -B tools/fit.py status --codex /absolute/path/to/codex` for the CLI trust check. Plain `status` checks the definition on disk. The extra check reads `hooks/list` without granting trust. For `untrusted` review the exact UserPromptSubmit command. For `unknown` inspect it manually. The read-only `ask` shortcut excludes development mode.
+**Enable or update** following [the single-project instructions](automatic.md#english). To upgrade from 2.0, review the six hook files in `tools/` (`fit.py`, `prepare.py`, `dev.py`, `logs.py`, `search.py` and `precommit.py`). Run `undo`, `plan` and `enable` from the same directory, then review the command in `/hooks` in a new local session. Use `python3 -I -B tools/fit.py status --codex /absolute/path/to/codex` for the CLI trust check. Plain `status` checks the definition on disk. The extra check reads `hooks/list` without granting trust. For `untrusted` review the exact UserPromptSubmit command. For `unknown` inspect it manually. The read-only `ask` shortcut excludes development mode.
 
 ### Ограничения · Limits
 
@@ -117,8 +117,8 @@ Every new regression test failed before the patch and all 12 tests passed afterw
 
 **Separate series.** Four additional sessions explicitly requested native unittest (A) or compact reporting (B) before and after the log fix. With 41 failing tests out of 51, usage rose from 196,553 to 223,254 tokens (+13.58%). All four patches passed 52 tests plus six independent checks each. A temp access error led to a change in the release build. It reads a bounded stream in memory. An offline Windows sandbox replay preserved exit 1 and three groups of 20, 20 and 1 failures. The A/B figures predate this change. Its effect on token usage remains unmeasured.
 
-[Данные без кода и журналов · Counters](examples/ab/development.json) · [Пересчитать локально · Offline analysis](../scripts/dev_report.py)
+[Данные без кода и журналов · Counters](examples/ab/development.json) · [Пересчитать локально · Offline analysis](../tools/dev_report.py)
 
 ```sh
-python3 -I -B scripts/dev_report.py
+python3 -I -B tools/dev_report.py
 ```

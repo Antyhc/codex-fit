@@ -70,7 +70,7 @@ BRIEF = {
 }
 
 # Share the installer's names and frontmatter rules, also under python -I.
-INSTALLER = runpy.run_path(str(ROOT / "scripts" / "recipes.py"))
+INSTALLER = runpy.run_path(str(ROOT / "tools" / "recipes.py"))
 RECIPES = tuple(INSTALLER["NAMES"])
 
 GUIDES = ROOT / "docs"
@@ -96,16 +96,21 @@ def read_recipes():
     """Only distribute complete, paired instruction files with predictable skill names."""
     result = {}
     seen = set()
-    known = {key + ext for key in RECIPES for ext in (".md", ".en.md")}
+    known = {key + ".md" for key in RECIPES}
     extra = {p.name for p in (ROOT / "recipes").glob("*.md")} - known - set(CATALOGS.values())
     if extra:
         raise ValueError(f"Unregistered recipes: {sorted(extra)}")
+    skills = ROOT / "skills"
+    folders = {"codex-fit-" + suffix for suffix in INSTALLER["NAMES"].values()}
+    if not INSTALLER["exists"](skills) or {p.name for p in skills.iterdir()} != folders:
+        raise ValueError("Expected one English source folder per registered skill.")
     for key in RECIPES:
-        folder = ROOT / "recipes"
         pair = {}
-        for lang, suffix in (("ru", ""), ("en", ".en")):
-            path = folder / (key + suffix + ".md")
-            raw = path.read_bytes().decode("utf-8")
+        for lang in ("ru", "en"):
+            path = ROOT / INSTALLER["source_path"](key, lang)
+            raw = INSTALLER["read"](path).decode("utf-8")
+            if lang == "en" and set(path.parent.iterdir()) != {path}:
+                raise ValueError(f"Unexpected file in {path.parent.name}. Ship only SKILL.md.")
             name, _ = INSTALLER["metadata"](key, raw)
             labels = (("Когда", "Пропустить", "Как", "В чат", "Проверка", "Плохо", "Хорошо") if lang == "ru"
                       else ("When", "Skip", "How", "Return", "Check", "Bad", "Good"))
@@ -155,22 +160,6 @@ def render(text, reports=None):
                 reports[path] = INSTALLER["catalog"](lang, profile)
     text = embed(text, "recipeBrief", BRIEF)
     skills = read_recipes()
-    if reports is not None:
-        # Keep a single discoverable name for third-party installers.
-        # The bilingual Markdown in recipes/ is the editable source.
-        folders = {pair["name"] for pair in skills.values()}
-        root = ROOT / "skills"
-        if root.is_symlink():
-            raise ValueError("The distribution root cannot be a link.")
-        if root.exists():
-            for folder in root.iterdir():
-                if folder.is_symlink() or folder.name not in folders or not folder.is_dir():
-                    raise ValueError(f"Unexpected distribution path: {folder.name}")
-                for item in folder.iterdir():
-                    if item.is_symlink() or item.name != "SKILL.md" or not item.is_file() or item.stat().st_nlink != 1:
-                        raise ValueError(f"Unexpected file in {folder.name}. Ship only SKILL.md.")
-        for pair in skills.values():
-            reports[root / pair["name"] / "SKILL.md"] = pair["en"]
     for prefix in ("pick-", "allow-", "allowWrap-", "name-", "allowName-"):
         ids = re.findall(rf'id="{prefix}([a-z0-9-]+)"', text)
         if sorted(ids) != sorted(skills):
@@ -191,7 +180,7 @@ def render(text, reports=None):
     text = embed(text, "recipeFiles", skills)
     # Only the published, anonymous experiment is bundled. No local traces.
     experiment = {}
-    report = runpy.run_path(str(ROOT / "scripts/ab_report.py"))
+    report = runpy.run_path(str(ROOT / "tools/ab_report.py"))
     for name in ("auto", "named", "recheck", "selection"):
         rows = json.loads((GUIDES / f"examples/ab/{name}.json").read_text(encoding="utf-8"))
         pairs = report["group_runs"](rows)
@@ -203,7 +192,7 @@ def render(text, reports=None):
             **{arm: {"format": "codex-fit/1", "runs": [pair[arm] for pair in pairs.values()]} for arm in "AB"}
         }
     text = embed(text, "measuredRuns", experiment)
-    build = runpy.run_path(str(ROOT / "scripts/large_report.py"))["report"]
+    build = runpy.run_path(str(ROOT / "tools/large_report.py"))["report"]
     data = {}
     for key, filename in (("standard", "large"), ("visible", "descriptions")):
         rows = json.loads((GUIDES / f"examples/ab/{filename}.json").read_text(encoding="utf-8"))
@@ -214,7 +203,7 @@ def render(text, reports=None):
             raise ValueError(f"Incomplete published series in {filename}.")
     text = embed(text, "largeRuns", data)
     for name in ("usage", "maintenance"):
-        engine = (ROOT / f"scripts/{name}.cjs").read_text(encoding="utf-8").rstrip()
+        engine = (ROOT / f"tools/{name}.cjs").read_text(encoding="utf-8").rstrip()
         start, end = f"// BEGIN FIT {name.upper()}", f"// END FIT {name.upper()}"
         if "</script" in engine.lower() or start in engine or end in engine:
             raise ValueError(f"Unsafe delimiter in {name}.")
@@ -227,10 +216,63 @@ def render(text, reports=None):
     return text
 
 
+def legacy_commands(action):
+    """Provide the v2.4.1 entry points locally without duplicating implementations."""
+    folder = ROOT / "scripts"
+    names = (
+        "ab_report.py", "benchmark.py", "build_site.py", "check_descriptions.py",
+        "check_recipes.py", "check_scope.py", "check_selection.py", "check_session.py",
+        "compare.cjs", "compare_fit.py", "compare_large.py", "compare_prepared.py",
+        "dev_report.py", "large_fixtures.py", "large_report.py", "maintenance.cjs",
+        "profile.py", "recipes.py", "snapshot.py", "sync_prompts.py", "usage.cjs",
+    )
+    files = {}
+    for name in names:
+        if name.endswith(".py"):
+            body = ('from pathlib import Path\nimport runpy\n'
+                    f'target = Path(__file__).resolve().parents[1] / "tools" / "{name}"\n'
+                    'if __name__ == "__main__":\n    runpy.run_path(str(target), run_name="__main__")\n'
+                    'else:\n    globals().update(runpy.run_path(str(target), run_name=__name__))\n')
+        else:
+            body = f'module.exports = require("../tools/{name}");\n'
+        files[folder / name] = body.encode()
+    # Ignore only these generated launchers, never unrelated user files.
+    files[folder / ".gitignore"] = ("/.gitignore\n" + "".join(f"/{n}\n" for n in names)).encode()
+    exists = INSTALLER["exists"](folder)
+    present = set(folder.iterdir()) if exists else set()
+    # Check every existing entry before changing any. Never remove an unknown file.
+    for path in present:
+        if path not in files or INSTALLER["read"](path) != files[path]:
+            raise ValueError("Unexpected or edited file in scripts/. Kept all files.")
+    if action == "undo":
+        if present:
+            for path in present:
+                path.unlink()
+            folder.rmdir()
+        return
+    if not all((ROOT / "tools" / name).is_file() for name in names):
+        raise ValueError("Incomplete tools/ directory.")
+    folder.mkdir(exist_ok=True)
+    for path, body in files.items():
+        if not path.exists():
+            with path.open("xb") as output:
+                output.write(body)
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Fail on drift without writing.")
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Fail on drift without writing.")
+    mode.add_argument("--legacy-commands", choices=("enable", "undo"),
+                      help="Create or remove local v2.4.1 launchers in scripts/ only.")
     args = parser.parse_args()
+    if args.legacy_commands:
+        try:
+            legacy_commands(args.legacy_commands)
+        except (OSError, ValueError) as error:
+            parser.error(f"Cannot change scripts/. Check permissions, links and local edits. {error}")
+        print("Local scripts/ launchers", "enabled." if args.legacy_commands == "enable" else "removed.")
+        return
     outputs = {}
     outputs[PAGE] = render(PAGE.read_text(encoding="utf-8"), outputs)
     stale = [p for p, content in outputs.items() if not p.exists() or p.read_bytes() != content.encode("utf-8")]
@@ -238,7 +280,7 @@ def main():
         print("README prompts, catalogs, reports, recipes, SKILL.md files and offline scripts match.")
     elif args.check:
         names = ", ".join(p.relative_to(ROOT).as_posix() for p in stale)
-        raise SystemExit(f"Out of sync: {names}. Run scripts/sync_prompts.py.")
+        raise SystemExit(f"Out of sync: {names}. Run tools/sync_prompts.py.")
     else:
         for path in stale:
             path.parent.mkdir(parents=True, exist_ok=True)

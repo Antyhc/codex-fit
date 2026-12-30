@@ -87,12 +87,12 @@ The two `E_IO` errors are on lines 1 and 5,000. The third error is on line 10,00
 
 | Task | Tokens before → after | Full text in bytes | Summary in bytes |
 |---|---:|---:|---:|
-| [Analyze logs](../recipes/logs.en.md) | 139,006 → 35 | 316,779 | 79 |
-| [Search code](../recipes/search.en.md) | 2,033 → 30 | 6,223 | 107 |
-| [Check a commit](../recipes/precommit.en.md) | 1,563 → 32 | 4,390 | 129 |
-| [Explain a PR](../recipes/diff.en.md) | 1,416 → 37 | 3,984 | 128 |
-| [Test failures](../recipes/failed.en.md) | 1,387 → 48 | 4,172 | 158 |
-| [Changed-line coverage](../recipes/report.en.md) | 830 → 32 | 1,298 | 103 |
+| [Analyze logs](../skills/codex-fit-analyze-logs/SKILL.md) | 139,006 → 35 | 316,779 | 79 |
+| [Search code](../skills/codex-fit-search-code/SKILL.md) | 2,033 → 30 | 6,223 | 107 |
+| [Check a commit](../skills/codex-fit-precommit/SKILL.md) | 1,563 → 32 | 4,390 | 129 |
+| [Explain a PR](../skills/codex-fit-explain-diff/SKILL.md) | 1,416 → 37 | 3,984 | 128 |
+| [Test failures](../skills/codex-fit-triage-test-failures/SKILL.md) | 1,387 → 48 | 4,172 | 158 |
+| [Changed-line coverage](../skills/codex-fit-read-coverage-report/SKILL.md) | 830 → 32 | 1,298 | 103 |
 
 **What the summaries keep**
 

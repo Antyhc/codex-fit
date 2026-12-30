@@ -19,18 +19,18 @@
 **Windows · PowerShell**
 
 ```powershell
-py -3 -I -B scripts/check_scope.py
+py -3 -I -B tools/check_scope.py
 ```
 
 **Linux, macOS или WSL**
 
 ```sh
-python3 -I -B scripts/check_scope.py
+python3 -I -B tools/check_scope.py
 ```
 
 Если пользуетесь Windows и WSL, проверяйте их отдельно. Для отчёта сохраните название среды и итоговый JSON. Указывать имена пользователей и пути не нужно.
 
-[Скрипт](../scripts/check_scope.py) создаёт временный профиль и два тестовых репозитория Git. Сначала он проверяет версию CLI. Временный профиль доверяет только этим двум папкам. Скрипт добавляет в тестовые настройки выключенные записи MCP и сверяет вывод `codex mcp list --json` с диагностикой Codex Fit. Он не вызывает инструменты MCP, не устанавливает программы и не запрашивает вход в аккаунт. После проверки временная папка удаляется.
+[Скрипт](../tools/check_scope.py) создаёт временный профиль и два тестовых репозитория Git. Сначала он проверяет версию CLI. Временный профиль доверяет только этим двум папкам. Скрипт добавляет в тестовые настройки выключенные записи MCP и сверяет вывод `codex mcp list --json` с диагностикой Codex Fit. Он не вызывает инструменты MCP, не устанавливает программы и не запрашивает вход в аккаунт. После проверки временная папка удаляется.
 
 | Какие записи добавлены | Проект A | Проект B |
 |---|---|---|
@@ -95,7 +95,7 @@ In the precommit task, `git diff --cached --check` can exit with a nonzero code 
 
 ### Check the installed CLI without a model call
 
-This optional check is useful after a CLI update. From the extracted folder run `python3 -I -B scripts/check_scope.py`. On Windows use `py -3 -I -B scripts/check_scope.py`. Check Windows and WSL separately. Use trusted installations of Git and Codex CLI on PATH and Python 3.11+ or 3.10 with an existing `tomli` available in isolated mode.
+This optional check is useful after a CLI update. From the extracted folder run `python3 -I -B tools/check_scope.py`. On Windows use `py -3 -I -B tools/check_scope.py`. Check Windows and WSL separately. Use trusted installations of Git and Codex CLI on PATH and Python 3.11+ or 3.10 with an existing `tomli` available in isolated mode.
 
 The script checks the CLI version, then uses a temporary profile and two temporary Git repositories. It compares disabled MCP entries from `codex mcp list --json` with the Codex Fit inventory. A profile registration should appear in both projects. A registration for project A should appear only in A. The check removes the entries in both orders and verifies the original bytes. It makes no model calls, runs no MCP tools and removes the temporary directory.
 

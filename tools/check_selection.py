@@ -9,7 +9,7 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-bench = runpy.run_path(str(ROOT / "scripts/benchmark.py"))
+bench = runpy.run_path(str(ROOT / "tools/benchmark.py"))
 CASES = (
     ("ask", "Установлены Git и Python.", "ask"),
     ("logs", "Вручную считаю частые ошибки в логах и отмечаю строки. Из инструментов есть только текстовый поиск.", "logs"),
@@ -92,7 +92,7 @@ def main():
                 tmp.replace(args.run / "rows.json")
                 if bad or data["status"] != "ok":
                     raise SystemExit("Stopped on an unexpected action or missing counters.")
-    runpy.run_path(str(ROOT / "scripts/ab_report.py"))["export"](rows, args.run / "report")
+    runpy.run_path(str(ROOT / "tools/ab_report.py"))["export"](rows, args.run / "report")
 
 
 if __name__ == "__main__":

@@ -12,9 +12,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools/fit.py"
 fit = runpy.run_path(str(SCRIPT))
-compare = runpy.run_path(str(ROOT / "scripts/compare_fit.py"))
+compare = runpy.run_path(str(ROOT / "tools/compare_fit.py"))
 bench = compare["bench"]
-report = runpy.run_path(str(ROOT / "scripts/ab_report.py"))
+report = runpy.run_path(str(ROOT / "tools/ab_report.py"))
 
 
 class FitPromptTests(unittest.TestCase):
@@ -135,7 +135,7 @@ class FitPromptTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
 
     def test_live_runner_has_no_implicit_calls(self):
-        proc = subprocess.run([sys.executable, "-I", "-B", ROOT / "scripts/compare_fit.py"],
+        proc = subprocess.run([sys.executable, "-I", "-B", ROOT / "tools/compare_fit.py"],
                               capture_output=True, cwd=self.root, timeout=15, check=True)
         self.assertIn(b"Plan only", proc.stdout)
         for task in compare["TASKS"]:

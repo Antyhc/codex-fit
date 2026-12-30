@@ -26,13 +26,13 @@
 
 ### Помогло ли описание?
 
-В начальном списке этой версии CLI [локальная проверка](../scripts/check_descriptions.py) показала имена без описаний. В выводе команд виден текст навыка в **2/6** случаев B и **3/6** C. В [12 дополнительных сессиях](examples/ab/descriptions.json) включили описания только для тестовых процессов. Получили **5/6 и 6/6**, суммарно 294 204 и 327 685 токенов. При обратном порядке разница в расходе поменяла знак. Данных мало, преимущества новой формулировки не доказаны.
+В начальном списке этой версии CLI [локальная проверка](../tools/check_descriptions.py) показала имена без описаний. В выводе команд виден текст навыка в **2/6** случаев B и **3/6** C. В [12 дополнительных сессиях](examples/ab/descriptions.json) включили описания только для тестовых процессов. Получили **5/6 и 6/6**, суммарно 294 204 и 327 685 токенов. При обратном порядке разница в расходе поменяла знак. Данных мало, преимущества новой формулировки не доказаны.
 
 Считаем чтение подтверждённым, если успешная команда показала имя, заголовок и первый шаг. Другой способ чтения можно пропустить. Даже видимый текст не гарантирует выполнения инструкции. Первые 24 и последующие 12 сессий шли раздельно, кеш не сбрасывали.
 
 **Учёт.** Ввод плюс вывод из `turn.completed.usage`, без повторного сложения кеша и рассуждений. Всего за 36 запусков **1 648 689** токенов, из них **1 371 971** кешированного ввода. Это счётчики CLI. По ним нельзя вычислить стоимость подписки. [56 запусков v1.7](benchmark.md) относятся к другим задачам.
 
-[Как повторить](#repeat) · [Эталонные данные](../scripts/large_fixtures.py) · [Сценарий](../scripts/compare_large.py)
+[Как повторить](#repeat) · [Эталонные данные](../tools/large_fixtures.py) · [Сценарий](../tools/compare_large.py)
 
 <a id="english"></a>
 # Should you run a helper inside Codex?
@@ -62,7 +62,7 @@ Two trials per task in opposite orders. Totals across pairs, with positive chang
 
 ### Did descriptions help?
 
-A [local check](../scripts/check_descriptions.py) showed names without descriptions in this CLI's initial list. Commands revealed skill text in **2/6** B runs and **3/6** C runs. In [12 additional sessions](examples/ab/descriptions.json) we enabled descriptions for the test processes only. We observed **5/6 and 6/6**, with 294,204 and 327,685 tokens respectively. The direction of the token difference changed with order. The sample is too small to establish a benefit.
+A [local check](../tools/check_descriptions.py) showed names without descriptions in this CLI's initial list. Commands revealed skill text in **2/6** B runs and **3/6** C runs. In [12 additional sessions](examples/ab/descriptions.json) we enabled descriptions for the test processes only. We observed **5/6 and 6/6**, with 294,204 and 327,685 tokens respectively. The direction of the token difference changed with order. The sample is too small to establish a benefit.
 
 We look for the skill name, heading and first step in successful command output. Other reads can go undetected. Reading a skill does not establish compliance. The 24 and 12 sessions ran in separate batches without clearing caches.
 
@@ -74,8 +74,8 @@ We look for the skill name, heading and first step in successful command output.
 **Без модели · No model calls.** В распакованной копии выполните нужную строку. Run one command from the extracted repository. Windows PowerShell · use `py -3` in place of `python3`.
 
 ```sh
-python3 -I -B scripts/large_report.py docs/examples/ab/large.json
-python3 -I -B scripts/large_report.py docs/examples/ab/descriptions.json --descriptions
+python3 -I -B tools/large_report.py docs/examples/ab/large.json
+python3 -I -B tools/large_report.py docs/examples/ab/descriptions.json --descriptions
 python3 -I -B docs/examples/measure_helpers.py logs
 python3 -I -B docs/examples/measure_helpers.py search
 python3 -I -B docs/examples/measure_helpers.py precommit
@@ -88,16 +88,16 @@ One direct Linux run per helper produced 180, 148 and 176 JSON bytes in 3,144, 1
 **Проверка видимости без модели · Inspect the initial list without model calls.** Requires a compatible Codex CLI. Параметр `features.omit_skill_descriptions=false` действует только в тестовом процессе.
 
 ```sh
-python3 -I -B scripts/check_descriptions.py --check
+python3 -I -B tools/check_descriptions.py --check
 ```
 
 **Только для повторного эксперимента.** Нужны Python 3.11+, Git, совместимый Codex CLI с входом через ChatGPT, чистый тестовый профиль и распакованная [версия 1.7](https://github.com/Antyhc/codex-fit/archive/347dae4097b3da157785a341b41cf7368b3bad54.zip) в соседней папке `codex-fit-1.7`. Проверьте код. Уберите `--run` и имя папки для просмотра плана. С этим флагом строки расходуют лимит на 24 и 12 сессий соответственно.
 
-**Optional live runs use your Codex quota.** Review [the runner](../scripts/compare_large.py) and [fixtures](../scripts/large_fixtures.py) first. Use Python 3.11+, Git, a compatible CLI with ChatGPT login, a clean test profile and the extracted 1.7 archive above in `../codex-fit-1.7`. Without `--run FOLDER` each command shows only a plan. With it, expect 24 and 12 sessions respectively. Each requires a new output folder.
+**Optional live runs use your Codex quota.** Review [the runner](../tools/compare_large.py) and [fixtures](../tools/large_fixtures.py) first. Use Python 3.11+, Git, a compatible CLI with ChatGPT login, a clean test profile and the extracted 1.7 archive above in `../codex-fit-1.7`. Without `--run FOLDER` each command shows only a plan. With it, expect 24 and 12 sessions respectively. Each requires a new output folder.
 
 ```sh
-python3 -I -B scripts/compare_large.py --before ../codex-fit-1.7 --task logs --task search --task precommit --repeats 2 --run fit-ab-large
-python3 -I -B scripts/compare_large.py --before ../codex-fit-1.7 --task logs --task search --task precommit --repeats 2 --descriptions --run fit-ab-visible
+python3 -I -B tools/compare_large.py --before ../codex-fit-1.7 --task logs --task search --task precommit --repeats 2 --run fit-ab-large
+python3 -I -B tools/compare_large.py --before ../codex-fit-1.7 --task logs --task search --task precommit --repeats 2 --descriptions --run fit-ab-visible
 ```
 
 Временные сессии запускаются с `--ignore-user-config`, `--ephemeral` и `-s read-only`. В Windows берётся текущий режим песочницы. В каждой новой папке остаётся `rows.json`. Для пересчёта подставьте его в первую или вторую команду выше.

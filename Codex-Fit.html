@@ -1249,20 +1249,20 @@ ID        1, 5000, 10000</pre></section>
   <summary data-en="Check for skill updates without changing files">Проверить обновления навыков без установки</summary>
   <p data-en="Open a terminal in a freshly downloaded Codex Fit folder. This compares skills in your profile with that copy. No network or Codex session is needed.">Откройте терминал в папке свежей копии Codex Fit. Команда сравнит навыки в профиле с файлами этой копии. Интернет и запуск Codex не нужны.</p>
   <h3>Windows · PowerShell</h3>
-  <code data-en="py -3 -I -B scripts/recipes.py updates --lang en --global">py -3 -I -B scripts/recipes.py updates --lang ru --global</code>
+  <code data-en="py -3 -I -B tools/recipes.py updates --lang en --global">py -3 -I -B tools/recipes.py updates --lang ru --global</code>
   <h3>Linux · macOS · WSL</h3>
-  <code data-en="python3 -I -B scripts/recipes.py updates --lang en --global">python3 -I -B scripts/recipes.py updates --lang ru --global</code>
+  <code data-en="python3 -I -B tools/recipes.py updates --lang en --global">python3 -I -B tools/recipes.py updates --lang ru --global</code>
   <p data-en="For one project replace --global with --project and the quoted path. Add --diff logs to review log analysis. Keep locally edited copies and verify any missing receipts before updating.">Для проекта замените --global на --project и путь в кавычках. Добавьте --diff logs для просмотра отличий в разборе логов. Сохраните местные правки. Если записи об установке нет, сначала сверьте исходный хеш.</p>
  </details>
  <div id="snapEntry">
   <details class="instructions">
    <summary data-en="How to take a snapshot">Как сделать снимок</summary>
    <a class="zipLink" href="https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" data-en="Download the scripts from GitHub · ZIP">Скачать скрипты с GitHub · ZIP</a>
-   <p data-en="For your own snapshots, download and extract the Codex Fit ZIP from GitHub. Open a terminal in the folder containing scripts/snapshot.py. Use Python 3.11+ for MCP checks. Only include --check-version if you trust the installed Codex CLI. It runs codex --version.">Для своих снимков скачайте и распакуйте ZIP проекта Codex Fit с GitHub. Откройте терминал в папке, где лежит scripts/snapshot.py. Для проверки MCP подойдёт Python 3.11+. Параметр --check-version запускает codex --version. Уберите его, если не доверяете установленному CLI.</p>
+   <p data-en="For your own snapshots, download and extract the Codex Fit ZIP from GitHub. Open a terminal in the folder containing tools/snapshot.py. Use Python 3.11+ for MCP checks. Only include --check-version if you trust the installed Codex CLI. It runs codex --version.">Для своих снимков скачайте и распакуйте ZIP проекта Codex Fit с GitHub. Откройте терминал в папке, где лежит tools/snapshot.py. Для проверки MCP подойдёт Python 3.11+. Параметр --check-version запускает codex --version. Уберите его, если не доверяете установленному CLI.</p>
    <h3 data-en="Windows · PowerShell">Windows · PowerShell</h3>
-   <code>py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version</code>
+   <code>py -3 -I -B tools/snapshot.py "$HOME/before.local.json" --check-version</code>
    <h3>Linux · macOS · WSL</h3>
-   <code>python3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version</code>
+   <code>python3 -I -B tools/snapshot.py "$HOME/before.local.json" --check-version</code>
    <p data-en="After the update, run the same command with after.local.json. To check a single project, replace --check-version in both commands with --project and the quoted project folder. Use the same environment each time.">После обновления повторите команду с именем after.local.json. Для одного проекта в обеих командах замените --check-version на --project и путь к папке проекта в кавычках. Оба раза используйте одну среду.</p>
    <p data-en="Keep snapshots private. They contain file and location fingerprints. If you have no earlier snapshot, save one now for next time.">Снимки содержат контрольные суммы файлов и отпечаток папки. Не пересылайте их. Если старого снимка нет, сохраните первый сейчас для следующего сравнения.</p>
   </details>
@@ -2497,7 +2497,7 @@ const maintenancePage = (() => {
  const limits={Before:65536,After:65536,Record:16384,Prefs:1024};
  const errors={
   size:['Слишком большой файл. Выберите файл нужного типа.','File too large. Check the file type.'],
-  snapshot:['Нужен снимок *.local.json, созданный scripts/snapshot.py.','Choose a *.local.json snapshot created by scripts/snapshot.py.'],
+  snapshot:['Нужен снимок *.local.json, созданный tools/snapshot.py.','Choose a *.local.json snapshot created by tools/snapshot.py.'],
   scope:['Профиль и проект сравниваются отдельно. Выберите два снимка одной области.','Compare two snapshots of the same scope. A profile and a project are separate.'],
   location:['Папки или системы различаются. Проверьте профиль, проект и среду Windows или WSL.','Different folders or systems. Check your profile, project and Windows or WSL environment.'],
   order:['Первый снимок новее второго. Поменяйте файлы местами.','The first snapshot is newer. Swap the files.'],
@@ -3109,7 +3109,7 @@ if(entry)lang=entry[1];
 let activePage=entry&&entry[2]?destinations[entry[2]]:'welcomePage';
 function helperPlan(){
  const task=el('helperTask').value||'logs';
- const plan=' -I -B scripts/recipes.py plan --lang '+lang+' --global --with-tools '+task;
+ const plan=' -I -B tools/recipes.py plan --lang '+lang+' --global --with-tools '+task;
  el('helperWin').textContent='py -3'+plan;
  el('helperPosix').textContent='python3'+plan;
  el('helperExample').textContent='tools/'+task+'.py · '+(task==='logs'?

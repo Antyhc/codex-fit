@@ -39,7 +39,7 @@ function read(file, withStats) {
 
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === "--help") {
-  console.log("node scripts/compare.cjs A B [--mcp server/tool]\nnode scripts/compare.cjs --demo");
+  console.log("node tools/compare.cjs A B [--mcp server/tool]\nnode tools/compare.cjs --demo");
 } else {
   try {
     const pos = args.indexOf("--output-stats");

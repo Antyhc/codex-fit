@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-BENCH = runpy.run_path(str(ROOT / "scripts" / "benchmark.py"))
+BENCH = runpy.run_path(str(ROOT / "tools" / "benchmark.py"))
 git = BENCH["git"]
 PRIVATE = "private-fixture-marker"
 

@@ -29,7 +29,7 @@
 В скачанной копии проекта тот же список можно получить без сети и без обращения к модели.
 
 ```sh
-python3 -I -B scripts/recipes.py catalog --lang ru --profile game-development
+python3 -I -B tools/recipes.py catalog --lang ru --profile game-development
 ```
 
 В Windows вместо `python3` можно использовать `py -3`. Флаг `--profile` доступен только для `catalog`. Он не устанавливает навыки и не меняет настройки. Для разовой задачи можно вставить нужный рецепт в чат, для установки выберите ID в [плане](#terminal).
@@ -118,10 +118,10 @@ Codex может подобрать навык сам. Начиная с вер�
 **Сохранить вместе с навыком.** Из папки Codex Fit запросите план. С флагом `--with-tools` можно выбрать только `logs`, `search` и `precommit` вместе или по отдельности. В Windows замените `python3` на `py -3`. Для одного проекта замените `--global` на `--project "/path/to/project"`.
 
 ```sh
-python3 -I -B scripts/recipes.py plan --lang ru --global --with-tools logs
+python3 -I -B tools/recipes.py plan --lang ru --global --with-tools logs
 ```
 
-Сверьте источник, пути и SHA-256. Если согласны, выполните `python3 -I -B scripts/recipes.py enable --lang ru --global --with-tools logs`. Скрипт появится по пути `~/.agents/skills/codex-fit-analyze-logs/summary.py` рядом с `SKILL.md`. Установщик его не запускает. Для существующей папки сначала [сравните версии](#updates).
+Сверьте источник, пути и SHA-256. Если согласны, выполните `python3 -I -B tools/recipes.py enable --lang ru --global --with-tools logs`. Скрипт появится по пути `~/.agents/skills/codex-fit-analyze-logs/summary.py` рядом с `SKILL.md`. Установщик его не запускает. Для существующей папки сначала [сравните версии](#updates).
 
 <a id="terminal"></a>
 ## Через терминал
@@ -131,17 +131,17 @@ python3 -I -B scripts/recipes.py plan --lang ru --global --with-tools logs
 Команда `catalog` показывает, когда подходит каждый рецепт и когда его пропустить. Она работает без сети и не меняет профиль.
 
 ```sh
-python3 -I -B scripts/recipes.py catalog --lang ru
+python3 -I -B tools/recipes.py catalog --lang ru
 ```
 
 Выберите область и выполните `plan`. Команда ничего не записывает. Скрипт покажет, что вернёт каждый навык, приведёт пример запроса и укажет пути к новым и уже существующим файлам. Для новых файлов он добавит команды установки и отмены.
 
-Вместо `logs` перечислите нужные ID через пробел без повторов. Можно указать все 33. Например, чтобы посмотреть план для Game Development, используйте `python3 -I -B scripts/recipes.py plan --lang ru --global task tune replay audit`.
+Вместо `logs` перечислите нужные ID через пробел без повторов. Можно указать все 33. Например, чтобы посмотреть план для Game Development, используйте `python3 -I -B tools/recipes.py plan --lang ru --global task tune replay audit`.
 
 ### Все проекты
 
 ```sh
-python3 -I -B scripts/recipes.py plan --lang ru --global logs
+python3 -I -B tools/recipes.py plan --lang ru --global logs
 ```
 
 <details>
@@ -150,13 +150,13 @@ python3 -I -B scripts/recipes.py plan --lang ru --global logs
 Сохранить после проверки плана
 
 ```sh
-python3 -I -B scripts/recipes.py enable --lang ru --global logs
+python3 -I -B tools/recipes.py enable --lang ru --global logs
 ```
 
 Отменить, только если хотите удалить этот навык
 
 ```sh
-python3 -I -B scripts/recipes.py undo --lang ru --global logs
+python3 -I -B tools/recipes.py undo --lang ru --global logs
 ```
 
 </details>
@@ -166,7 +166,7 @@ python3 -I -B scripts/recipes.py undo --lang ru --global logs
 Замените `"/path/to/project"` на абсолютный путь к корневой папке проекта во всех командах.
 
 ```sh
-python3 -I -B scripts/recipes.py plan --lang ru --project "/path/to/project" logs
+python3 -I -B tools/recipes.py plan --lang ru --project "/path/to/project" logs
 ```
 
 <details>
@@ -175,13 +175,13 @@ python3 -I -B scripts/recipes.py plan --lang ru --project "/path/to/project" log
 Сохранить после проверки плана
 
 ```sh
-python3 -I -B scripts/recipes.py enable --lang ru --project "/path/to/project" logs
+python3 -I -B tools/recipes.py enable --lang ru --project "/path/to/project" logs
 ```
 
 Отменить, только если хотите удалить этот навык
 
 ```sh
-python3 -I -B scripts/recipes.py undo --lang ru --project "/path/to/project" logs
+python3 -I -B tools/recipes.py undo --lang ru --project "/path/to/project" logs
 ```
 
 </details>
@@ -189,6 +189,21 @@ python3 -I -B scripts/recipes.py undo --lang ru --project "/path/to/project" log
 `enable` создаст новый `SKILL.md` и запись `.codex-fit.json` рядом. При совпадении скрипт пропустит существующую копию, при конфликте остановится.
 
 **Для отмены используйте команду из вывода `enable`.** В неё войдут только новые копии. `undo` проверит запись и целостность файлов. Для проекта подставьте тот же путь.
+
+<a id="legacy-commands"></a>
+### Старые команды из v2.4.1
+
+В сохранённых командах замените `scripts/` на `tools/`. Например, `python3 -I -B scripts/recipes.py` теперь запускается как `python3 -I -B tools/recipes.py` с теми же аргументами. Команды, которые уже начинались с `tools/`, работают как раньше.
+
+Чтобы оставить старые команды без изменений, один раз выполните эту команду в каждой новой копии репозитория.
+
+```sh
+python3 -I -B tools/sync_prompts.py --legacy-commands enable
+```
+
+Команда создаёт в локальной папке `scripts/` только файлы запуска Python и Node.js и их `.gitignore`. Профиль Codex и установленные навыки останутся без изменений. Для отмены замените `enable` на `undo`. Если в папке есть посторонние или изменённые файлы, команда остановится. Не распаковывайте новый ZIP поверх старой версии.
+
+Ссылки на английские файлы `recipes/<id>.en.md` замените ссылками из [каталога](../recipes/README.md). Например, для `logs` используйте [SKILL.md](../skills/codex-fit-analyze-logs/SKILL.md). Русские файлы и пути установки остались прежними.
 
 <a id="installers"></a>
 ## Установка через `npx skills` и `$skill-installer`
@@ -245,13 +260,13 @@ $skill-installer install https://github.com/Antyhc/codex-fit/tree/main/skills/co
 **Все проекты**
 
 ```sh
-python3 -I -B scripts/recipes.py updates --lang ru --global
+python3 -I -B tools/recipes.py updates --lang ru --global
 ```
 
 **Один проект** · Подставьте его путь.
 
 ```sh
-python3 -I -B scripts/recipes.py updates --lang ru --project "/path/to/project"
+python3 -I -B tools/recipes.py updates --lang ru --project "/path/to/project"
 ```
 
 | Результат | Что делать |
@@ -264,7 +279,7 @@ python3 -I -B scripts/recipes.py updates --lang ru --project "/path/to/project"
 **Пример просмотра** · В строках с `-` показано прежнее содержимое, с `+` — предлагаемое. Просмотр не устанавливает обновление.
 
 ```sh
-python3 -I -B scripts/recipes.py updates --lang ru --global --diff logs
+python3 -I -B tools/recipes.py updates --lang ru --global --diff logs
 ```
 
 Проверка ищет только известные навыки в `.agents/skills/` выбранной области. Язык копий с записью `.codex-fit.json` определяется автоматически. Копии `$skill-installer` из `$CODEX_HOME/skills/` сверяйте отдельно.
@@ -298,4 +313,4 @@ ERROR E_IO
 
 **Windows.** Проверьте процедуру в новом чате по примеру выше. Автоматический тест каталога выполняется в [одноразовой машине GitHub](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml). На личном ПК тест выдаёт `windows_requires_disposable_runner`, чтобы не затронуть ваш профиль. Это ограничение касается только теста.
 
-**Linux и macOS.** Для проверки самого Codex Fit запустите `python3 -I -B scripts/check_recipes.py` с Git и Codex CLI. Результат `"discovery": "passed"` означает, что клиент увидел нужные процедуры в двух временных проектах и перестал видеть их после отмены. Тест не использует ваш профиль и не вызывает модель.
+**Linux и macOS.** Для проверки самого Codex Fit запустите `python3 -I -B tools/check_recipes.py` с Git и Codex CLI. Результат `"discovery": "passed"` означает, что клиент увидел нужные процедуры в двух временных проектах и перестал видеть их после отмены. Тест не использует ваш профиль и не вызывает модель.

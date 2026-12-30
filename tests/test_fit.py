@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import profile, sync_prompts
+from tools import profile, sync_prompts
 from docs.examples import log_demo
 
 
@@ -75,7 +75,7 @@ class FitTests(unittest.TestCase):
 
     def test_summary_is_anonymous(self):
         (self.root / "private-name-9001.py").write_text("private-contents-9002")
-        out = subprocess.check_output([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), str(self.root)])
+        out = subprocess.check_output([sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"), str(self.root)])
         self.assertEqual(json.loads(out)["signals"], {"python": 1})
         self.assertEqual(json.loads(out)["scope"], "project")
         self.assertTrue(json.loads(out)["project_scanned"])
@@ -87,7 +87,7 @@ class FitTests(unittest.TestCase):
         for args in ([], ["--global"]):
             with self.subTest(args=args):
                 result = subprocess.check_output(
-                    [sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), *args],
+                    [sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"), *args],
                     cwd=self.root)
                 data = json.loads(result)
                 self.assertEqual(data["scope"], "global")
@@ -104,7 +104,7 @@ class FitTests(unittest.TestCase):
 
     def test_global_with_directory_rejected(self):
         result = subprocess.run(
-            [sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"),
+            [sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"),
              "--global", str(self.root)], capture_output=True)
         self.assertEqual(result.returncode, 2)
         self.assertFalse(result.stdout)
@@ -176,7 +176,7 @@ class FitTests(unittest.TestCase):
 
     def test_usage_engine_is_in_sync(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
-        engine = (ROOT / "scripts/usage.cjs").read_text(encoding="utf-8")
+        engine = (ROOT / "tools/usage.cjs").read_text(encoding="utf-8")
         self.assertIn(engine, page)
         self.assertEqual(sync_prompts.render(page.replace(engine, "stale\n")), page)
         self.assertIn('id="goUsage"', page)
@@ -242,7 +242,7 @@ class FitTests(unittest.TestCase):
 
     def test_portable_and_private_formats_are_separate(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
-        engine = (ROOT / "scripts/maintenance.cjs").read_text(encoding="utf-8")
+        engine = (ROOT / "tools/maintenance.cjs").read_text(encoding="utf-8")
         self.assertIn(engine, page)
         self.assertEqual(sync_prompts.render(page.replace(engine, "stale\n")), page)
         for key in ("goSettings", "goShare", "fileBefore", "fileAfter", "filePrefs", "prefOut"):
@@ -251,7 +251,7 @@ class FitTests(unittest.TestCase):
 
     def test_site_contains_only_exact_builder_and_never_overwrites(self):
         folder = self.root / "sample"
-        args = [sys.executable, "-I", "-B", ROOT / "scripts/build_site.py", folder]
+        args = [sys.executable, "-I", "-B", ROOT / "tools/build_site.py", folder]
         subprocess.run(args, cwd=self.root, capture_output=True, check=True)
         page = folder / "index.html"
         self.assertEqual(list(folder.iterdir()), [page])

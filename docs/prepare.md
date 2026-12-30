@@ -52,7 +52,7 @@ C3 2 1209,1000000
 <a id="measure"></a>
 ## Размер текста и расход сессии
 
-На [тестовых данных 1.8](../scripts/large_fixtures.py) измерили исходный текст и готовый запрос целиком с инструкциями и обозначениями. Windows, Python 3.13.10, tiktoken 0.12.0, `o200k_base`, 29 декабря 2026 года.
+На [тестовых данных 1.8](../tools/large_fixtures.py) измерили исходный текст и готовый запрос целиком с инструкциями и обозначениями. Windows, Python 3.13.10, tiktoken 0.12.0, `o200k_base`, 29 декабря 2026 года.
 
 | Текст | До, токены | Запрос RU | Запрос EN | Байт до / RU / EN |
 |---|---:|---:|---:|---:|
@@ -111,7 +111,7 @@ Check the originals when results are incomplete. Search and Git require a regula
 
 ## Text size and session usage
 
-We counted the original text and the entire prepared prompt, including instructions and aliases. [1.8 fixtures](../scripts/large_fixtures.py), Windows, Python 3.13.10, tiktoken 0.12.0, `o200k_base`, December 29, 2026.
+We counted the original text and the entire prepared prompt, including instructions and aliases. [1.8 fixtures](../tools/large_fixtures.py), Windows, Python 3.13.10, tiktoken 0.12.0, `o200k_base`, December 29, 2026.
 
 | Input | Raw tokens | EN prompt | RU prompt | Bytes raw / EN / RU |
 |---|---:|---:|---:|---:|
@@ -127,9 +127,9 @@ The baseline is the complete log, `git grep -n -F` output, or combined `git stat
 From the checkout, verify both languages against fixtures and check project integrity. The first command needs no tokenizer. The second requires tiktoken and may download its vocabulary on first use. Cache `o200k_base` in advance for offline use.
 
 ```sh
-python3 -I -B scripts/compare_prepared.py --measure
-python3 -I -B scripts/compare_prepared.py --measure --tokens
-python3 -I -B scripts/compare_prepared.py
+python3 -I -B tools/compare_prepared.py --measure
+python3 -I -B tools/compare_prepared.py --measure --tokens
+python3 -I -B tools/compare_prepared.py
 ```
 
 The last command shows a plan. For live sessions, A investigates the files. B receives prepared facts. Both answer the same graded question in JSON. B must run zero commands. Each pair uses matching inputs, model and settings. The second repeat reverses the order. The report includes preparation time for B, command counts, quality, input, cache and output. Check failed and excluded runs before interpreting any differences.
@@ -139,6 +139,6 @@ The last command shows a plan. For live sessions, A investigates the files. B re
 **Opt in only. The next block starts 12 sessions and uses Codex quota.** Use a clean test profile with ChatGPT login and two new output directories. On Windows use Python 3.11+.
 
 ```sh
-python3 -I -B scripts/compare_prepared.py --run fit-ab-prepared
-python3 -I -B scripts/ab_report.py fit-ab-prepared/rows.json fit-ab-prepared-report
+python3 -I -B tools/compare_prepared.py --run fit-ab-prepared
+python3 -I -B tools/ab_report.py fit-ab-prepared/rows.json fit-ab-prepared-report
 ```

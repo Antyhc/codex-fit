@@ -32,7 +32,7 @@ jobs:
           node-version: "24"
           package-manager-cache: false
       - name: Check embedded sources
-        run: python -I -B scripts/sync_prompts.py --check
+        run: python -I -B tools/sync_prompts.py --check
       - name: Check scripts and synthetic profiles
         run: python -B -m unittest discover -s tests -v
       - name: Check token accounting and preference files
@@ -54,7 +54,7 @@ jobs:
           cli="$(mktemp -d)"
           npm install --prefix "$cli" --ignore-scripts --no-audit --no-fund --no-package-lock @openai/codex@0.172.0
           export PATH="$cli/node_modules/.bin:$PATH"
-          python -I -B scripts/check_scope.py --check-input > "$cli/result.json" || {
+          python -I -B tools/check_scope.py --check-input > "$cli/result.json" || {
             code=$?
             cat "$cli/result.json"
             if [[ "$code" != 2 ]] || ! grep -q '"scope": "passed"' "$cli/result.json"; then
@@ -74,5 +74,5 @@ jobs:
           if [[ "$RUNNER_OS" == Windows && "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
             options+=(--hosted-windows)
           fi
-          python -I -B scripts/check_recipes.py "${options[@]}" | tee "$FIT_CLI_DIR/recipes.json"
+          python -I -B tools/check_recipes.py "${options[@]}" | tee "$FIT_CLI_DIR/recipes.json"
           cat "$FIT_CLI_DIR/recipes.json" >> "$GITHUB_STEP_SUMMARY"

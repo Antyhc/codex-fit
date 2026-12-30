@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-bench = runpy.run_path(str(ROOT / "scripts/benchmark.py"))
+bench = runpy.run_path(str(ROOT / "tools/benchmark.py"))
 
 
 def probe(cli, task, env):

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "recipes.py"
+SCRIPT = ROOT / "tools" / "recipes.py"
 LOGS = Path(".agents/skills/codex-fit-analyze-logs")
 FORM = Path(".agents/skills/codex-fit-test-form")
 
@@ -43,8 +43,8 @@ class RecipeCommands(unittest.TestCase):
         self.assertEqual(list(self.home.iterdir()), [])
         self.call("enable", "logs", "search", "form")
         self.call("enable", "logs", lang="en", project=True)
-        for root, name in [(self.home, "logs.md"), (self.project, "logs.en.md")]:
-            self.assertEqual((root / LOGS / "SKILL.md").read_bytes(), (ROOT / "recipes" / name).read_bytes())
+        for root, name in [(self.home, "recipes/logs.md"), (self.project, "skills/codex-fit-analyze-logs/SKILL.md")]:
+            self.assertEqual((root / LOGS / "SKILL.md").read_bytes(), (ROOT / name).read_bytes())
         stamp = self.home / LOGS / ".codex-fit.json"
         before = stamp.stat().st_mtime_ns
         self.call("enable", "logs")
@@ -120,7 +120,7 @@ class RecipeCommands(unittest.TestCase):
         folder = self.home / LOGS
         folder.mkdir(parents=True)
         skill = folder / "SKILL.md"
-        data = (ROOT / "recipes/logs.en.md").read_bytes()
+        data = (ROOT / "skills/codex-fit-analyze-logs/SKILL.md").read_bytes()
         skill.write_bytes(data)
         self.assertIn("logs (en) · Совпадает", self.call("updates"))
         previous = data + b"Old text.\x1b[31m\n"
@@ -217,9 +217,9 @@ class RecipeCommands(unittest.TestCase):
     def test_helper_update_compares_the_original_copy_without_executing_code(self):
         # A separate release copy lets us change helper bytes without touching the actual sources.
         root = self.root / "version"
-        for subdir in ("scripts", "recipes", "tools"):
+        for subdir in ("recipes", "tools"):
             (root / subdir).mkdir(parents=True)
-        script = root / "scripts/recipes.py"
+        script = root / "tools/recipes.py"
         shutil.copyfile(SCRIPT, script)
         shutil.copyfile(ROOT / "recipes/logs.md", root / "recipes/logs.md")
         source = root / "tools/logs.py"
@@ -287,6 +287,36 @@ class RecipeCommands(unittest.TestCase):
             self.assertTrue(original.exists())
             tool.unlink()
 
+    def test_english_source_must_be_present_valid_and_unlinked(self):
+        checkout = self.root / "new release"
+        script = checkout / "tools/recipes.py"
+        script.parent.mkdir(parents=True)
+        shutil.copyfile(SCRIPT, script)
+        source = checkout / "skills/codex-fit-analyze-logs/SKILL.md"
+        source.parent.mkdir(parents=True)
+        # A stale pre-2.5 copy must never mask a missing or untrusted source.
+        stale = checkout / "recipes/logs.en.md"
+        stale.parent.mkdir()
+        shutil.copyfile(ROOT / "skills/codex-fit-analyze-logs/SKILL.md", stale)
+        self.call("enable", "logs", lang="en", script=script, code=1)
+        source.hardlink_to(stale)
+        self.call("enable", "logs", lang="en", script=script, code=1)
+        source.unlink()
+        shutil.copyfile(ROOT / "skills/codex-fit-test-form/SKILL.md", source)
+        self.call("enable", "logs", lang="en", script=script, code=1)
+        self.assertEqual(list(self.home.iterdir()), [])
+        shutil.copyfile(stale, source)
+        self.call("enable", "logs", lang="en", script=script)
+        body = (self.home / LOGS / "SKILL.md").read_bytes()
+        source.write_bytes(body + b"\nNew release.\n")
+        self.assertIn("+New release.", self.call("updates", "--diff", "logs", lang="en", script=script))
+        self.assertEqual((self.home / LOGS / "SKILL.md").read_bytes(), body)
+        self.call("undo", "logs", lang="en", script=script)
+        self.call("enable", "logs", lang="en", script=script)
+        self.assertEqual((self.home / LOGS / "SKILL.md").read_bytes(), source.read_bytes())
+        self.call("undo", "logs", lang="en", script=script)
+        self.assertFalse((self.home / LOGS).exists())
+
     def test_no_traversal_through_links(self):
         try:
             (self.home / ".agents").symlink_to(self.project, target_is_directory=True)
@@ -305,7 +335,7 @@ class RecipeCommands(unittest.TestCase):
         self.assertIn("$codex-fit-debug-stacktrace", plan)
         self.assertIn(".codex-fit.json", plan)
         for action in ("enable", "undo"):
-            self.assertIn(f"scripts/recipes.py {action} --lang ru --global logs trace", plan)
+            self.assertIn(f"tools/recipes.py {action} --lang ru --global logs trace", plan)
         self.assertEqual(list(self.home.iterdir()), [])
         local = self.call("plan", "coverage", project=True, lang="en")
         self.assertIn("Will create · <project>/.agents/skills/codex-fit-check-test-coverage/SKILL.md", local)
@@ -379,7 +409,7 @@ class RecipeCommands(unittest.TestCase):
         self.assertEqual(len(names), 33)
         self.assertEqual(module["EXAMPLES"].keys(), names.keys())
         keys = list(names)
-        for lang, suffix, project in (("ru", ".md", False), ("en", ".en.md", True)):
+        for lang, project in (("ru", False), ("en", True)):
             base = (self.project if project else self.home) / ".agents/skills"
             with self.subTest(lang=lang):
                 options = dict(lang=lang, project=project)
@@ -398,7 +428,7 @@ class RecipeCommands(unittest.TestCase):
                     name = "codex-fit-" + names[key]
                     self.assertRegex(plan, rf"\${name} [^\r\n]+")
                     self.assertIn(f".agents/skills/{name}/SKILL.md", plan)
-                    source = ROOT / "recipes" / (key + suffix)
+                    source = ROOT / (f"recipes/{key}.md" if lang == "ru" else f"skills/{name}/SKILL.md")
                     self.assertEqual((base / name / "SKILL.md").read_bytes(), source.read_bytes())
                     self.assertEqual({p.name for p in (base / name).iterdir()}, {"SKILL.md", ".codex-fit.json"})
                 self.call("undo", *keys, **options)
@@ -409,8 +439,8 @@ class RecipeCommands(unittest.TestCase):
         names, metadata = script["NAMES"], script["metadata"]
         self.assertEqual(len(set(names.values())), len(names))
         for key, suffix in names.items():
-            for language in ("", ".en"):
-                raw = (ROOT / "recipes" / (key + language + ".md")).read_text(encoding="utf-8")
+            for path in (f"recipes/{key}.md", f"skills/codex-fit-{suffix}/SKILL.md"):
+                raw = (ROOT / path).read_text(encoding="utf-8")
                 name, description = metadata(key, raw)
                 self.assertEqual(name, "codex-fit-" + suffix)
                 self.assertTrue(description)

@@ -11,8 +11,8 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-bench = runpy.run_path(str(ROOT / "scripts/benchmark.py"))
-make = runpy.run_path(str(ROOT / "scripts/large_fixtures.py"))["make"]
+bench = runpy.run_path(str(ROOT / "tools/benchmark.py"))
+make = runpy.run_path(str(ROOT / "tools/large_fixtures.py"))["make"]
 TASKS = tuple(bench["TASKS"])
 ARGS = {"logs": ["app.jsonl"], "search": ["retry.limit", "src"], "precommit": []}
 REQUESTS = {
@@ -42,7 +42,11 @@ def schedule(tasks, repeats, descriptions=False):
 
 def materials(task, before):
     name, current = bench["skill_source"](task)
-    old = (before / "recipes" / (task + ".en.md")).read_bytes().replace(b"\r\n", b"\n")
+    # Historical baselines may predate the skills/ layout. Read data only.
+    source = before / "skills" / name / "SKILL.md"
+    if not source.exists():
+        source = before / "recipes" / (task + ".en.md")
+    old = source.read_bytes().replace(b"\r\n", b"\n")
     if not old.startswith(f"---\nname: {name}\ndescription: ".encode()) or b"\n---\n" not in old:
         raise ValueError("Check the baseline skill")
     # Change just the description in C. Only D gets the new body and executable.

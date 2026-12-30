@@ -15,7 +15,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 # Use the same CLI lookup and isolated environment as the MCP scope check, even with -I.
-scope = runpy.run_path(str(ROOT / "scripts/check_scope.py"))
+scope = runpy.run_path(str(ROOT / "tools/check_scope.py"))
 CheckError = scope["CheckError"]
 
 
@@ -111,8 +111,9 @@ def verify(root, report, hosted_windows=False):
     guard = "import sys,pathlib; sys.exit(not pathlib.Path.home().samefile(sys.argv[1]))"
     scope["invoke"]([*python, "-c", guard, str(home)], root, env, "home")
     # Exercise every registered recipe in each language, split across the three scopes.
-    script = ROOT / "scripts/recipes.py"
-    registered = list(runpy.run_path(str(script))["NAMES"])
+    script = ROOT / "tools/recipes.py"
+    installer = runpy.run_path(str(script))
+    registered = list(installer["NAMES"])
     targets = {home: registered[::3], a: registered[1::3], b: registered[2::3]}
 
     def run(action, lang):
@@ -125,13 +126,13 @@ def verify(root, report, hosted_windows=False):
 
     empty = {a: {}, b: {}}
     check(cli, projects, env, empty, report)
-    for lang, suffix in (("ru", ".md"), ("en", ".en.md")):
+    for lang in ("ru", "en"):
         run("enable", lang)
         report["stage"] = "verify_files_" + lang
         expected = {a: {}, b: {}}
         for target, keys in targets.items():
             for key in keys:
-                data = (ROOT / "recipes" / (key + suffix)).read_bytes()
+                data = (ROOT / installer["source_path"](key, lang)).read_bytes()
                 header = re.match(r"---\nname: (codex-fit-[a-z0-9-]+)\ndescription: ([^\n]+)\n---\n", data.decode())
                 if not header:
                     raise CheckError("header_mismatch")

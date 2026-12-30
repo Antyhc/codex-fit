@@ -4,7 +4,7 @@
 
 **[Посмотреть пример без скачивания](https://codex-fit.aheadiguana64.chatgpt.site/#ru-settings-demo)**. В вымышленном профиле изменились два файла. Запись подтверждает только правку `AGENTS.md`. Перед откатом нужно отдельно проверить `config.toml`. Модель не запускается.
 
-**Для своих снимков** [скачайте ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) и распакуйте его. Внутри есть скрипт `scripts/snapshot.py`. Страница сама не сканирует компьютер.
+**Для своих снимков** [скачайте ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) и распакуйте его. Внутри есть скрипт `tools/snapshot.py`. Страница сама не сканирует компьютер.
 
 | Файл | Для чего он нужен | Передавать коллеге? |
 |---|---|---|
@@ -22,19 +22,19 @@
 **Windows · PowerShell**
 
 ```powershell
-py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version
+py -3 -I -B tools/snapshot.py "$HOME/before.local.json" --check-version
 ```
 
 **Linux, macOS или WSL**
 
 ```sh
-python3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version
+python3 -I -B tools/snapshot.py "$HOME/before.local.json" --check-version
 ```
 
 **Для одного проекта** замените `--check-version` на `--project` и путь к его корневой папке. Например, на Windows команда для папки «Мой проект» выглядит так.
 
 ```powershell
-py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\Мой проект"
+py -3 -I -B tools/snapshot.py "$HOME/before.local.json" --project "C:\Work\Мой проект"
 ```
 
 Снимок появится в домашней папке. Для следующего снимка выберите новое имя с окончанием `.local.json`. Скрипт откажется перезаписывать файлы и сохранять результат внутри выбранной папки. Храните снимки в личном каталоге вне репозитория.
@@ -114,7 +114,7 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 
 **[Try an example without downloading anything](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings-demo)**. Two files changed in a fictional profile. Only `AGENTS.md` matches the record. Check `config.toml` separately before rolling back. No model calls are needed.
 
-**For your own snapshots**, [download the ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) and extract it to get `scripts/snapshot.py`. The page cannot scan your computer.
+**For your own snapshots**, [download the ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) and extract it to get `tools/snapshot.py`. The page cannot scan your computer.
 
 1. Open a terminal in the extracted folder. Run one of the commands below. Python 3.11+ reads MCP settings directly. Python 3.10 needs an existing `tomli` accessible in isolated mode for that check. Remove `--check-version` unless you trust the installed CLI. This flag runs `codex --version` in a temporary directory.
 2. After an update repeat the command with `after.local.json`. Use a new private file name outside the selected folder. Existing files are never overwritten.
@@ -126,20 +126,20 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 **Windows · PowerShell**
 
 ```powershell
-py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version
+py -3 -I -B tools/snapshot.py "$HOME/before.local.json" --check-version
 ```
 
 **Linux, macOS or WSL**
 
 ```sh
-python3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version
+python3 -I -B tools/snapshot.py "$HOME/before.local.json" --check-version
 ```
 
 For a single project replace `--check-version` with `--project "/path/to/project"` on both runs. To check a profile and a project, use two separate pairs of files.
 
 ![Two changed files. One matches both checksums in the record.](assets/maintenance-en.webp)
 
-Keep `*.local.json` private. Snapshots contain time, platform, optional CLI version, file and directory fingerprints, known command names and counts. Use `scripts/snapshot.py` for these files. The [profile report](english.md) is a separate format. The page accepts `codex-fit/snapshot/1` up to 64 KiB.
+Keep `*.local.json` private. Snapshots contain time, platform, optional CLI version, file and directory fingerprints, known command names and counts. Use `tools/snapshot.py` for these files. The [profile report](english.md) is a separate format. The page accepts `codex-fit/snapshot/1` up to 64 KiB.
 
 - The scan covers `AGENTS.override.md`, `AGENTS.md` and `config.toml` in a profile, or both rule files and `.codex/config.toml` at a project root, up to 1 MiB per file. A rules candidate on disk needs a fresh chat check. Nested directories, project trust and app behavior are outside the comparison.
 - MCP position numbers count all entries in the selected file’s `mcp_servers` table starting at 1. Only identical enabled definitions are grouped, ignoring the registration name and enabled flag. Review why each is used. No tool is disabled.

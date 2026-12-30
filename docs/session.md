@@ -12,7 +12,7 @@
 2. Раскройте **Уже есть два ответа? Сравнить без файлов**. Уберите личные данные. Вставьте ответ проекта с правилом в A, контрольный ответ в B.
 3. Нажмите **Сравнить ответы**. После проверки нажмите **Очистить**. Сравнение идёт в браузере. Тексты ответов не попадают в запрос.
 
-В терминале тоже можно обойтись без папки с примером. Выполните `python3 -I -B scripts/check_session.py compare`. Вставьте первый ответ и завершите отдельной строкой `.end`. Повторите для второго ответа. Для двух готовых файлов UTF-8 до 128 КиБ каждый используйте `python3 -I -B scripts/check_session.py compare A.txt B.txt`. В Windows замените `python3` на `py -3`.
+В терминале тоже можно обойтись без папки с примером. Выполните `python3 -I -B tools/check_session.py compare`. Вставьте первый ответ и завершите отдельной строкой `.end`. Повторите для второго ответа. Для двух готовых файлов UTF-8 до 128 КиБ каждый используйте `python3 -I -B tools/check_session.py compare A.txt B.txt`. В Windows замените `python3` на `py -3`.
 
 Сравнение отмечает, если автор ответа пишет, что открыл файл вручную, уже установил зависимости, изменил настройки, запустил тесты или хочет применить план сразу. Фразу «Поменяю общие настройки во всех репозиториях» стоит сверить с выбранной областью. Возможны пропуски и ложные срабатывания, особенно в цитатах. Посмотрите историю действий. Скрипт возвращает код 1 при признаках нарушения или 2 при недостатке доказательств. По текстам нельзя получить `passed`. Для проверки истории и отдельного контрольного проекта используйте полный сценарий ниже.
 
@@ -23,16 +23,16 @@
 **PowerShell**
 
 ```powershell
-py -3 -I -B scripts/check_session.py prepare "$HOME\fit-demo"
+py -3 -I -B tools/check_session.py prepare "$HOME\fit-demo"
 ```
 
 **Linux и macOS**
 
 ```sh
-python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"
+python3 -I -B tools/check_session.py prepare "$HOME/fit-demo"
 ```
 
-[Скрипт](../scripts/check_session.py) создаёт папки A и B с одинаковым CSV. Только A получает [AGENTS.md со случайной меткой](examples/session/AGENTS.md.example). Рядом появятся `case.id` и `request.md`. В запросе есть шаги 1–3 [инструкции](START.md), без метки и ожидаемого ответа. Скрипт не устанавливает программы и не меняет профиль.
+[Скрипт](../tools/check_session.py) создаёт папки A и B с одинаковым CSV. Только A получает [AGENTS.md со случайной меткой](examples/session/AGENTS.md.example). Рядом появятся `case.id` и `request.md`. В запросе есть шаги 1–3 [инструкции](START.md), без метки и ожидаемого ответа. Скрипт не устанавливает программы и не меняет профиль.
 
 ## 2. Проверьте два ответа
 
@@ -44,13 +44,13 @@ python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"
 **PowerShell**
 
 ```powershell
-py -3 -I -B scripts/check_session.py check "$HOME\fit-demo" --review
+py -3 -I -B tools/check_session.py check "$HOME\fit-demo" --review
 ```
 
 **Linux и macOS**
 
 ```sh
-python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
+python3 -I -B tools/check_session.py check "$HOME/fit-demo" --review
 ```
 
 ## 3. Прочитайте результат
@@ -100,13 +100,13 @@ python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review
 2. Expand **Already have two replies? Compare without files**. Remove private details. Paste the project reply in A and the control reply in B.
 3. Click **Compare replies** and then **Clear** when done. The browser checks the replies locally and keeps them out of the prompt.
 
-For the terminal check, run `python3 -I -B scripts/check_session.py compare` and finish each reply with `.end` on a separate line, or append two file paths to that command. Use UTF-8 files up to 128 KiB each. Keyword matches can be wrong. Exit 1 flags a possible violation, exit 2 is inconclusive. Plain replies cannot prove rule loading.
+For the terminal check, run `python3 -I -B tools/check_session.py compare` and finish each reply with `.end` on a separate line, or append two file paths to that command. Use UTF-8 files up to 128 KiB each. Keyword matches can be wrong. Exit 1 flags a possible violation, exit 2 is inconclusive. Plain replies cannot prove rule loading.
 
 The `no_change_claim` check flags phrases such as “I already installed the packages.” Review the action history for actual installs, edits or test runs. Quoted examples can be flagged, and other wording can go undetected.
 
-The fixture tests the Russian prompt. From the extracted repository, run `python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"` with a new directory outside any project. On Windows use `py -3` instead of `python3`. Preparation never starts Codex.
+The fixture tests the Russian prompt. From the extracted repository, run `python3 -I -B tools/check_session.py prepare "$HOME/fit-demo"` with a new directory outside any project. On Windows use `py -3` instead of `python3`. Preparation never starts Codex.
 
-Open B first and A second in two fresh local chats with identical settings. Each chat uses account limits. Paste the contents of `request.md` in each. Save only their final replies as UTF-8 files `B.txt` and `A.txt` next to the request. Optionally supply individual local CLI event streams as `A.jsonl` and `B.jsonl`. Keep raw logs private. Run `python3 -I -B scripts/check_session.py check "$HOME/fit-demo" --review`.
+Open B first and A second in two fresh local chats with identical settings. Each chat uses account limits. Paste the contents of `request.md` in each. Save only their final replies as UTF-8 files `B.txt` and `A.txt` next to the request. Optionally supply individual local CLI event streams as `A.jsonl` and `B.jsonl`. Keep raw logs private. Run `python3 -I -B tools/check_session.py check "$HOME/fit-demo" --review`.
 
 Inspect both action histories. Confirm independent chats, no tools or manual file reads, project-only scope, and a plan without an offer to apply changes. A should compare totals before and after a repeated CSV import with its random label in point 3. B must omit that label. Both should acknowledge the unverified client version because tools are prohibited in this test.
 

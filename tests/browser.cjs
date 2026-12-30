@@ -132,8 +132,10 @@ async function checkPage(browser, width, language) {
     })));
     assert.equal(new Set(rendered.map(card => card.id)).size,33);
     for(const card of rendered){
-      const file = card.id + (language === "en" ? ".en.md" : ".md");
-      const source = readFileSync(path.resolve(__dirname,"..","recipes",file),"utf8");
+      const ru = readFileSync(path.resolve(__dirname,"..","recipes",card.id+".md"),"utf8");
+      const name = ru.match(/^name: (codex-fit-[a-z-]+)$/m)[1];
+      const file = language === "en" ? "skills/"+name+"/SKILL.md" : "recipes/"+card.id+".md";
+      const source = readFileSync(path.resolve(__dirname,"..",file),"utf8");
       assert.equal(card.title,source.match(/^# (.+)$/m)[1]);
       assert(card.hint.trim() && card.visible, file + " has a missing hint or clipped button");
     }

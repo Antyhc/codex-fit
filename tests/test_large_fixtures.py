@@ -6,8 +6,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.benchmark import git, project
-from scripts.large_fixtures import make
+from tools.benchmark import git, project
+from tools.large_fixtures import make
 
 
 class LargeFixtureTests(unittest.TestCase):

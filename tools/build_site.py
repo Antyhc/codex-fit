@@ -13,7 +13,7 @@ def main():
     args = parser.parse_args()
     source = ROOT / "Codex-Fit.html"
     raw = source.read_bytes()
-    subprocess.run([sys.executable, "-I", "-B", ROOT / "scripts/sync_prompts.py", "--check"], check=True)
+    subprocess.run([sys.executable, "-I", "-B", ROOT / "tools/sync_prompts.py", "--check"], check=True)
     if source.read_bytes() != raw:
         parser.error("The builder changed during verification. Try again.")
     try:

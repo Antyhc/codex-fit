@@ -4,7 +4,7 @@
 
 [Сообщите об ошибке](https://github.com/Antyhc/codex-fit/issues/new?template=bug.yml) или [предложите идею](https://github.com/Antyhc/codex-fit/issues/new?template=idea.yml). Покажите на вымышленном примере, что вы сделали и какой результат ожидали. Оставьте ключи, частные пути, настройки и журналы у себя.
 
-- **Процедура.** Правьте обе версии вместе, например [logs.md](../recipes/logs.md) и [logs.en.md](../recipes/logs.en.md). До 25 строк на язык. Сохраните общее имя `name`, переведите `description`. Опишите задачу, действия и проверку результата. Покажите на примере «Плохо / Хорошо», что вернуть в чат и что исключить. Для нового навыка добавьте ID и суффикс имени в `NAMES` в [recipes.py](../scripts/recipes.py), затем обновите таблицы вызовов на [русском](../docs/recipes.md) и [английском](../docs/recipes.en.md).
+- **Процедура.** Правьте обе версии вместе, например [logs.md](../recipes/logs.md) и [SKILL.md](../skills/codex-fit-analyze-logs/SKILL.md). До 25 строк на язык. Сохраните общее имя `name`, переведите `description`. Опишите задачу, действия и проверку результата. Покажите на примере «Плохо / Хорошо», что вернуть в чат и что исключить. Для нового навыка добавьте ID и суффикс имени в `NAMES` в [recipes.py](../tools/recipes.py), затем обновите таблицы вызовов на [русском](../docs/recipes.md) и [английском](../docs/recipes.en.md).
 - **Текст и интерфейс.** Начните с [правил оформления](../docs/design.md). Покажите, на каком шаге человек терялся и что поможет ему продолжить.
 - **Новый инструмент.** Укажите источник, лицензию, ОС, стоимость, доступ к файлам и сети, область действия и способ отключения. Приведите случай, когда он лишний.
 - **Экономия токенов.** Приложите [сопоставимые замеры](../docs/usage.md). Время и размер текста укажите отдельно.
@@ -19,18 +19,18 @@
 
 ## Где править запросы
 
-- Стартовый запрос правьте в первом блоке `text` в [README.md](../README.md) и [README.ru.md](../README.ru.md). [Синхронизация](../scripts/sync_prompts.py) переносит обе версии в HTML.
+- Стартовый запрос правьте в первом блоке `text` в [README.md](../README.md) и [README.ru.md](../README.ru.md). [Синхронизация](../tools/sync_prompts.py) переносит обе версии в HTML.
 - Для ручного выбора правьте `BRIEF` в скрипте синхронизации, для отдельных файлов REPORT — `report_only`.
 - Для таблицы `catalog` в каждом рецепте укажите `**Когда** — …` и `**Пропустить** — …`, в английской версии `**When** — …` и `**Skip** — …`. На каждое условие отведите одну строку без символа `|`.
-- Синхронизация обновит [русский](../recipes/README.ru.md) и [английский](../recipes/README.md) каталоги и создаст английские копии `skills/<name>/SKILL.md` для [других установщиков](../docs/recipes.md#installers). Правьте исходники в `recipes/`.
+- Синхронизация обновит [русский](../recipes/README.ru.md) и [английский](../recipes/README.md) каталоги и офлайн-страницу. Русский исходник хранится в `recipes/<id>.md`, английский — в `skills/<name>/SKILL.md`. [Другие установщики](../docs/recipes.md#installers) используют этот же английский файл.
 
 ## Проверки перед отправкой
 
 Нужны Python 3.10+ и Node.js 20+. На Windows вместо `python3` можно написать `py -3`. Из корня репозитория запустите следующие команды.
 
 ```sh
-python3 -B scripts/sync_prompts.py
-python3 -B scripts/sync_prompts.py --check
+python3 -B tools/sync_prompts.py
+python3 -B tools/sync_prompts.py --check
 python3 -B -m unittest discover -s tests -v
 node tests/test_ui.cjs
 node --test tests/test_usage.cjs tests/test_maintenance.cjs
@@ -46,11 +46,11 @@ git diff --check
 3. **Расход токенов.** В [примере](../docs/usage.md) ожидаются −16,67% по всем задачам и +4,55% без четвёртой. Проверьте, что выгрузка не содержит исходных текстов и путей, а очистка сохраняет запрос.
 4. **Изменения.** Сверьте [контрольные суммы](../docs/examples/rollback/SHA256SUMS) с двумя снимками. Новая строка в тестовом файле должна сохраниться и вызвать предупреждение.
 5. **Поделиться.** Дважды импортируйте [один файл](../docs/examples/preferences.json). Оба запроса должны совпасть и просить только отчёт. Локальный выбор сохраняется. Текст «Моя задача» в файл не попадает. Лишнее поле вызывает ошибку.
-6. **Область процедур.** В Windows используйте результаты GitHub Actions для одноразовой машины. В Linux и macOS с Git и Codex CLI запустите `python3 -I -B scripts/check_recipes.py`. Ожидается `"discovery": "passed"` после проверки обоих языков и отмены в двух временных проектах. Проверка не вызывает модель. [Проверка поведения в чате](../docs/recipes.md) выполняется отдельно.
+6. **Область процедур.** В Windows используйте результаты GitHub Actions для одноразовой машины. В Linux и macOS с Git и Codex CLI запустите `python3 -I -B tools/check_recipes.py`. Ожидается `"discovery": "passed"` после проверки обоих языков и отмены в двух временных проектах. Проверка не вызывает модель. [Проверка поведения в чате](../docs/recipes.md) выполняется отдельно.
 
 ### Проверка CLI в GitHub Actions
 
-При отправке в `main` и ручном запуске workflow устанавливает CLI 0.172.0 во временную папку каждой машины и выполняет `python -I -B scripts/check_scope.py --check-input`. Отдельная проверка `scripts/check_recipes.py` запускается только при отправке в `main`. В pull request оба шага пропускаются.
+При отправке в `main` и ручном запуске workflow устанавливает CLI 0.172.0 во временную папку каждой машины и выполняет `python -I -B tools/check_scope.py --check-input`. Отдельная проверка `tools/check_recipes.py` запускается только при отправке в `main`. В pull request оба шага пропускаются.
 
 Читайте JSON в сводке. В [прогоне до изменений v1.1](https://github.com/Antyhc/codex-fit/actions/runs/52252247698) Windows, macOS и Linux дали одинаковый результат — `scope: passed`, `checks: 18`, `prompt_input: matched_both`. Если проверка области прошла, но проверка входа завершилась с кодом 2, workflow может закончиться успешно с предупреждением. В этом случае отметьте, что разделение правил не подтверждено.
 
@@ -65,16 +65,16 @@ git diff --check
 
 [Report a bug or suggest an idea](https://github.com/Antyhc/codex-fit/issues/new/choose). Show a small synthetic example and the expected outcome. Keep secrets, private paths, settings and logs private. For a tool, include its source, license, OS, cost, file and network access, scope, rollback and a case that should skip it. Back token savings with [matched runs](../docs/usage.md#english).
 
-**Recipes.** Edit the pair together, for example [logs.md](../recipes/logs.md) and [logs.en.md](../recipes/logs.en.md). Keep each file within 25 lines. Keep the same `name` and translate the `description`. Describe the task, steps and verification. Use a Bad / Good pair to show what to include in chat and what to omit. For a new skill, register its ID and name suffix in `NAMES` in [recipes.py](../scripts/recipes.py) and update the [English](../docs/recipes.en.md) and [Russian](../docs/recipes.md) invocation tables.
+**Recipes.** Edit the pair together, for example [logs.md](../recipes/logs.md) and [SKILL.md](../skills/codex-fit-analyze-logs/SKILL.md). Keep each file within 25 lines. Keep the same `name` and translate the `description`. Describe the task, steps and verification. Use a Bad / Good pair to show what to include in chat and what to omit. For a new skill, register its ID and name suffix in `NAMES` in [recipes.py](../tools/recipes.py) and update the [English](../docs/recipes.en.md) and [Russian](../docs/recipes.md) invocation tables.
 
 **If Codex changes**, check `codex --version` and local help against the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both START files together and keep them self-contained. For a prompt change, bump the version in both START titles and both main READMEs. Update the [history](../docs/CHANGELOG.md#english) and refresh both screenshots if the page changed.
 
 **Where to edit prompts**
 
-- Edit the first `text` block in [README.md](../README.md) and [README.ru.md](../README.ru.md). [Sync](../scripts/sync_prompts.py) copies both starter prompts to HTML.
+- Edit the first `text` block in [README.md](../README.md) and [README.ru.md](../README.ru.md). [Sync](../tools/sync_prompts.py) copies both starter prompts to HTML.
 - In the sync script, edit `BRIEF` for the manual picker and `report_only` for the standalone REPORT files.
 - For `catalog`, include `**When** — …` and `**Skip** — …` in each recipe, with `**Когда** — …` and `**Пропустить** — …` in Russian. Use one line per condition and omit the `|` character.
-- Sync regenerates the [English](../recipes/README.md) and [Russian](../recipes/README.ru.md) catalogs and English `skills/<name>/SKILL.md` copies for [other installers](../docs/recipes.en.md#installers). Edit the sources in `recipes/`.
+- Sync regenerates the [English](../recipes/README.md) and [Russian](../recipes/README.ru.md) catalogs and the offline page. Edit `recipes/<id>.md` in Russian and `skills/<name>/SKILL.md` in English. [Other installers](../docs/recipes.en.md#installers) read that same English file.
 
 **Run the command block above** with Python 3.10+ and Node.js 20+. On Windows you can use `py -3` for `python3`. Skip the first command for a read-only check. [GitHub Actions](workflows/verify.yml) covers Linux, Windows and macOS with Python 3.12 and Node.js 24. The UI test uses a mock browser. Linux also runs `node tests/browser.cjs` with Playwright and Chrome. To run locally, point `CHROME_PATH` at Chrome or Chromium if needed.
 
@@ -85,9 +85,9 @@ git diff --check
 3. Try the usage example. Expect −16.67% overall and +4.55% without task four. Check that the export omits raw text and paths. Clearing data should preserve the prompt.
 4. Compare [checksums](../docs/examples/rollback/SHA256SUMS) against two snapshots. A later edit should remain intact and trigger a warning.
 5. Import [the same choice](../docs/examples/preferences.json) twice. Confirm matching report-only prompts, unchanged local choices and rejection of unknown fields. Check that the file excludes free text from **My task**.
-6. On Windows, use the disposable VM results in GitHub Actions. On Linux and macOS with Git and Codex CLI, run `python3 -I -B scripts/check_recipes.py`. Look for `"discovery": "passed"` after testing both languages and undo in two temporary projects. This makes no model calls. Check [behavior in chat](../docs/recipes.en.md) separately.
+6. On Windows, use the disposable VM results in GitHub Actions. On Linux and macOS with Git and Codex CLI, run `python3 -I -B tools/check_recipes.py`. Look for `"discovery": "passed"` after testing both languages and undo in two temporary projects. This makes no model calls. Check [behavior in chat](../docs/recipes.en.md) separately.
 
-**CLI in GitHub Actions.** On pushes to `main` and manual runs, each runner installs CLI 0.172.0 in a temporary directory and runs `python -I -B scripts/check_scope.py --check-input`. Only pushes to `main` run `scripts/check_recipes.py` as an extra step. Pull requests skip both steps.
+**CLI in GitHub Actions.** On pushes to `main` and manual runs, each runner installs CLI 0.172.0 in a temporary directory and runs `python -I -B tools/check_scope.py --check-input`. Only pushes to `main` run `tools/check_recipes.py` as an extra step. Pull requests skip both steps.
 
 Read the JSON in the job summary. In the [run before the v1.1 changes](https://github.com/Antyhc/codex-fit/actions/runs/52252247698), Windows, macOS and Linux each reported `scope: passed`, `checks: 18` and `prompt_input: matched_both`. If scope passed but the input check returned exit 2, the workflow can succeed with a warning. Report the input check as inconclusive in that case.
 
@@ -97,7 +97,7 @@ Read the JSON in the job summary. In the [run before the v1.1 changes](https://g
 ## Страница для сайта · Static build
 
 ```sh
-python3 -I -B scripts/build_site.py fit-site
+python3 -I -B tools/build_site.py fit-site
 ```
 
 Команда создаёт новую папку с одним `index.html`. Если папка уже есть, выберите другое имя. Сравните файл с `Codex-Fit.html` побайтно. Проверьте одинаковые запросы из файла и через локальный веб-сервер. Для публикации достаточно одного `index.html`. Сама команда ничего не публикует. Снимки и записи отката храните отдельно.

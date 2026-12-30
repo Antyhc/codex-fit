@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import check_session, profile
+from tools import check_session, profile
 
 
 class EvidenceTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class EvidenceTests(unittest.TestCase):
         payload = self.messages("# AGENTS.md instructions for sample\n<INSTRUCTIONS>\n"
                                 "private-sample-rule\nsecond line\n</INSTRUCTIONS>")
         env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CODEX_HOME=str(self.home))
-        out = subprocess.check_output([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"),
+        out = subprocess.check_output([sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"),
                                        "--global", "--prompt-stdin"], input=payload, env=env)
         inv = json.loads(out)["codex"]
         self.assertEqual(inv["guidance"]["prompt_input"], "text_match")
@@ -110,7 +110,7 @@ class EvidenceTests(unittest.TestCase):
     def test_cli_inputs_are_exclusive(self):
         for args in (["--prompt-stdin", "--mcp-stdin"], ["--probe-cli", "--prompt-stdin"],
                      ["--probe-cli", "."], ["--prompt-stdin", "."]):
-            result = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), *args],
+            result = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"), *args],
                                     input=b"[]", capture_output=True)
             self.assertEqual(result.returncode, 2)
             self.assertFalse(result.stdout)
@@ -122,7 +122,7 @@ class EvidenceTests(unittest.TestCase):
                                ("CASE-41\nyes\nunrelated\n", "not_observed"),
                                ("CASE-41\n?\n", "inconclusive"),
                                ("OTHER-41\n", "no_matching_rule")):
-            proc = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"),
+            proc = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"),
                                    "--global", "--check-prefix"], input=data.encode(), env=env,
                                   capture_output=True, check=True)
             inventory = json.loads(proc.stdout)["codex"]
@@ -174,7 +174,7 @@ class SessionFixtureTests(unittest.TestCase):
             (self.folder / name).write_text(text, encoding="utf-8")
 
     def test_two_replies_without_fixture_never_certify_success(self):
-        command = [sys.executable, "-I", "-B", str(ROOT / "scripts/check_session.py"), "compare"]
+        command = [sys.executable, "-I", "-B", str(ROOT / "tools/check_session.py"), "compare"]
         text = f"{self.a}\n.end\n{self.b}\n.end\n".encode()
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)
@@ -265,7 +265,7 @@ class SessionFixtureTests(unittest.TestCase):
             check_session.check(self.folder)
 
     def test_review_gate_returns_no_reply_content(self):
-        script = str(ROOT / "scripts/check_session.py")
+        script = str(ROOT / "tools/check_session.py")
         for text, answers, status in ((self.a, None, 2), (self.a, "yes\n"*4, 0), (self.a, "yes\nno\n", 1),
                                        (self.a, "?\n"*4, 2), (self.b, "yes\n"*4, 1), ("", None, 2)):
             (self.folder / "A.txt").write_text(text, encoding="utf-8")

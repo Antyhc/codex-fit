@@ -12,7 +12,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-case = runpy.run_path(str(ROOT / "scripts/compare_large.py"))
+case = runpy.run_path(str(ROOT / "tools/compare_large.py"))
 bench = case["bench"]
 TASKS = case["TASKS"]
 PREPARE = ROOT / "tools/prepare.py"

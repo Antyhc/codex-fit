@@ -9,7 +9,7 @@ import re
 import stat
 import sys
 
-SOURCE = Path(__file__).absolute().parents[1] / "recipes"
+ROOT = Path(__file__).absolute().parents[1]
 NAMES = {
     "logs": "analyze-logs", "search": "search-code", "form": "test-form",
     "calls": "find-callers", "precommit": "precommit",
@@ -153,6 +153,15 @@ def criterion(body, label):
     return match[1].removesuffix(".")
 
 
+def source_path(key, lang):
+    """Return a repository-relative path for a registered skill only."""
+    if key not in NAMES or lang not in ("ru", "en"):
+        raise ValueError("Unknown skill or language")
+    if lang == "ru":
+        return Path("recipes") / f"{key}.md"
+    return Path("skills") / ("codex-fit-" + NAMES[key]) / "SKILL.md"
+
+
 def catalog(lang, profile=None):
     """Render the public selection guide from local recipes, without opening a user profile."""
     if lang not in ("ru", "en"):
@@ -162,8 +171,9 @@ def catalog(lang, profile=None):
     ru = lang == "ru"
     rows = []
     for key in (NAMES if profile is None else PROFILES[profile]):
-        filename = key + (".md" if ru else ".en.md")
-        body = read(SOURCE / filename).decode("utf-8")
+        path = source_path(key, lang)
+        filename = path.name if ru else "../" + path.as_posix()
+        body = read(ROOT / path).decode("utf-8")
         name, _ = metadata(key, body)
         when = criterion(body, "Когда" if ru else "When")
         skip = criterion(body, "Пропустить" if ru else "Skip")
@@ -283,7 +293,7 @@ During selection, do not open projects or links, run tools, expose secrets or ch
 
 
 def bundled(key, lang):
-    data = read(SOURCE / (key + (".en.md" if lang == "en" else ".md")))
+    data = read(ROOT / source_path(key, lang))
     metadata(key, data.decode("utf-8"))
     return data
 
@@ -292,7 +302,7 @@ def bundled_tool(key):
     """Only copy reviewed bytes. Never import or execute a helper."""
     if key not in HELPER_ARGS:
         raise ValueError
-    tool = read(SOURCE.parent / "tools" / (key + ".py"))
+    tool = read(ROOT / "tools" / (key + ".py"))
     if not tool.decode("utf-8").strip() or b"\0" in tool:
         raise ValueError
     return tool
@@ -461,10 +471,10 @@ def next_steps(args, added):
     if args.action == "plan":
         print("\nУстановить после проверки плана" if ru else "\nInstall after reviewing the plan")
         flags = " --with-tools" if args.with_tools else ""
-        print(f"{python} -I -B scripts/recipes.py enable --lang {args.lang} {where}{flags} {' '.join(added)}")
+        print(f"{python} -I -B tools/recipes.py enable --lang {args.lang} {where}{flags} {' '.join(added)}")
     print("\nОтменить установку · только новые файлы с совпадающим хешем и записью" if ru else
           "\nUndo this installation · only new files with matching hashes and receipts")
-    print(f"{python} -I -B scripts/recipes.py undo --lang {args.lang} {where} {' '.join(added)}")
+    print(f"{python} -I -B tools/recipes.py undo --lang {args.lang} {where} {' '.join(added)}")
 
 
 def main():

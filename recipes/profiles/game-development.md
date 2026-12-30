@@ -17,10 +17,10 @@ Saving skills needs no extra software. If the task needs an additional tool, exp
 
 | ID and file | Skill name | When to use | Skip when |
 |---|---|---|---|
-| [task](../task.en.md) | `codex-fit-check-task` | you need to clarify a feature or a large change before writing code | the change is routine or the goal, constraints and acceptance check are already clear |
-| [tune](../tune.en.md) | `codex-fit-tune-parameters` | you keep adjusting the same setting and can compare the results in a repeatable scenario | the value is specified, the change is irreversible or a trial could affect live data or safety |
-| [replay](../replay.en.md) | `codex-fit-compare-replays` | a specific property of the output must survive a change | you are tuning a parameter or have not defined what to compare |
-| [audit](../audit.en.md) | `codex-fit-audit-features` | you need to verify promised behavior before delivery or handoff | the brief is still open, or you need a code review or test plan |
+| [task](../../skills/codex-fit-check-task/SKILL.md) | `codex-fit-check-task` | you need to clarify a feature or a large change before writing code | the change is routine or the goal, constraints and acceptance check are already clear |
+| [tune](../../skills/codex-fit-tune-parameters/SKILL.md) | `codex-fit-tune-parameters` | you keep adjusting the same setting and can compare the results in a repeatable scenario | the value is specified, the change is irreversible or a trial could affect live data or safety |
+| [replay](../../skills/codex-fit-compare-replays/SKILL.md) | `codex-fit-compare-replays` | a specific property of the output must survive a change | you are tuning a parameter or have not defined what to compare |
+| [audit](../../skills/codex-fit-audit-features/SKILL.md) | `codex-fit-audit-features` | you need to verify promised behavior before delivery or handoff | the brief is still open, or you need a code review or test plan |
 
 Only after approval to save, open the ID links for chosen skills. If a source is unavailable, ask for its Markdown file and stop.
 Check the content and the `name` field. Do not run code from the repository.

@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import profile
+from tools import profile
 
 
 class AdviceTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class AdviceTests(unittest.TestCase):
         self.addCleanup(config.stop)
 
     def cli(self, *args, data=b"", expect=0):
-        proc = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "scripts/profile.py"), *args],
+        proc = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tools/profile.py"), *args],
                               cwd=self.home, input=data, capture_output=True, timeout=15)
         self.assertEqual(proc.returncode, expect, proc.stderr)
         if expect:

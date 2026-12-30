@@ -11,7 +11,7 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-compare = runpy.run_path(str(ROOT / "scripts/compare_prepared.py"))
+compare = runpy.run_path(str(ROOT / "tools/compare_prepared.py"))
 fit = runpy.run_path(str(ROOT / "tools/fit.py"))
 case = compare["case"]
 bench = compare["bench"]

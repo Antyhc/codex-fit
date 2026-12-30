@@ -103,7 +103,11 @@ for (const guide of Object.values(guides)) {
     "task","handoff","parallel","tune","audit","replay"];
   const game = ["task","tune","replay","audit"];
   const hash = s => require("node:crypto").createHash("sha256").update(s).digest("hex");
-  const pickerSource = (key, suffix) => readFileSync("recipes/"+key+suffix,"utf8");
+  const pickerSource = (key, suffix) => {
+    const ru=readFileSync("recipes/"+key+".md","utf8");
+    const name=ru.match(/^name: (codex-fit-[a-z-]+)$/m)[1];
+    return suffix===".md" ? ru : readFileSync("skills/"+name+"/SKILL.md","utf8");
+  };
   const isOn = k => elements["pick-"+k]["aria-pressed"] === "true";
   assert(!elements.recipesHome.hidden && elements.quickStart.hidden && elements.setup.hidden);
   assert.deepEqual(ids.filter(isOn),["logs"]);
@@ -571,7 +575,7 @@ for (const guide of Object.values(guides)) {
   languages[1].click();
   assert.equal(elements.out.value,prompt);
 // Private inventory and portable choices are intentionally separate.
-  const fit=require("../scripts/maintenance.cjs");
+  const fit=require("../tools/maintenance.cjs");
   const [before,after]=fit.demo();
   const upload=(key,data)=>{
     const field=elements["file"+key];

@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import snapshot
+from tools import snapshot
 
 
 class SnapshotTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class SnapshotTests(unittest.TestCase):
         self.addCleanup(config.stop)
 
     def cli(self, *args):
-        return subprocess.run([sys.executable, "-I", "-B", ROOT / "scripts/snapshot.py", *args],
+        return subprocess.run([sys.executable, "-I", "-B", ROOT / "tools/snapshot.py", *args],
                               cwd=self.home, capture_output=True, timeout=15)
 
     def test_hash_exact_bytes_and_no_content(self):
@@ -153,7 +153,7 @@ env = { KEY = "private-token" }
             self.assertEqual(self.cli(paths[-1], "--project", self.project).returncode, 0)
             self.assertEqual(target.read_bytes(), expected)
         code = """
-        const fit = require('./scripts/maintenance.cjs'), fs = require('node:fs');
+        const fit = require('./tools/maintenance.cjs'), fs = require('node:fs');
         const [a,b,c] = process.argv.slice(1).map(p=>fit.readSnapshot(fs.readFileSync(p,'utf8')));
         const record = fit.readRecord(fs.readFileSync('docs/examples/rollback/SHA256SUMS','utf8'));
         const proof = s=>fit.compare(a,s,record).files.find(f=>f.name==='AGENTS.md').proof;

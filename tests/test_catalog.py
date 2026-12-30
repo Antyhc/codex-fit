@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "recipes.py"
+SCRIPT = ROOT / "tools" / "recipes.py"
 MODULE = runpy.run_path(str(SCRIPT))
 catalog = MODULE["catalog"]
 
@@ -39,7 +39,8 @@ class CatalogTests(unittest.TestCase):
                 rows = [line for line in text.splitlines() if line.startswith("| [")]
                 self.assertEqual(len(rows), len(MODULE["NAMES"]))
                 for key, row in zip(MODULE["NAMES"], rows):
-                    filename = key + suffix
+                    filename = (f"{key}.md" if lang == "ru" else
+                                f"../skills/codex-fit-{MODULE['NAMES'][key]}/SKILL.md")
                     body = (ROOT / "recipes" / filename).read_text(encoding="utf-8")
                     name, _ = MODULE["metadata"](key, body)
                     when = body.split(f"**{marker}** — ")[1].splitlines()[0].removesuffix(".")
@@ -114,7 +115,9 @@ class CatalogTests(unittest.TestCase):
                 ids = re.findall(r"^\| \[([a-z]+)\]", text, re.M)
                 self.assertEqual(ids, ["task", "tune", "replay", "audit"])
                 for key in ids:
-                    self.assertIn(f"[{key}](../{key}{guide}.md) | `codex-fit-{MODULE['NAMES'][key]}`", text)
+                    name = "codex-fit-" + MODULE["NAMES"][key]
+                    target = f"../{key}.md" if lang == "ru" else f"../../skills/{name}/SKILL.md"
+                    self.assertIn(f"[{key}]({target}) | `{name}`", text)
                 for target in re.findall(r"\]\(([^)]+)\)", text):
                     self.assertTrue((page.parent / target.split("#")[0]).is_file(), target)
                 self.assertIn(f"](recipes/profiles/{page.name})",

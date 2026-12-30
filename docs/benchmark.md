@@ -42,8 +42,8 @@
 **Без вызова модели.** Из папки проекта выполните первую команду для любой из четырёх серий. Вторая команда необязательна, нужен Node.js 20+. На Windows вместо `python3` используйте `py -3`.
 
 ```sh
-python3 -I -B scripts/ab_report.py docs/examples/ab/auto.json fit-ab-report
-node scripts/compare.cjs fit-ab-report/A.json fit-ab-report/B.json
+python3 -I -B tools/ab_report.py docs/examples/ab/auto.json fit-ab-report
+node tools/compare.cjs fit-ab-report/A.json fit-ab-report/B.json
 ```
 
 В `summary.json` смотрите `all.valid_pairs`, `tasks` и `orders`. В веб-компараторе `matched` дополнительно требует отсутствия замечаний, включая пропущенные вызовы. Для проверки эффекта установки все успешные пары сохранены независимо от наблюдаемого чтения.
@@ -51,8 +51,8 @@ node scripts/compare.cjs fit-ab-report/A.json fit-ab-report/B.json
 **Повторить с моделью.** Сначала посмотрите план. Потребуются Git, Python 3.11+, совместимый Codex CLI с действующим входом ChatGPT и чистая среда без тестируемых глобальных навыков. Для Windows нужен уже настроенный режим песочницы. Если CLI вне PATH, добавьте `--codex "путь к codex.exe"`. Используйте отдельную тестовую среду. В ней могут действовать общие правила машины.
 
 ```sh
-python3 -I -B scripts/benchmark.py
-python3 -I -B scripts/check_selection.py
+python3 -I -B tools/benchmark.py
+python3 -I -B tools/check_selection.py
 ```
 
 Только `--run` запускает модель и расходует лимит. Выберите **одну** строку из [команд ниже](#commands). Для подбора укажите путь к распакованной [v1.6.0](https://github.com/Antyhc/codex-fit/archive/a506d778b0e5aec445537cedd916a4a2f2952dc3.zip). Каждой серии нужна новая папка. Если тест остановился, проверьте `rows.json`. Пары с незавершёнными запусками исключаются.
@@ -101,8 +101,8 @@ The follow-up recorded answer correctness independently and allowed code 2 with 
 **Offline.** Run the first command in the repository with any of the four JSON files above. The second requires Node.js 20+ and is optional. On Windows replace `python3` with `py -3`.
 
 ```sh
-python3 -I -B scripts/ab_report.py docs/examples/ab/auto.json fit-ab-report
-node scripts/compare.cjs fit-ab-report/A.json fit-ab-report/B.json
+python3 -I -B tools/ab_report.py docs/examples/ab/auto.json fit-ab-report
+node tools/compare.cjs fit-ab-report/A.json fit-ab-report/B.json
 ```
 
 Check `all.valid_pairs`, `tasks` and `orders` in `summary.json`. The web comparator's `matched` is stricter, as it also excludes pairs flagged for missing activations. The installation comparison retains successful pairs regardless of observed reading.
@@ -110,8 +110,8 @@ Check `all.valid_pairs`, `tasks` and `orders` in `summary.json`. The web compara
 **Real sessions.** Check the offline plan first. Use Git, Python 3.11+, a compatible Codex CLI signed in with ChatGPT and a clean environment without matching global skills. Windows needs a configured sandbox. If necessary, pass `--codex "path to codex.exe"`. Shared machine instructions may still apply.
 
 ```sh
-python3 -I -B scripts/benchmark.py
-python3 -I -B scripts/check_selection.py
+python3 -I -B tools/benchmark.py
+python3 -I -B tools/check_selection.py
 ```
 
 Only `--run` starts sessions and consumes quota. Choose **one** command below. For selection, supply the path to an extracted [v1.6.0 archive](https://github.com/Antyhc/codex-fit/archive/a506d778b0e5aec445537cedd916a4a2f2952dc3.zip). Use a new directory each time. If a run stops, inspect `rows.json`. Incomplete pairs are excluded.
@@ -120,17 +120,17 @@ Only `--run` starts sessions and consumes quota. Choose **one** command below. F
 ### Запуск с моделью · Live commands
 
 ```sh
-python3 -I -B scripts/check_selection.py --before ../codex-fit-1.6 --run fit-ab-selection
-python3 -I -B scripts/benchmark.py --task logs --task search --task precommit --pairs 4 --gate strict --run fit-ab-auto
-python3 -I -B scripts/benchmark.py --task logs --task search --task precommit --pairs 2 --mode named --gate strict --run fit-ab-named
-python3 -I -B scripts/benchmark.py --task precommit --pairs 4 --gate evidence --run fit-ab-recheck
+python3 -I -B tools/check_selection.py --before ../codex-fit-1.6 --run fit-ab-selection
+python3 -I -B tools/benchmark.py --task logs --task search --task precommit --pairs 4 --gate strict --run fit-ab-auto
+python3 -I -B tools/benchmark.py --task logs --task search --task precommit --pairs 2 --mode named --gate strict --run fit-ab-named
+python3 -I -B tools/benchmark.py --task precommit --pairs 4 --gate evidence --run fit-ab-recheck
 ```
 
 ### Методика · Protocol
 
 2026-12-29 · Windows · Codex CLI `0.180.0-alpha.5.1` · `gpt-6.3-astra` · `low` · [codex exec --json](https://developers.openai.com/codex/noninteractive/)
 
-- [Тесты задач · Tasks](../scripts/benchmark.py) · [Подбор · Selection](../scripts/check_selection.py) · [Расчёт · Report](../scripts/ab_report.py)
+- [Тесты задач · Tasks](../tools/benchmark.py) · [Подбор · Selection](../tools/check_selection.py) · [Расчёт · Report](../tools/ab_report.py)
 - Временные репозитории и новые сессии, только чтение, без веб-поиска. Порядок AB и BA чередовали, кеш не сбрасывали. Длительность включает запуск CLI. Сохраняли счётчики и признаки проверок без сырых диалогов. Код завершения теста может быть ненулевым после сохранения последней пары.
 - Fresh temporary repositories and sessions, read-only sandbox, web search disabled. Both AB and BA orders, no cache reset. Timings include CLI startup. Only counters and test metadata retained by the harness. A stop check can exit nonzero after saving the final pair.
 - `turn.completed.usage` · `total = input_tokens + output_tokens` · `uncached = input_tokens − cached_input_tokens` · `Δ% = 100 × (B − A) / A`. Кеш и рассуждения уже учтены. Cached input and reasoning are already included.

@@ -5,7 +5,7 @@ const {spawnSync} = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const fit = require("../scripts/usage.cjs");
+const fit = require("../tools/usage.cjs");
 
 const usage = {input_tokens:1000, cached_input_tokens:800, output_tokens:150,
                reasoning_output_tokens:100, cache_write_input_tokens:25};
@@ -216,7 +216,7 @@ test("sensitivity removes every trial of a task and keeps other trials",()=>{
 test("CLI exposes no raw input, target, private path or parsing exception text",()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"fit-"));
   const file=path.join(dir,"private-path");
-  const invoke=()=>spawnSync(process.execPath,["scripts/compare.cjs",file,file,"--mcp",name],{encoding:"utf8"});
+  const invoke=()=>spawnSync(process.execPath,["tools/compare.cjs",file,file,"--mcp",name],{encoding:"utf8"});
   try {
     fs.writeFileSync(file,jsonl([start,turn,cmd("1"),end]));
     let r=invoke();
@@ -246,7 +246,7 @@ function compareFiles(t, left, right=left) {
     fs.writeFileSync(file,text);
     return file;
   });
-  return (...args)=>spawnSync(process.execPath,["scripts/compare.cjs",...files,...args],{encoding:"utf8"});
+  return (...args)=>spawnSync(process.execPath,["tools/compare.cjs",...files,...args],{encoding:"utf8"});
 }
 const stream=(...items)=>jsonl([start,turn,...items,end]);
 function stats(t, left, right=left) {
@@ -312,7 +312,7 @@ test("summaries and demo have no output evidence, distinct from zero commands",t
   const out=stats(t,sum,stream());
   assert.equal(out.a,null);
   assert.deepEqual(out.b,{count:0,totalBytes:0,over16KiB:0,maxBytes:0,missing:0});
-  const demo=(...args)=>spawnSync(process.execPath,["scripts/compare.cjs","--demo",...args],{encoding:"utf8"});
+  const demo=(...args)=>spawnSync(process.execPath,["tools/compare.cjs","--demo",...args],{encoding:"utf8"});
   const expected={demo:true,...fit.compare(...fit.demo())};
   assert.equal(demo().stdout,JSON.stringify(expected,null,2)+"\n");
   const flagged={...expected,outputStats:{a:null,b:null}};

@@ -8,7 +8,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-report = runpy.run_path(str(ROOT / "scripts/large_report.py"))["report"]
+report = runpy.run_path(str(ROOT / "tools/large_report.py"))["report"]
 
 
 def load(name="large"):
@@ -63,6 +63,6 @@ class ReportTests(unittest.TestCase):
 
     def test_dry_runs(self):
         for tool, options in (("check_descriptions", []), ("compare_large", ["--descriptions"])):
-            result = subprocess.check_output([sys.executable, "-I", "-B", ROOT / "scripts" / (tool + ".py"),
+            result = subprocess.check_output([sys.executable, "-I", "-B", ROOT / "tools" / (tool + ".py"),
                                               "--codex", "not-a-program", *options])
             self.assertIn(b"Plan only", result)

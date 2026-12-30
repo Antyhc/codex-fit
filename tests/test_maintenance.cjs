@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const fs = require("node:fs");
 const path = require("node:path");
-const fit = require("../scripts/maintenance.cjs");
+const fit = require("../tools/maintenance.cjs");
 const example = p => fs.readFileSync(path.join(__dirname, "../docs/examples", p), "utf8");
 const check = x=>fit.readSnapshot(JSON.stringify(x));
 

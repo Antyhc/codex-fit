@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-compare = runpy.run_path(str(ROOT / "scripts/compare_prepared.py"))
+compare = runpy.run_path(str(ROOT / "tools/compare_prepared.py"))
 bench = compare["bench"]
 prepare = compare["prepare"]
 
@@ -108,7 +108,7 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(json.loads(named.splitlines()[-1]), data)
 
     def test_default_is_only_a_plan(self):
-        result = subprocess.run([sys.executable, "-I", "-B", ROOT / "scripts/compare_prepared.py"],
+        result = subprocess.run([sys.executable, "-I", "-B", ROOT / "tools/compare_prepared.py"],
                                 cwd=self.root, capture_output=True, check=True, timeout=15)
         self.assertIn(b"12 sessions", result.stdout)
         self.assertIn(b"Plan only", result.stdout)

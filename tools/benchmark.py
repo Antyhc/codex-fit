@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -180,11 +181,9 @@ def schedule(tasks, pairs):
 
 
 def skill_source(task):
-    body = (ROOT / "recipes" / (task + ".en.md")).read_bytes()
-    name = re.search(rb"^name: (codex-fit-[a-z-]+)$", body, re.M)[1].decode()
-    if (ROOT / "skills" / name / "SKILL.md").read_bytes() != body:
-        raise ValueError("Distribution differs from the recipe")
-    return name, body
+    installer = runpy.run_path(str(ROOT / "tools/recipes.py"))
+    body = installer["bundled"](task, "en")
+    return "codex-fit-" + installer["NAMES"][task], body
 
 
 def cli_flags():

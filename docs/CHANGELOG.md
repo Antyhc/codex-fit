@@ -2,6 +2,11 @@
 
 [English](#english) · [На главную](../README.ru.md)
 
+## v2.5.0 · 30 декабря 2026
+
+- Все команды теперь в `tools/`. В сохранённых командах замените `scripts/` на `tools/` или [включите старые пути](recipes.md#legacy-commands).
+- Убраны 33 дубликата. Английский каталог, установщик и офлайн-страница используют одни и те же файлы `skills/<name>/SKILL.md`. Русские инструкции остались в `recipes/`. Переустанавливать навыки не нужно.
+
 ## v2.4.1 · 30 декабря 2026
 
 - Изображения, примеры и журнал изменений теперь находятся в `docs/`. Для запуска примеров из корня используйте `docs/examples/`. Например, `python3 -I -B docs/examples/log_demo.py`.
@@ -43,7 +48,7 @@
 ## v1.9.0 · 29 декабря 2026
 
 - [Подготовка запроса](prepare.md) до открытия Codex. Скрипт обрабатывает JSONL, результаты поиска и состояние Git локально. По умолчанию заменяет имена и пути обозначениями. Лимит в байтах проверяется до вывода.
-- [Сценарий A/B](../scripts/compare_prepared.py) разделяет замер текста и полноценные сессии Codex. Вариант со сводкой проходит проверку только при правильном ответе без команд.
+- [Сценарий A/B](../tools/compare_prepared.py) разделяет замер текста и полноценные сессии Codex. Вариант со сводкой проходит проверку только при правильном ответе без команд.
 
 ## v1.8.0 · 29 декабря 2026
 
@@ -124,7 +129,7 @@
 ## v0.8.0 · 27 декабря 2026
 
 - В [Codex-Fit.html](../Codex-Fit.html) появилась вкладка «Сравнить расход». Можно открыть вымышленный пример, ввести числа или выбрать два сохранённых файла. Всё работает локально без запуска модели.
-- [Отчёт](usage.md) показывает общий расход, ввод без кеша, разброс и влияние каждой задачи. Он отмечает пропуски, разные условия, ошибки и отсутствие ожидаемого вызова. Для терминала есть `node scripts/compare.cjs --demo`.
+- [Отчёт](usage.md) показывает общий расход, ввод без кеша, разброс и влияние каждой задачи. Он отмечает пропуски, разные условия, ошибки и отсутствие ожидаемого вызова. Для терминала есть `node tools/compare.cjs --demo`.
 - В выгрузку входят показатели, статусы и номера задач. Тексты команд, имена файлов и содержимое журналов остаются за её пределами.
 - На [главной](../README.ru.md) теперь два коротких пути и один запрос для первого запуска. Остальные варианты можно раскрыть. Добавили [проверку понятности текста](roadmap.md#clarity) перед каждым выпуском.
 
@@ -166,6 +171,11 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](../README.md#compatibility).
 
 <a id="english"></a>
+## v2.5.0 · December 30, 2026
+
+- All commands now live in `tools/`. Replace `scripts/` with `tools/` in saved commands or [enable the old paths](recipes.en.md#legacy-commands).
+- Removed 33 duplicates. The English catalog, installer and offline page share the same `skills/<name>/SKILL.md` sources. Russian instructions stay in `recipes/`. Existing installations need no changes.
+
 ## v2.4.1 · December 30, 2026
 
 - Images, examples and the changelog now live in `docs/`. Run examples from the repository root using `docs/examples/`, for instance `python3 -I -B docs/examples/log_demo.py`.
@@ -179,14 +189,14 @@
 
 ## v2.3.0 · Unreleased
 
-- The [catalog](../recipes/README.md) now offers 33 skills. [Feature Audit](../recipes/audit.en.md) separates verified, failed and unverified requirements. [Regression Replay](../recipes/replay.en.md) helps distinguish regressions from unstable runs.
-- [Task Check](../recipes/task.en.md) identifies what to preserve, what to avoid and what to defer before implementation.
+- The [catalog](../recipes/README.md) now offers 33 skills. [Feature Audit](../skills/codex-fit-audit-features/SKILL.md) separates verified, failed and unverified requirements. [Regression Replay](../skills/codex-fit-compare-replays/SKILL.md) helps distinguish regressions from unstable runs.
+- [Task Check](../skills/codex-fit-check-task/SKILL.md) identifies what to preserve, what to avoid and what to defer before implementation.
 - [Game Development](recipes.en.md#game-development) lists four candidates for a game or map editor. Use `catalog --lang en --profile game-development` to print the shortlist without installing anything. The HTML picker keeps its 27 recipes.
 
 ## v2.2.0 · Unreleased
 
-- The [catalog](../recipes/README.md) now offers 31 skills. [Task Check](../recipes/task.en.md), [Session Handoff](../recipes/handoff.en.md), [Parallel Plan](../recipes/parallel.en.md) and [Parameter Tuning](../recipes/tune.en.md) use only the current chat and return advice without running tools or launching subagents.
-- [Negative checks](../recipes/coverage.en.md) flag tests that would pass even if the code always reported success. The [review checklist](../recipes/review.en.md) checks compatibility with existing data and saved settings.
+- The [catalog](../recipes/README.md) now offers 31 skills. [Task Check](../skills/codex-fit-check-task/SKILL.md), [Session Handoff](../skills/codex-fit-prepare-handoff/SKILL.md), [Parallel Plan](../skills/codex-fit-plan-parallel-work/SKILL.md) and [Parameter Tuning](../skills/codex-fit-tune-parameters/SKILL.md) use only the current chat and return advice without running tools or launching subagents.
+- [Negative checks](../skills/codex-fit-check-test-coverage/SKILL.md) flag tests that would pass even if the code always reported success. The [review checklist](../skills/codex-fit-review-checklist/SKILL.md) checks compatibility with existing data and saved settings.
 - The HTML picker keeps the 27 recipes from 2.1. The starter prompt and installation flow are unchanged.
 
 ## v2.1.1 · Unreleased
@@ -207,7 +217,7 @@
 ## v1.9.0 · December 29, 2026
 
 - [Prepare a prompt](prepare.md#english) from JSONL, search results or Git before starting Codex. Local processing replaces paths and error codes with aliases by default and checks the byte limit before printing.
-- [Paired runner](../scripts/compare_prepared.py) separates payload measurements from live Codex sessions. The prepared arm must answer correctly without running commands.
+- [Paired runner](../tools/compare_prepared.py) separates payload measurements from live Codex sessions. The prepared arm must answer correctly without running commands.
 
 ## v1.8.0 · December 29, 2026
 
@@ -288,7 +298,7 @@
 ## v0.8.0 · December 27, 2026
 
 - Open **Compare usage** in [Codex-Fit.html](../Codex-Fit.html). Try a fictional example, enter counts or select two saved files. The comparison works offline without model calls.
-- The [report](usage.md#english) shows totals, uncached input, spread and the effect of removing each task. It flags gaps, different conditions, failed checks and missing tool calls. For the terminal try `node scripts/compare.cjs --demo`.
+- The [report](usage.md#english) shows totals, uncached input, spread and the effect of removing each task. It flags gaps, different conditions, failed checks and missing tool calls. For the terminal try `node tools/compare.cjs --demo`.
 - Export includes metrics, statuses and numbered tasks. It excludes commands, file names and raw logs.
 - The [home page](../README.md) offers two starting points and a single first prompt. Other options expand on demand. [Clarity checks](roadmap.md#english) now apply to every release.
 

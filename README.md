@@ -113,15 +113,15 @@ For a one-off task, open a recipe and paste it into chat. For recurring work, sa
 
 | Task | Skills |
 |---|---|
-| Planning and handoff | [Task Check](recipes/task.en.md) · [Session Handoff](recipes/handoff.en.md) · [Parallel Plan](recipes/parallel.en.md) · [Parameter Tuning](recipes/tune.en.md) |
-| Checking completed work | [Feature Audit](recipes/audit.en.md) · [Regression Replay](recipes/replay.en.md) |
-| Logs and CI errors | [Logs](recipes/logs.en.md) · [Stack traces](recipes/trace.en.md) · [CI failures](recipes/ci.en.md) |
-| Tests and coverage | [Forms](recipes/form.en.md) · [Failing tests](recipes/failed.en.md) · [Missing scenarios](recipes/coverage.en.md) · [Coverage report](recipes/report.en.md) |
-| Code search | [Code search](recipes/search.en.md) · [Call sites](recipes/calls.en.md) · [Unused code](recipes/unused.en.md) · [Similar code](recipes/similar.en.md) · [TODOs and FIXMEs](recipes/todo.en.md) |
-| Pull requests and review | [Explain a diff](recipes/diff.en.md) · [PR description](recipes/pr.en.md) · [Review checklist](recipes/review.en.md) · [Diff safety](recipes/secrets.en.md) |
-| Git and releases | [Conflict plan](recipes/conflicts.en.md) · [Precommit](recipes/precommit.en.md) · [Commit message](recipes/commit.en.md) · [Release notes](recipes/changelog.en.md) |
-| Performance and async code | [Slow code and N+1 queries](recipes/perf.en.md) · [SQL query plan](recipes/sql.en.md) · [Async code](recipes/async.en.md) |
-| APIs and dependencies | [API changes](recipes/api.en.md) · [JSON and XML](recipes/config.en.md) · [Dependency upgrades](recipes/deps.en.md) · [Licenses](recipes/licenses.en.md) |
+| Planning and handoff | [Task Check](skills/codex-fit-check-task/SKILL.md) · [Session Handoff](skills/codex-fit-prepare-handoff/SKILL.md) · [Parallel Plan](skills/codex-fit-plan-parallel-work/SKILL.md) · [Parameter Tuning](skills/codex-fit-tune-parameters/SKILL.md) |
+| Checking completed work | [Feature Audit](skills/codex-fit-audit-features/SKILL.md) · [Regression Replay](skills/codex-fit-compare-replays/SKILL.md) |
+| Logs and CI errors | [Logs](skills/codex-fit-analyze-logs/SKILL.md) · [Stack traces](skills/codex-fit-debug-stacktrace/SKILL.md) · [CI failures](skills/codex-fit-group-ci-errors/SKILL.md) |
+| Tests and coverage | [Forms](skills/codex-fit-test-form/SKILL.md) · [Failing tests](skills/codex-fit-triage-test-failures/SKILL.md) · [Missing scenarios](skills/codex-fit-check-test-coverage/SKILL.md) · [Coverage report](skills/codex-fit-read-coverage-report/SKILL.md) |
+| Code search | [Code search](skills/codex-fit-search-code/SKILL.md) · [Call sites](skills/codex-fit-find-callers/SKILL.md) · [Unused code](skills/codex-fit-find-unused-code/SKILL.md) · [Similar code](skills/codex-fit-find-duplicate-code/SKILL.md) · [TODOs and FIXMEs](skills/codex-fit-triage-todos/SKILL.md) |
+| Pull requests and review | [Explain a diff](skills/codex-fit-explain-diff/SKILL.md) · [PR description](skills/codex-fit-draft-pr/SKILL.md) · [Review checklist](skills/codex-fit-review-checklist/SKILL.md) · [Diff safety](skills/codex-fit-check-diff-safety/SKILL.md) |
+| Git and releases | [Conflict plan](skills/codex-fit-resolve-conflicts-plan/SKILL.md) · [Precommit](skills/codex-fit-precommit/SKILL.md) · [Commit message](skills/codex-fit-draft-commit/SKILL.md) · [Release notes](skills/codex-fit-draft-changelog/SKILL.md) |
+| Performance and async code | [Slow code and N+1 queries](skills/codex-fit-review-performance/SKILL.md) · [SQL query plan](skills/codex-fit-read-query-plan/SKILL.md) · [Async code](skills/codex-fit-review-async/SKILL.md) |
+| APIs and dependencies | [API changes](skills/codex-fit-check-api-compatibility/SKILL.md) · [JSON and XML](skills/codex-fit-compare-configs/SKILL.md) · [Dependency upgrades](skills/codex-fit-plan-dependency-update/SKILL.md) · [Licenses](skills/codex-fit-review-dependency-licenses/SKILL.md) |
 
 [When to use or skip each skill](recipes/README.md) · [Choose skills for a game or map editor](docs/recipes.en.md#game-development)
 
@@ -135,7 +135,7 @@ For a one-off task, open a recipe and paste it into chat. For recurring work, sa
 ## How to install
 
 1. **Chat** · [Copy the prompt](#start) and approve only the items you want across your projects.
-2. **Terminal** · [Preview with the local script](docs/recipes.en.md#terminal). From a downloaded copy, run `python3 -I -B scripts/recipes.py plan --lang en --global logs`. Review the paths and undo command before running `enable`.
+2. **Terminal** · [Preview with the local script](docs/recipes.en.md#terminal). From a downloaded copy, run `python3 -I -B tools/recipes.py plan --lang en --global logs`. Review the paths and undo command before running `enable`.
 3. **With an installer** · English versions work with [`npx skills`](docs/recipes.en.md#npx) or [`$skill-installer`](docs/recipes.en.md#skill-installer).
 
 > [!WARNING]
@@ -160,7 +160,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 **Already installed?** [Compare your skills](docs/recipes.en.md#updates) with a fresh copy of the catalog. This check leaves your files untouched.
 
-[Update selected skills](docs/recipes.en.md#update) · [Verify the result](docs/recipes.en.md#check)
+[Legacy `scripts/` commands](docs/recipes.en.md#legacy-commands) · [Update selected skills](docs/recipes.en.md#update) · [Verify the result](docs/recipes.en.md#check)
 
 <a id="faq"></a>
 ## FAQ

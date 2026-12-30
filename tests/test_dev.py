@@ -161,7 +161,7 @@ class DevChecks(unittest.TestCase):
 class DevelopmentReportTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        report = runpy.run_path(str(ROOT / "scripts/dev_report.py"))
+        report = runpy.run_path(str(ROOT / "tools/dev_report.py"))
         cls.rows = json.loads(report["DATA"].read_bytes())
         cls.compare = staticmethod(report["compare"])
 

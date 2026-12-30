@@ -43,14 +43,14 @@
 **Windows, PowerShell**
 
 ```powershell
-py -3 -I -B scripts/profile.py --global
+py -3 -I -B tools/profile.py --global
 py -3 -I -B docs/examples/log_demo.py
 ```
 
 **Linux и macOS**
 
 ```sh
-python3 -I -B scripts/profile.py --global
+python3 -I -B tools/profile.py --global
 python3 -I -B docs/examples/log_demo.py
 ```
 
@@ -84,7 +84,7 @@ python3 -I -B docs/examples/log_demo.py
 
 ### Как проверить входные данные CLI одной командой
 
-Если вы доверяете установленной команде `codex` в PATH, запустите в распакованном архиве `python3 -I -B scripts/profile.py --global --probe-cli`. В Windows замените `python3` на `py -3`. Это отдельная проверка по желанию. Скрипт создаёт временную папку, вызывает `codex --version` и только при распознанной версии запускает `codex debug prompt-input`. Вызова модели нет. У CLI могут остаться служебные журналы.
+Если вы доверяете установленной команде `codex` в PATH, запустите в распакованном архиве `python3 -I -B tools/profile.py --global --probe-cli`. В Windows замените `python3` на `py -3`. Это отдельная проверка по желанию. Скрипт создаёт временную папку, вызывает `codex --version` и только при распознанной версии запускает `codex debug prompt-input`. Вызова модели нет. У CLI могут остаться служебные журналы.
 
 - `candidate_source: disk_only` и `new_chat_loading: unverified` означают, что по файлам на диске нельзя судить о загрузке в новом чате.
 - Если `cli_probe.version` равна `null`, остановитесь на отчёте. При `prompt_unavailable` удалось узнать версию, но не получить входные данные CLI.
@@ -98,11 +98,11 @@ python3 -I -B docs/examples/log_demo.py
 Если **уже есть** правило с узнаваемым началом ответа, например «Начинай отчёт со слов “Итог проверки”», запустите в своей среде одну команду.
 
 ```powershell
-py -3 -I -B scripts/profile.py --global --check-prefix
+py -3 -I -B tools/profile.py --global --check-prefix
 ```
 
 ```sh
-python3 -I -B scripts/profile.py --global --check-prefix
+python3 -I -B tools/profile.py --global --check-prefix
 ```
 
 1. Введите только ожидаемое публичное начало ответа, от 6 до 100 символов. Скрипт ищет его в выбранном файле с учётом регистра. Если такого правила нет, используйте [тест на вымышленных данных](session.md).
@@ -118,13 +118,13 @@ python3 -I -B scripts/profile.py --global --check-prefix
 **PowerShell 7**
 
 ```powershell
-codex mcp list --json | py -3 -I -B "C:\Tools\codex-fit\scripts\profile.py" --global --mcp-stdin
+codex mcp list --json | py -3 -I -B "C:\Tools\codex-fit\tools\profile.py" --global --mcp-stdin
 ```
 
 **Linux и macOS**
 
 ```sh
-codex mcp list --json | python3 -I -B "$HOME/codex-fit/scripts/profile.py" --global --mcp-stdin
+codex mcp list --json | python3 -I -B "$HOME/codex-fit/tools/profile.py" --global --mcp-stdin
 ```
 
 Например, в `config.mcp` виден один выключенный сервер, а в `cli_mcp` два. Проверьте рабочую папку и профиль. В доверенном проекте CLI может учитывать ещё и его настройки. Даже совпадающие числа не доказывают, что совпали сами серверы. Чтобы проверить **конкретный сервер**, добавьте в конец команды, например, `--check-mcp serena`. Подставьте точное имя регистрации с учётом регистра. В обоих разделах появится `requested_server`, если соответствующий источник удалось прочитать. Возможные значения — `enabled`, `disabled` и `not_listed`. Имя в отчёт не попадает. Без `--mcp-stdin` проверяется только файл профиля.
@@ -138,11 +138,11 @@ codex mcp list --json | python3 -I -B "$HOME/codex-fit/scripts/profile.py" --glo
 В нейтральной папке вне проектов передайте JSON напрямую в скрипт, без текста задачи. Этот вывод может включать личные инструкции. Не публикуйте его, не записывайте в логи и не передавайте внешним сервисам. Укажите свой путь к скрипту.
 
 ```powershell
-codex debug prompt-input | py -3 -I -B "C:\Tools\codex-fit\scripts\profile.py" --global --prompt-stdin
+codex debug prompt-input | py -3 -I -B "C:\Tools\codex-fit\tools\profile.py" --global --prompt-stdin
 ```
 
 ```sh
-codex debug prompt-input | python3 -I -B "$HOME/codex-fit/scripts/profile.py" --global --prompt-stdin
+codex debug prompt-input | python3 -I -B "$HOME/codex-fit/tools/profile.py" --global --prompt-stdin
 ```
 
 В `codex.guidance.prompt_input` возможны следующие результаты.
@@ -160,11 +160,11 @@ codex debug prompt-input | python3 -I -B "$HOME/codex-fit/scripts/profile.py" --
 Замените путь в кавычках на свой. Флаги `--global` и `--mcp-stdin` здесь не используются. Этот режим пропускает личный профиль.
 
 ```powershell
-py -3 -I -B scripts/profile.py "C:\Projects\Example"
+py -3 -I -B tools/profile.py "C:\Projects\Example"
 ```
 
 ```sh
-python3 -I -B scripts/profile.py "$HOME/Projects/Example"
+python3 -I -B tools/profile.py "$HOME/Projects/Example"
 ```
 
 По умолчанию скрипт смотрит только имена и свойства файлов. Он просматривает до 2 500 записей и спускается максимум на четыре уровня. Скрытые файлы, ссылки, типичные папки сборки и зависимостей он пропускает. Используйте прямой путь к папке без ссылок и `..`. Домашняя папка и корень диска не подойдут.
@@ -174,11 +174,11 @@ python3 -I -B scripts/profile.py "$HOME/Projects/Example"
 **По желанию** разрешите локальному скрипту прочитать один файл `package.json` в корне выбранной папки. Пример для Windows и для Linux или macOS соответственно.
 
 ```powershell
-py -3 -I -B scripts/profile.py --package-json "C:\Projects\Example"
+py -3 -I -B tools/profile.py --package-json "C:\Projects\Example"
 ```
 
 ```sh
-python3 -I -B scripts/profile.py --package-json "$HOME/Projects/Example"
+python3 -I -B tools/profile.py --package-json "$HOME/Projects/Example"
 ```
 
 Файл разбирается локально целиком, до 1 МиБ. Скрипт проверяет знакомые ключи `dependencies`, `devDependencies` и `scripts`, без запуска команд. В сводке видны категории и стандартные названия задач (`test`, `test:unit`, `test:e2e`, `build`, `lint`). Тексты команд, версии пакетов, пути и частные имена остаются за её пределами. Наличие записи не подтверждает установку или успешный тест.

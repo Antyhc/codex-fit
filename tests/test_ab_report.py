@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "ab_report.py"
+SCRIPT = ROOT / "tools" / "ab_report.py"
 module = runpy.run_path(str(SCRIPT))
 summarize = module["summarize"]
 export = module["export"]
@@ -115,7 +115,7 @@ class ReportTests(unittest.TestCase):
             for path in dst.iterdir():
                 self.assertNotIn("DO_NOT_COPY", path.read_text(encoding="utf-8"))
             result = json.loads(subprocess.check_output(
-                ["node", ROOT / "scripts/compare.cjs", dst / "A.json", dst / "B.json"]))
+                ["node", ROOT / "tools/compare.cjs", dst / "A.json", dst / "B.json"]))
             self.assertEqual(result["pairs"], 4)
             self.assertIn("conditions", result["flags"])
             self.assertIn("quality", result["flags"])

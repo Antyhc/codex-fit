@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import compare_large as compare
+from tools import compare_large as compare
 
 
 def baseline(root, tasks):
@@ -60,6 +60,16 @@ class CompareLargeTests(unittest.TestCase):
             self.assertEqual(orders[0], orders[1][::-1])
             first.add(orders[0])
         self.assertEqual(len(first), len(compare.TASKS))
+
+    def test_baseline_accepts_old_recipe_and_new_skill_layouts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline(root, ["logs"])
+            name, arms, helper = compare.materials("logs", root)
+            folder = root / "skills" / name
+            folder.mkdir(parents=True)
+            (root / "recipes/logs.en.md").rename(folder / "SKILL.md")
+            self.assertEqual(compare.materials("logs", root), (name, arms, helper))
 
     def test_only_description_changes_in_c_and_only_d_requests_a_helper(self):
         with tempfile.TemporaryDirectory() as tmp:

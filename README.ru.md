@@ -135,7 +135,7 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 ## Как установить
 
 1. **В чате** · [Скопируйте запрос](#start) и выберите, какие навыки добавить для всех проектов.
-2. **В терминале** · [Посмотрите план](docs/recipes.md#terminal). В скачанной папке выполните `python3 -I -B scripts/recipes.py plan --lang ru --global logs`. Сверьте пути и команду отмены. Для установки отдельно запустите `enable`.
+2. **В терминале** · [Посмотрите план](docs/recipes.md#terminal). В скачанной папке выполните `python3 -I -B tools/recipes.py plan --lang ru --global logs`. Сверьте пути и команду отмены. Для установки отдельно запустите `enable`.
 3. **Через установщик** · Английские версии можно добавить через [`npx skills`](docs/recipes.md#npx) или [`$skill-installer`](docs/recipes.md#skill-installer).
 
 > [!WARNING]
@@ -160,7 +160,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 **Уже установили?** [Проверьте отличия](docs/recipes.md#updates) в свежей копии каталога. Ваши навыки останутся без изменений.
 
-[Как обновить выбранные навыки](docs/recipes.md#update) · [Проверка](docs/recipes.md#check)
+[Старые команды `scripts/`](docs/recipes.md#legacy-commands) · [Как обновить выбранные навыки](docs/recipes.md#update) · [Проверка](docs/recipes.md#check)
 
 <a id="faq"></a>
 ## Частые вопросы
