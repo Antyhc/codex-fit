@@ -185,6 +185,8 @@ Copying a prompt or viewing an example uses no Codex tokens. Each prompt you sen
 
 </details>
 
+[Smart Wait · Wait for a process, a file or GitHub Actions outside the chat](docs/wait.md#english)
+
 <a id="usage"></a>
 <details>
 <summary><strong>How can I tell if I used fewer tokens?</strong></summary>

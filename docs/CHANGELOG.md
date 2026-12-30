@@ -2,6 +2,10 @@
 
 [English](#english) · [На главную](../README.ru.md)
 
+## v2.7.0 · 30 декабря 2026
+
+- [Smart Wait](wait.md) ждёт завершения процесса, появления файла или проверки GitHub Actions вне чата. Отмена одного задания не скрывает ошибку в другом.
+
 ## v2.6.0 · 30 декабря 2026
 
 - [Codex Fit Doctor](usage.md#doctor) разбирает один сохранённый запуск в браузере или терминале. Проверьте повторные чтения, проверки статуса, коды выхода и объём вывода. В экспорт попадают только числа и стандартные метки.
@@ -179,6 +183,10 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](../README.md#compatibility).
 
 <a id="english"></a>
+## v2.7.0 · December 30, 2026
+
+- [Smart Wait](wait.md#english) waits outside chat for a process, file or GitHub Actions run. A cancelled job cannot hide a failure in another job.
+
 ## v2.6.0 · December 30, 2026
 
 - [Codex Fit Doctor](usage.md#doctor-en) checks a single saved run in the browser or terminal. Look for repeated reads, status checks, unsuccessful commands and large outputs. The export contains only counts and fixed labels.

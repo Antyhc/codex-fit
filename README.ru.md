@@ -185,6 +185,8 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 </details>
 
+[Smart Wait · Дождаться процесса, файла или GitHub Actions вне чата](docs/wait.md)
+
 <a id="usage"></a>
 <details>
 <summary><strong>Как узнать, стал ли Codex тратить меньше токенов?</strong></summary>
