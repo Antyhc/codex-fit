@@ -492,13 +492,13 @@ for (const guide of Object.values(guides)) {
   const measured=await download();
   assert(measured.benchmark && !measured.demo);
   assert(!elements.realNote.hidden && elements.demoNote.hidden);
-  assert.equal(measured.pairs,JSON.parse(readFileSync("examples/ab/auto.json","utf8")).length/2);
+  assert.equal(measured.pairs,JSON.parse(readFileSync("docs/examples/ab/auto.json","utf8")).length/2);
   assert(measured.totals.a.total>0 && measured.totals.b.total>0);
   for(const mode of ["named","recheck","selection","auto"]){
     elements.realMode.value=mode;
     elements.realMode.onchange();
     const actual=await download();
-    const rows=JSON.parse(readFileSync("examples/ab/"+mode+".json","utf8"));
+    const rows=JSON.parse(readFileSync("docs/examples/ab/"+mode+".json","utf8"));
     assert.equal(actual.experiment,mode);
     assert.equal(actual.pairs,rows.length/2);
     const valid=actual.rows.filter(r=>r.a.quality==="pass"&&r.b.quality==="pass").length;
@@ -512,7 +512,7 @@ for (const guide of Object.values(guides)) {
     elements.realMode.value=mode;
     elements.realMode.onchange();
     const actual=await download();
-    const rows=JSON.parse(readFileSync("examples/ab/"+(mode==="shown"?"descriptions":"large")+".json","utf8"));
+    const rows=JSON.parse(readFileSync("docs/examples/ab/"+(mode==="shown"?"descriptions":"large")+".json","utf8"));
     assert.equal(actual.comparison,comparison);
     assert.deepEqual(actual.items.all.total,Array.from(comparison,arm=>rows.filter(r=>r.arm===arm)
       .reduce((n,r)=>n+r.usage.input_tokens+r.usage.output_tokens,0)));
@@ -599,7 +599,7 @@ for (const guide of Object.values(guides)) {
   assert(labelsOf(elements.diffHints).includes("1, 4"));
   assert(labelsOf(elements.toolsDiff.children[0]).includes("git"));
   assert(labelsOf(elements.toolsDiff.children[1]).includes("fastsh"));
-  await upload("Record",readFileSync("examples/rollback/SHA256SUMS","utf8"));
+  await upload("Record",readFileSync("docs/examples/rollback/SHA256SUMS","utf8"));
   assert(labelsOf(elements.fileDiff.children[1]).includes("Both versions match"));
   await upload("After",{...after,files:{...after.files,"AGENTS.md":"0".repeat(64)}});
   assert(labelsOf(elements.diffHints).includes("Pause rollback"));
@@ -646,7 +646,7 @@ for (const guide of Object.values(guides)) {
   assert.equal(exports.size,24);
   const localPrompt=elements.out.value;
   assert(localPrompt.includes("## 5."));
-  const shared=readFileSync("examples/preferences.json","utf8");
+  const shared=readFileSync("docs/examples/preferences.json","utf8");
   for(const lang of languages)for(const target of ["global","project","both"]){
     lang.click();
     elements.localScope.value=target;

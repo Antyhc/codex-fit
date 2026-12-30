@@ -12,7 +12,7 @@ report = runpy.run_path(str(ROOT / "scripts/large_report.py"))["report"]
 
 
 def load(name="large"):
-    return json.loads((ROOT / "examples/ab" / (name + ".json")).read_text(encoding="utf-8"))
+    return json.loads((ROOT / "docs/examples/ab" / (name + ".json")).read_text(encoding="utf-8"))
 
 
 class ReportTests(unittest.TestCase):

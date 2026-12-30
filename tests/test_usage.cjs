@@ -233,7 +233,7 @@ test("CLI exposes no raw input, target, private path or parsing exception text",
 });
 
 test("the two downloadable examples reproduce the offline demo",()=>{
-  const files=["A","B"].map(key=>fit.parse(fs.readFileSync("examples/usage/"+key+".json","utf8")));
+  const files=["A","B"].map(key=>fit.parse(fs.readFileSync("docs/examples/usage/"+key+".json","utf8")));
   assert.deepEqual(fit.compare(...files),fit.compare(...fit.demo()));
 });
 

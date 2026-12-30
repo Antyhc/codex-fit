@@ -125,7 +125,7 @@ const FitMaintenance = (() => {
       changed: !!(changes || updated || added.length || lost.length || skills.length)};
   }
   function demo() {
-    // The rule hashes are from examples/rollback. All other fields are fictional.
+    // The rule hashes are from docs/examples/rollback. All other fields are fictional.
     const start = {format:"codex-fit/snapshot/1",scope:"global",location:"a".repeat(64),system:"Windows",
       time:"2026-12-20T08:00:00Z",version:"0.1.0",commands:["codex","git","rg","python"],
       files:{"AGENTS.override.md":"missing",

@@ -21,19 +21,19 @@ class PublicInterfaceTests(unittest.TestCase):
             with self.subTest(lang=lang):
                 doc = read("README" + suffix + ".md")
                 intro = doc.split("<details>", 1)[0]
-                self.assertIn("](assets/" + image + ")](" + SITE + lang + ")", intro)
+                self.assertIn("](docs/assets/" + image + ")](" + SITE + lang + ")", intro)
                 self.assertGreaterEqual(intro.count("](" + SITE + lang + ")"), 2)
                 self.assertIn(copy, intro)
                 self.assertIn(copy, read("Codex-Fit.html"))
                 self.assertEqual(intro.count("```"), 2)
                 self.assertIn("```text\n", intro)
-                self.assertLess(intro.index("```text"), intro.index("assets/"))
+                self.assertLess(intro.index("```text"), intro.index("docs/assets/"))
                 self.assertIn("](%s%s-recipes)" % (SITE, lang), doc)
                 for section in ("usage", "settings", "share", "advanced", "help", "usage-demo", "settings-demo"):
                     self.assertIn("](" + SITE + lang + "-" + section + ")", doc)
                 for path in ["docs/verification.md", "docs/design.md", "Codex-Fit.html"]:
                     self.assertIn("](" + path, doc)
-                svg = ElementTree.parse(ROOT / "assets" / image)
+                svg = ElementTree.parse(ROOT / "docs" / "assets" / image)
                 self.assertTrue(svg.find("{http://www.w3.org/2000/svg}title").text)
                 self.assertFalse(any(el.tag.endswith(("image", "script")) for el in svg.iter()))
 
@@ -45,18 +45,18 @@ class PublicInterfaceTests(unittest.TestCase):
             self.assertIn(f"]({flow}/badge.svg?branch=main&event=push)]({flow})", doc)
             self.assertIn("docs/benefits.md", doc.split("```text",1)[0])
             sample = doc.split('<a id="dialogue"></a>')[1].split('<a id="builder"></a>')[0]
-            self.assertIn(f"assets/plan-{lang}.svg", sample)
+            self.assertIn(f"docs/assets/plan-{lang}.svg", sample)
             for number in ("139 006" if lang == "ru" else "139,006", "35", "102"):
                 self.assertIn(number, sample)
                 self.assertIn(number, read("docs/benefits.md"))
-            self.assertIn("E_Карта", read(f"assets/plan-{lang}.svg"))
+            self.assertIn("E_Карта", read(f"docs/assets/plan-{lang}.svg"))
             install = read("docs/recipes" + guide + ".md")
             top = install.split("```", 1)[0]
             self.assertIn("[!WARNING]", top)
             for command in ("npx skills", "$skill-installer"):
                 self.assertIn(command, top)
                 self.assertIn(command, doc)
-                self.assertIn(command, read("CHANGELOG.md").split("## v1.5.0", 1)[0])
+                self.assertIn(command, read("docs/CHANGELOG.md").split("## v1.5.0", 1)[0])
 
     def test_interface_handoff(self):
         page = read("Codex-Fit.html")

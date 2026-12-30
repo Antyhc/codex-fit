@@ -4,7 +4,7 @@ const test = require("node:test");
 const fs = require("node:fs");
 const path = require("node:path");
 const fit = require("../scripts/maintenance.cjs");
-const example = p => fs.readFileSync(path.join(__dirname, "../examples", p), "utf8");
+const example = p => fs.readFileSync(path.join(__dirname, "../docs/examples", p), "utf8");
 const check = x=>fit.readSnapshot(JSON.stringify(x));
 
 test("all twelve choices travel as three constrained fields",()=>{

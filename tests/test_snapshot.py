@@ -140,7 +140,7 @@ env = { KEY = "private-token" }
 
     @unittest.skipUnless(shutil.which("node"), "Requires Node.js for the offline consumer")
     def test_python_snapshots_round_trip_through_browser_engine(self):
-        examples = ROOT / "examples/rollback"
+        examples = ROOT / "docs/examples/rollback"
         target = self.project / "AGENTS.md"
         paths = []
         for label in ("before", "after", "later"):
@@ -155,7 +155,7 @@ env = { KEY = "private-token" }
         code = """
         const fit = require('./scripts/maintenance.cjs'), fs = require('node:fs');
         const [a,b,c] = process.argv.slice(1).map(p=>fit.readSnapshot(fs.readFileSync(p,'utf8')));
-        const record = fit.readRecord(fs.readFileSync('examples/rollback/SHA256SUMS','utf8'));
+        const record = fit.readRecord(fs.readFileSync('docs/examples/rollback/SHA256SUMS','utf8'));
         const proof = s=>fit.compare(a,s,record).files.find(f=>f.name==='AGENTS.md').proof;
         console.log(JSON.stringify([proof(b),proof(c)]));
         """

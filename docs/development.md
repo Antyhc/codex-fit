@@ -117,7 +117,7 @@ Every new regression test failed before the patch and all 12 tests passed afterw
 
 **Separate series.** Four additional sessions explicitly requested native unittest (A) or compact reporting (B) before and after the log fix. With 41 failing tests out of 51, usage rose from 196,553 to 223,254 tokens (+13.58%). All four patches passed 52 tests plus six independent checks each. A temp access error led to a change in the release build. It reads a bounded stream in memory. An offline Windows sandbox replay preserved exit 1 and three groups of 20, 20 and 1 failures. The A/B figures predate this change. Its effect on token usage remains unmeasured.
 
-[Данные без кода и журналов · Counters](../examples/ab/development.json) · [Пересчитать локально · Offline analysis](../scripts/dev_report.py)
+[Данные без кода и журналов · Counters](examples/ab/development.json) · [Пересчитать локально · Offline analysis](../scripts/dev_report.py)
 
 ```sh
 python3 -I -B scripts/dev_report.py

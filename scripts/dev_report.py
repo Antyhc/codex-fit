@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 from statistics import median
 
-DATA = Path(__file__).resolve().parents[1] / "examples/ab/development.json"
+DATA = Path(__file__).resolve().parents[1] / "docs/examples/ab/development.json"
 
 
 def compare(rows):

@@ -58,9 +58,9 @@ Windows, Codex CLI `0.180.0-alpha.5.1`, `gpt-6.3-astra`, low, 29 декабря 
 
 Все 12 ответов прошли проверку. В B во всех шести сессиях было ноль команд модели, в A суммарно 11. Ввод без кеша снизился с 46 668 до 22 092 (−52,66%). Медиана времени — с 18,12 до 6,69 с. Без поиска снижение общего расхода составило 56,31%. Проверяли три узкие задачи на [тестовых данных](../scripts/large_fixtures.py). Экономию подписки и эффект на произвольной разработке по этим данным оценить нельзя.
 
-- [Автоматическая подготовка 2.0](../examples/ab/prompt.json) добавляла сводку через UserPromptSubmit. Для теста использовали временное определение в процессе CLI. Числа относятся к этому сценарию. Установка в приложении и отдельная команда `ask` не входили в серию.
-- [Готовая сводка 1.9](../examples/ab/prepared.json) в отдельной серии дала 185 487 → 74 572 токена, 12 из 12 верных ответов. Разница между двумя вариантами B всего 120 токенов. Контрольные серии различались. Преимущество 2.0 — отсутствие ручного копирования.
-- [Перехват вывода](../examples/ab/rewrite.json) отклонили. В тесте PreToolUse строки сжимались в диапазоны, пути группировались. Правильных ответов 3 из 8 против 8 из 8 в контроле. На одном логе модель посчитала восемь строк представления вместо 360 исходных. В поставке перехвата нет.
+- [Автоматическая подготовка 2.0](examples/ab/prompt.json) добавляла сводку через UserPromptSubmit. Для теста использовали временное определение в процессе CLI. Числа относятся к этому сценарию. Установка в приложении и отдельная команда `ask` не входили в серию.
+- [Готовая сводка 1.9](examples/ab/prepared.json) в отдельной серии дала 185 487 → 74 572 токена, 12 из 12 верных ответов. Разница между двумя вариантами B всего 120 токенов. Контрольные серии различались. Преимущество 2.0 — отсутствие ручного копирования.
+- [Перехват вывода](examples/ab/rewrite.json) отклонили. В тесте PreToolUse строки сжимались в диапазоны, пути группировались. Правильных ответов 3 из 8 против 8 из 8 в контроле. На одном логе модель посчитала восемь строк представления вместо 360 исходных. В поставке перехвата нет.
 
 <a id="english"></a>
 
@@ -116,9 +116,9 @@ Windows, Codex CLI `0.180.0-alpha.5.1`, `gpt-6.3-astra`, low, December 29, 2026.
 
 All 12 answers passed. Model shell calls fell from 11 to zero. Uncached input fell from 46,668 to 22,092 (−52.66%). Median time fell from 18.12 to 6.69 seconds. Excluding search, total usage fell by 56.31%. Three narrow [synthetic tasks](../scripts/large_fixtures.py) cannot predict subscription savings or general development results.
 
-- [2.0 automatic preparation](../examples/ab/prompt.json) used a process-local UserPromptSubmit definition. These numbers exclude app setup and the separate `ask` shortcut.
-- [1.9 prepared messages](../examples/ab/prepared.json) used 185,487 → 74,572 tokens in a separate series, 12/12 correct. The two B totals differed by just 120 tokens. The controls differed. Version 2.0 removes the manual handoff.
-- [Rejected output rewriting](../examples/ab/rewrite.json) used PreToolUse, ranges for repeated lines and grouped paths. Only 3/8 answers passed versus 8/8 in the control. In a diagnostic follow-up the model counted eight compressed rows instead of 360 original lines. No command rewriting ships in 2.0.
+- [2.0 automatic preparation](examples/ab/prompt.json) used a process-local UserPromptSubmit definition. These numbers exclude app setup and the separate `ask` shortcut.
+- [1.9 prepared messages](examples/ab/prepared.json) used 185,487 → 74,572 tokens in a separate series, 12/12 correct. The two B totals differed by just 120 tokens. The controls differed. Version 2.0 removes the manual handoff.
+- [Rejected output rewriting](examples/ab/rewrite.json) used PreToolUse, ranges for repeated lines and grouped paths. Only 3/8 answers passed versus 8/8 in the control. In a diagnostic follow-up the model counted eight compressed rows instead of 360 original lines. No command rewriting ships in 2.0.
 
 <a id="repeat"></a>
 ## Проверить результаты · Reproduce
@@ -128,9 +128,9 @@ All 12 answers passed. Model shell calls fell from 11 to zero. Uncached input fe
 Offline verification from the checkout creates new report directories, with no model calls.
 
 ```sh
-python3 -I -B scripts/ab_report.py examples/ab/prompt.json fit-ab-prompt
-python3 -I -B scripts/ab_report.py examples/ab/prepared.json fit-ab-prepared
-python3 -I -B scripts/ab_report.py examples/ab/rewrite.json fit-ab-rewrite
+python3 -I -B scripts/ab_report.py docs/examples/ab/prompt.json fit-ab-prompt
+python3 -I -B scripts/ab_report.py docs/examples/ab/prepared.json fit-ab-prepared
+python3 -I -B scripts/ab_report.py docs/examples/ab/rewrite.json fit-ab-rewrite
 python3 -I -B scripts/compare_fit.py
 ```
 

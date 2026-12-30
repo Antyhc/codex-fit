@@ -13,10 +13,10 @@
 
 | Эксперимент и данные | Пары | Токены A → B | Изменение | Ввод без кеша A → B | Секунды A → B |
 |---|---:|---:|---:|---:|---:|
-| [Подбор v1.6 → v1.7](../examples/ab/selection.json) | 8/8 | 112 348 → 113 721 | +1,22% | 43 152 → 47 085 | 4,79 → 4,87 |
-| [Навык установлен](../examples/ab/auto.json) | 8/12 | 282 607 → 318 195 | +12,59% | 56 946 → 67 507 | 13,86 → 15,63 |
-| [Вызвали по имени](../examples/ab/named.json) | 5/6 | 208 575 → 267 518 | +28,26% | 31 697 → 46 784 | 15,58 → 22,78 |
-| [Перепроверка Git](../examples/ab/recheck.json) | 0/2 | — | — | — | — |
+| [Подбор v1.6 → v1.7](examples/ab/selection.json) | 8/8 | 112 348 → 113 721 | +1,22% | 43 152 → 47 085 | 4,79 → 4,87 |
+| [Навык установлен](examples/ab/auto.json) | 8/12 | 282 607 → 318 195 | +12,59% | 56 946 → 67 507 | 13,86 → 15,63 |
+| [Вызвали по имени](examples/ab/named.json) | 5/6 | 208 575 → 267 518 | +28,26% | 31 697 → 46 784 | 15,58 → 22,78 |
+| [Перепроверка Git](examples/ab/recheck.json) | 0/2 | — | — | — | — |
 
 **Подбор.** Сравнили русский стартовый запрос и каталог [v1.6.0](https://github.com/Antyhc/codex-fit/tree/a506d778b0e5aec445537cedd916a4a2f2952dc3) с v1.7.0. В каждой из [восьми ситуаций](selection.md) дали модели описание вымышленного профиля и текст каталога. Обе версии верно выбрали следующий шаг 8 раз из 8, в том числе дважды пропустили дубли. v1.7 использовала больше токенов во всех восьми парах. Измеряли решение по ID, уточнение или отказ от лишней рекомендации. Доступ к GitHub, качество объяснений и установку этот тест не проверяет.
 
@@ -42,7 +42,7 @@
 **Без вызова модели.** Из папки проекта выполните первую команду для любой из четырёх серий. Вторая команда необязательна, нужен Node.js 20+. На Windows вместо `python3` используйте `py -3`.
 
 ```sh
-python3 -I -B scripts/ab_report.py examples/ab/auto.json fit-ab-report
+python3 -I -B scripts/ab_report.py docs/examples/ab/auto.json fit-ab-report
 node scripts/compare.cjs fit-ab-report/A.json fit-ab-report/B.json
 ```
 
@@ -72,10 +72,10 @@ Both arms had to pass under matching conditions. Token counts are sums over thos
 
 | Experiment and data | Pairs | Tokens A → B | Change | Uncached input A → B | Seconds A → B |
 |---|---:|---:|---:|---:|---:|
-| [Selection v1.6 → v1.7](../examples/ab/selection.json) | 8/8 | 112,348 → 113,721 | +1.22% | 43,152 → 47,085 | 4.79 → 4.87 |
-| [Skill installed](../examples/ab/auto.json) | 8/12 | 282,607 → 318,195 | +12.59% | 56,946 → 67,507 | 13.86 → 15.63 |
-| [Called by name](../examples/ab/named.json) | 5/6 | 208,575 → 267,518 | +28.26% | 31,697 → 46,784 | 15.58 → 22.78 |
-| [Git follow-up](../examples/ab/recheck.json) | 0/2 | — | — | — | — |
+| [Selection v1.6 → v1.7](examples/ab/selection.json) | 8/8 | 112,348 → 113,721 | +1.22% | 43,152 → 47,085 | 4.79 → 4.87 |
+| [Skill installed](examples/ab/auto.json) | 8/12 | 282,607 → 318,195 | +12.59% | 56,946 → 67,507 | 13.86 → 15.63 |
+| [Called by name](examples/ab/named.json) | 5/6 | 208,575 → 267,518 | +28.26% | 31,697 → 46,784 | 15.58 → 22.78 |
+| [Git follow-up](examples/ab/recheck.json) | 0/2 | — | — | — | — |
 
 **Selection.** We compared the Russian welcome prompt and catalog in [v1.6.0](https://github.com/Antyhc/codex-fit/tree/a506d778b0e5aec445537cedd916a4a2f2952dc3) and v1.7.0. Each of the [eight situations](selection.md#english) supplied a fictional profile and the catalog text. Both versions chose correctly 8/8 times, including two cases where an equivalent already existed. v1.7 used more tokens in all eight pairs. We scored the recommended ID, request for clarification or decision to skip. GitHub access, explanation quality and installation were outside this test.
 
@@ -101,7 +101,7 @@ The follow-up recorded answer correctness independently and allowed code 2 with 
 **Offline.** Run the first command in the repository with any of the four JSON files above. The second requires Node.js 20+ and is optional. On Windows replace `python3` with `py -3`.
 
 ```sh
-python3 -I -B scripts/ab_report.py examples/ab/auto.json fit-ab-report
+python3 -I -B scripts/ab_report.py docs/examples/ab/auto.json fit-ab-report
 node scripts/compare.cjs fit-ab-report/A.json fit-ab-report/B.json
 ```
 

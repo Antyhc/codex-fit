@@ -47,7 +47,7 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 4. Откройте **Дополнительно** и выберите `SHA256SUMS` для этой правки, если он у вас есть. Строка **Подтверждено по записи** показывает, сколько изменённых файлов удалось сверить. Без записи можно увидеть разницу. Для отката нужна отдельная проверка каждого файла.
 5. Посмотрите блок **Что проверить сначала**. После работы нажмите **Очистить данные**. Снимки останутся на диске.
 
-![Два файла изменились. Для одного обе суммы подтверждены.](../assets/maintenance-ru.webp)
+![Два файла изменились. Для одного обе суммы подтверждены.](assets/maintenance-ru.webp)
 
 **Что проверяет снимок**
 
@@ -62,9 +62,9 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 <a id="record"></a>
 ## Если суммы разошлись
 
-**Остановите откат.** Сверьте область, запись и более поздние правки. Не заменяйте текущий файл резервной копией. [Как сохранить новые изменения](../examples/rollback/changes.md).
+**Остановите откат.** Сверьте область, запись и более поздние правки. Не заменяйте текущий файл резервной копией. [Как сохранить новые изменения](examples/rollback/changes.md).
 
-Для одного файла нужны две строки в `SHA256SUMS`. Между суммой и меткой два пробела. [Готовый пример](../examples/rollback/SHA256SUMS) использует `rules.md` как условное имя `AGENTS.md`. Для новой записи используйте точное имя из таблицы.
+Для одного файла нужны две строки в `SHA256SUMS`. Между суммой и меткой два пробела. [Готовый пример](examples/rollback/SHA256SUMS) использует `rules.md` как условное имя `AGENTS.md`. Для новой записи используйте точное имя из таблицы.
 
 | Файл | Метка до | Метка после |
 |---|---|---|
@@ -85,7 +85,7 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 2. В той же вкладке откройте **Поделиться**. В поле **Формат ответа** выберите **Шаги с пояснениями**.
 3. Нажмите **Скачать файл · JSON**. Передайте только `Codex-Fit-preferences.json`.
 
-[Пример файла целиком](../examples/preferences.json)
+[Пример файла целиком](examples/preferences.json)
 
 ```json
 {
@@ -97,7 +97,7 @@ py -3 -I -B scripts/snapshot.py "$HOME/before.local.json" --project "C:\Work\М�
 
 На втором компьютере откройте **Поделиться → Выбрать файл**. Для тренировки подойдёт **Посмотреть пример**.
 
-![Сравнение своей задачи и полученной. Новый запрос просит только отчёт.](../assets/transfer-ru.webp)
+![Сравнение своей задачи и полученной. Новый запрос просит только отчёт.](assets/transfer-ru.webp)
 
 Выберите область проверки на этом компьютере. Просмотрите запрос и нажмите **Скопировать запрос для проверки**. Вставьте в новый локальный чат Codex и отправьте. Только тогда начнётся проверка, которая расходует лимит. Если вы предпочитаете прежнюю задачу, нажмите **Оставить мой выбор**.
 
@@ -137,7 +137,7 @@ python3 -I -B scripts/snapshot.py "$HOME/before.local.json" --check-version
 
 For a single project replace `--check-version` with `--project "/path/to/project"` on both runs. To check a profile and a project, use two separate pairs of files.
 
-![Two changed files. One matches both checksums in the record.](../assets/maintenance-en.webp)
+![Two changed files. One matches both checksums in the record.](assets/maintenance-en.webp)
 
 Keep `*.local.json` private. Snapshots contain time, platform, optional CLI version, file and directory fingerprints, known command names and counts. Use `scripts/snapshot.py` for these files. The [profile report](english.md) is a separate format. The page accepts `codex-fit/snapshot/1` up to 64 KiB.
 
@@ -147,7 +147,7 @@ Keep `*.local.json` private. Snapshots contain time, platform, optional CLI vers
 
 **Check a change record.** Use two lowercase SHA-256 digests of the exact file bytes separated from their labels by two spaces. Use `missing` in place of a digest for an absent version. A creation or deletion requires one matching hash and one absence marker. Two `missing` markers mean the file was absent in both snapshots and do not count as a verified change.
 
-Each pair uses `before/` and `after/` plus the same file name from the [table](#record). The [example](../examples/rollback/SHA256SUMS) uses `rules.md` as an alias for `AGENTS.md`. For larger records use a separate copy containing only the supported pairs, up to 16 KiB. No paths in the record are opened.
+Each pair uses `before/` and `after/` plus the same file name from the [table](#record). The [example](examples/rollback/SHA256SUMS) uses `rules.md` as an alias for `AGENTS.md`. For larger records use a separate copy containing only the supported pairs, up to 16 KiB. No paths in the record are opened.
 
 A match only confirms the two versions agree with the record. If either hash differs, **pause rollback**. Check any later edits and [agree on a new plan](english.md#rollback) before touching files.
 
@@ -157,11 +157,11 @@ A match only confirms the two versions agree with the record. If either hash dif
 Only the main selection and reply style travel. Each person chooses their own text, extra tasks and priority.
 
 1. In **Setup**, open **What do you need help with?** and select **Logs and data**.
-2. In the same tab, open **Share**. Under **Reply format**, choose **Steps with explanations** and click **Save choice · JSON**. Send only `Codex-Fit-preferences.json`. See [the complete example](../examples/preferences.json). Keep snapshots and records on your own computer.
+2. In the same tab, open **Share**. Under **Reply format**, choose **Steps with explanations** and click **Save choice · JSON**. Send only `Codex-Fit-preferences.json`. See [the complete example](examples/preferences.json). Keep snapshots and records on your own computer.
 3. Your teammate selects **Share → Choose preferences**. Compare the choices and select a local scope. Use **Copy check prompt** or **Keep my choice**.
 4. Paste the check prompt into a fresh local Codex chat. Sending it uses your allowance. It asks for a fresh assessment and a plan only.
 
-![The incoming task and existing local choice are shown together.](../assets/transfer-en.webp)
+![The incoming task and existing local choice are shown together.](assets/transfer-en.webp)
 
 The format accepts one of 12 scenarios and one of two reply styles, up to 1 KiB. Extra fields are rejected. Opening the file again replaces the preview. It leaves local choices, installations, paths, permissions and trust untouched.
 

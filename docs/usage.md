@@ -70,7 +70,7 @@
 <a id="series"></a>
 ## Несколько задач или повторов
 
-Возьмите [A.json](../examples/usage/A.json) и [B.json](../examples/usage/B.json) из папки `examples/usage`. Это те же данные, что в демонстрации. Откройте обе копии в текстовом редакторе и подставьте свои числа. Выберите полученные файлы в конструкторе. Для сводок поля заполняются из файлов.
+Возьмите [A.json](examples/usage/A.json) и [B.json](examples/usage/B.json) из папки `docs/examples/usage`. Это те же данные, что в демонстрации. Откройте обе копии в текстовом редакторе и подставьте свои числа. Выберите полученные файлы в конструкторе. Для сводок поля заполняются из файлов.
 
 В каждой сводке нужен объект `{"format":"codex-fit/1","runs":[...]}` с 1–500 запусками. Каждая запись в `runs` описывает одну попытку.
 
@@ -94,7 +94,7 @@
 
 ```sh
 node scripts/compare.cjs --demo
-node scripts/compare.cjs examples/usage/A.json examples/usage/B.json
+node scripts/compare.cjs docs/examples/usage/A.json docs/examples/usage/B.json
 node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run
 ```
 
@@ -159,7 +159,7 @@ node scripts/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
 
 Completed tool items count once per ID within a turn. Repeat hints require the same recognized read command and identical nonempty output. Fit handles a subset of simple `cat`, `head`, `tail`, `sed -n` and `Get-Content` commands. Other actions reset the check. Reads inside MCP calls and complex shell commands are outside its scope.
 
-**More than one task.** Copy [A.json](../examples/usage/A.json) and [B.json](../examples/usage/B.json). Edit the copies and select one on each side. Each file uses `format` equal to `codex-fit/1` and a `runs` list of 1–500 entries. A unique `task` string and positive integer `trial` match each pair regardless of list order. Match `version`, `model`, `effort` and `conditions` across a pair only when verified. The last field identifies everything held constant.
+**More than one task.** Copy [A.json](examples/usage/A.json) and [B.json](examples/usage/B.json). Edit the copies and select one on each side. Each file uses `format` equal to `codex-fit/1` and a `runs` list of 1–500 entries. A unique `task` string and positive integer `trial` match each pair regardless of list order. Match `version`, `model`, `effort` and `conditions` across a pair only when verified. The last field identifies everything held constant.
 
 Use `quality` values `pass`, `fail` or `unknown`. Set `expected` to `on`, `off` or `unknown` for B on both sides. Record `activation` separately per run as `seen`, `not_seen`, `failed` or `unknown`. Default `status` is `ok`. Mark `partial`, `failed` or `missing` attempts explicitly. Leave out unknown metrics. Use only the pair key and status for a missing run. Record attempts missing from both files explicitly. The report shows a median and range for defined pair percentages and recalculates the total without each task, including all its trials.
 

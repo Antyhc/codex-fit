@@ -22,7 +22,7 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 
 > Codex может пропустить шаг. Проверьте план перед подтверждением. Установку каждой дополнительной программы согласуйте отдельно.
 
-[![Открыть Codex Fit на сайте. Вы решаете, что установить.](assets/cover-ru.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#ru)
+[![Открыть Codex Fit на сайте. Вы решаете, что установить.](docs/assets/cover-ru.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#ru)
 
 На [сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru) есть кнопка **Скопировать запрос**. В [офлайн-версии](Codex-Fit.html) доступны [ручной выбор](#builder) всех 33 навыков и профиль [Game Development](recipes/profiles/game-development.ru.md) для игр и редакторов карт.
 
@@ -46,7 +46,7 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 > **Codex** · Сверьте результат на коротком логе. Сохранить навык для всех проектов?<br>
 > **Вы** · Да, сохрани для всех проектов.
 
-<img src="assets/plan-ru.svg" width="540" alt="Пример плана на тестовом логе из 10 000 строк. Codex пропускает поиск и ждёт разрешения добавить разбор логов.">
+<img src="docs/assets/plan-ru.svg" width="540" alt="Пример плана на тестовом логе из 10 000 строк. Codex пропускает поиск и ждёт разрешения добавить разбор логов.">
 
 [Как проверить подбор](docs/selection.md)
 
@@ -98,7 +98,7 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 
 Укажите область и скопируйте запрос. В него войдут полные тексты выбранных навыков, поэтому доступ к GitHub не нужен. Проверьте план в Codex. На шаге 3 нажмите **Выбрать навыки**, отметьте только то, что хотите сохранить, и отправьте второй запрос в тот же чат.
 
-![На сайте можно сразу скопировать общий запрос или перейти к ручному выбору.](assets/start-ru.webp)
+![На сайте можно сразу скопировать общий запрос или перейти к ручному выбору.](docs/assets/start-ru.webp)
 
 [Установка через терминал, проверка и отмена](docs/recipes.md) · [Каталог для подбора](recipes/README.ru.md)
 
@@ -191,7 +191,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 [Расход токенов → Посмотреть пример](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-demo). На четырёх вымышленных задачах расход снизился на 16,67%. Без четвёртой задачи расход вырос на 4,55%. В этой задаче нет записи о запуске инструмента. Приписывать ему экономию рано.
 
-![Четыре вымышленные задачи и вклад каждой в итог.](assets/usage-ru.webp)
+![Четыре вымышленные задачи и вклад каждой в итог.](docs/assets/usage-ru.webp)
 
 [Как сравнить свои запуски](docs/usage.md) · [Открыть «Расход токенов»](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage)
 
@@ -203,7 +203,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 [Изменения → Посмотреть пример](https://codex-fit.aheadiguana64.chatgpt.site/#ru-settings-demo). В примере правка `AGENTS.md` совпала с записью. В `config.toml` стоит проверить два одинаковых подключения.
 
-![Сравнение двух снимков с предупреждением о повторе.](assets/maintenance-ru.webp)
+![Сравнение двух снимков с предупреждением о повторе.](docs/assets/maintenance-ru.webp)
 
 [Как сделать два снимка](docs/maintenance.md) · [Открыть «Изменения»](https://codex-fit.aheadiguana64.chatgpt.site/#ru-settings)
 
@@ -219,7 +219,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 В файл попадут только основная задача из списка и формат ответа. Описание из поля **Моя задача**, пути, права и снимки останутся у вас.
 
-![Перенос задачи и формата ответа без истории, настроек доступа и путей.](assets/transfer-ru.webp)
+![Перенос задачи и формата ответа без истории, настроек доступа и путей.](docs/assets/transfer-ru.webp)
 
 [Что именно попадёт в файл](docs/maintenance.md#share)
 
@@ -239,7 +239,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 Сохраните путь к записи изменений. Если файл с тех пор редактировали, сравните версии перед отменой.
 
-![Расширенная настройка с выбором задачи и режима.](assets/builder-ru.webp)
+![Расширенная настройка с выбором задачи и режима.](docs/assets/builder-ru.webp)
 
 [Проверить профиль](docs/check.md#profile) · [Проверить проект](docs/check.md#project) · [Два новых чата](docs/session.md) · [Как отменить правку](docs/check.md#undo)
 
@@ -292,9 +292,9 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 <details>
 <summary><strong>Пример с журналом из 10 000 строк</strong></summary>
 
-![Вымышленный журнал и сводка в 59 байт.](assets/logs.svg)
+![Вымышленный журнал и сводка в 59 байт.](docs/assets/logs.svg)
 
-Из распакованной папки запустите `py -3 -I -B examples/log_demo.py` на Windows или `python3 -I -B examples/log_demo.py` на Linux и macOS. Нужен Python 3.10+. [Скрипт](examples/log_demo.py) измеряет размер текста в байтах. Расход токенов не измерялся.
+Из распакованной папки запустите `py -3 -I -B docs/examples/log_demo.py` на Windows или `python3 -I -B docs/examples/log_demo.py` на Linux и macOS. Нужен Python 3.10+. [Скрипт](docs/examples/log_demo.py) измеряет размер текста в байтах. Расход токенов не измерялся.
 
 </details>
 
@@ -316,7 +316,7 @@ npx skills add Antyhc/codex-fit --skill codex-fit-analyze-logs --skill codex-fit
 
 ---
 
-[План развития](docs/roadmap.md) · [Инструменты](docs/tools.md) · [Что нового](CHANGELOG.md) · [Как помочь](.github/CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
+[План развития](docs/roadmap.md) · [Инструменты](docs/tools.md) · [Что нового](docs/CHANGELOG.md) · [Как помочь](.github/CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
 
 Независимый проект сообщества. У сторонних программ свои лицензии.
 

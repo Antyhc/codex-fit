@@ -1,6 +1,6 @@
 # План развития Codex Fit
 
-[English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](../CHANGELOG.md)
+[English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](CHANGELOG.md)
 
 ## 2.0 · Сводка в первом сообщении
 
@@ -98,7 +98,7 @@
 <a id="english"></a>
 ## Roadmap
 
-[Home](../README.md) · [Shipped changes](../CHANGELOG.md#english) · [How to test](../.github/CONTRIBUTING.md#english)
+[Home](../README.md) · [Shipped changes](CHANGELOG.md#english) · [How to test](../.github/CONTRIBUTING.md#english)
 
 ### 2.0 · First-turn summaries
 

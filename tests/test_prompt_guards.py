@@ -43,14 +43,13 @@ class PromptGuards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "scripts").mkdir()
-            (root / "docs").mkdir()
-            (root / "examples/ab").mkdir(parents=True)
+            (root / "docs/examples/ab").mkdir(parents=True)
             shutil.copytree(ROOT / "recipes", root / "recipes")
             for path in ("README.md", "README.ru.md", "docs/START.md", "docs/START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
                          "scripts/usage.cjs", "scripts/maintenance.cjs", "scripts/recipes.py", "scripts/ab_report.py",
-                         "examples/ab/auto.json", "examples/ab/named.json", "examples/ab/recheck.json",
-                         "examples/ab/selection.json", "scripts/large_report.py",
-                         "examples/ab/large.json", "examples/ab/descriptions.json"):
+                         "docs/examples/ab/auto.json", "docs/examples/ab/named.json", "docs/examples/ab/recheck.json",
+                         "docs/examples/ab/selection.json", "scripts/large_report.py",
+                         "docs/examples/ab/large.json", "docs/examples/ab/descriptions.json"):
                 shutil.copyfile(ROOT / path, root / path)
             command = [sys.executable, "-I", "-B", "scripts/sync_prompts.py"]
             subprocess.run(command, cwd=root, capture_output=True, check=True)

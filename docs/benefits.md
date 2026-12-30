@@ -9,7 +9,7 @@
 
 **До обработки** · 10 000 строк тестового лога, 139 006 токенов.
 
-**После обработки** · 35 токенов. Вот вся сводка из [примера](../examples/benefits.py).
+**После обработки** · 35 токенов. Вот вся сводка из [примера](examples/benefits.py).
 
 > `3 errors. E_IO x2 at 1, 5000. E_Карта x1 at 10000. 0 omitted, 0 unparsed.`
 
@@ -44,10 +44,10 @@
 В корне репозитория запустите команду с Python 3.10+ и Git. На Windows замените `python3` на `py -3`.
 
 ```sh
-python3 -I -B examples/benefits.py
+python3 -I -B docs/examples/benefits.py
 ```
 
-Скрипт работает без сети во временном репозитории. Он сверяет номера строк в логе, все совпадения поиска и результат `git diff --cached --check`. В [демо на 59 байт](../examples/log_demo.py) идентификаторы записей идут общим списком. Здесь видно, где встретился каждый код.
+Скрипт работает без сети во временном репозитории. Он сверяет номера строк в логе, все совпадения поиска и результат `git diff --cached --check`. В [демо на 59 байт](examples/log_demo.py) идентификаторы записей идут общим списком. Здесь видно, где встретился каждый код.
 
 В примере PR скрипт меняет лимит в копии файла и проверяет каждую изменённую строку с ожидаемым результатом в `git diff`. Два других примера независимы от PR. Скрипт сверяет суммы по группам с итогами вымышленного отчёта JUnit и сопоставляет изменённые строки с данными покрытия в тестовом JSON. Сетевые запросы и запуск тестов проекта не нужны.
 
@@ -59,7 +59,7 @@ python3 -I -B examples/benefits.py
 Для этой проверки использованы Node.js 24 и пакет `tiktoken@1.0.22` из npm. Они не нужны для самих навыков. Если хотите повторить замер, подготовьте отдельную копию проекта с этим пакетом и выполните в ней команду.
 
 ```sh
-python3 -I -B examples/benefits.py --include-text | node -e "const t = require('tiktoken').get_encoding('o200k_base'); const data = JSON.parse(require('node:fs').readFileSync(0,'utf8')); for (const [k,v] of Object.entries(data)) console.log(k, t.encode(v.text).length, t.encode(v.summary+'\n').length); t.free()"
+python3 -I -B docs/examples/benefits.py --include-text | node -e "const t = require('tiktoken').get_encoding('o200k_base'); const data = JSON.parse(require('node:fs').readFileSync(0,'utf8')); for (const [k,v] of Object.entries(data)) console.log(k, t.encode(v.text).length, t.encode(v.summary+'\n').length); t.free()"
 ```
 
 Флаг `--include-text` добавляет полные вымышленные данные в поле `text`. Считаем отдельно `text` и `summary` с добавленным LF. Поле `reduction_pct` показывает сокращение в байтах.
@@ -77,7 +77,7 @@ This page measures text size before and after processing. For whole-task usage, 
 
 **Before** · 10,000 synthetic log lines, 139,006 tokens.
 
-**After** · 35 tokens. Here’s the complete summary from the [example](../examples/benefits.py).
+**After** · 35 tokens. Here’s the complete summary from the [example](examples/benefits.py).
 
 > `3 errors. E_IO x2 at 1, 5000. E_Карта x1 at 10000. 0 omitted, 0 unparsed.`
 
@@ -112,10 +112,10 @@ The two `E_IO` errors are on lines 1 and 5,000. The third error is on line 10,00
 Run this from the repository root with Python 3.10+ and Git. On Windows, replace `python3` with `py -3`.
 
 ```sh
-python3 -I -B examples/benefits.py
+python3 -I -B docs/examples/benefits.py
 ```
 
-The script runs offline in a temporary repository. It checks the log locations, all search results and the output of `git diff --cached --check`. The [59-byte demo](../examples/log_demo.py) lists the record IDs together. Here each error code has its own line numbers.
+The script runs offline in a temporary repository. It checks the log locations, all search results and the output of `git diff --cached --check`. The [59-byte demo](examples/log_demo.py) lists the record IDs together. Here each error code has its own line numbers.
 
 The PR example changes the cap in a file copy and checks every changed assertion in `git diff`. The two report examples are independent of this PR. The script reconciles grouped failures with the totals in synthetic JUnit XML and compares changed lines with a synthetic JSON coverage report. Neither example runs your project's tests.
 
@@ -127,7 +127,7 @@ Both tables use the same English text from the `summary` fields. Sizes count UTF
 The token check used Node.js 24 and the npm package `tiktoken@1.0.22`. The skills themselves need neither. To repeat the measurement, run this command in a disposable copy of the project with that package installed.
 
 ```sh
-python3 -I -B examples/benefits.py --include-text | node -e "const t = require('tiktoken').get_encoding('o200k_base'); const data = JSON.parse(require('node:fs').readFileSync(0,'utf8')); for (const [k,v] of Object.entries(data)) console.log(k, t.encode(v.text).length, t.encode(v.summary+'\n').length); t.free()"
+python3 -I -B docs/examples/benefits.py --include-text | node -e "const t = require('tiktoken').get_encoding('o200k_base'); const data = JSON.parse(require('node:fs').readFileSync(0,'utf8')); for (const [k,v] of Object.entries(data)) console.log(k, t.encode(v.text).length, t.encode(v.summary+'\n').length); t.free()"
 ```
 
 The `--include-text` flag adds the full synthetic input in `text`. The command counts `text` and `summary` plus a final LF separately. The `reduction_pct` field measures the reduction in bytes.

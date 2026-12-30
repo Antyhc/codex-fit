@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import profile, sync_prompts
-from examples import log_demo
+from docs.examples import log_demo
 
 
 class FitTests(unittest.TestCase):
@@ -189,11 +189,11 @@ class FitTests(unittest.TestCase):
             readme = (ROOT / name).read_text(encoding="utf-8")
             version = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide).group(1)
             self.assertIn(version, readme)
-            cover = "assets/cover.svg" if lang == "en" else "assets/cover-ru.svg"
+            cover = "docs/assets/cover.svg" if lang == "en" else "docs/assets/cover-ru.svg"
             self.assertLess(readme.index(cover), readme.index("<details>"))
-            self.assertLess(readme.index(f"assets/plan-{lang}.svg"), readme.index(f"assets/builder-{lang}.webp"))
+            self.assertLess(readme.index(f"docs/assets/plan-{lang}.svg"), readme.index(f"docs/assets/builder-{lang}.webp"))
             self.assertIn("README.ru.md" if lang == "en" else "README.md", readme.splitlines()[2])
-            self.assertEqual(readme.count("assets/builder-"), 1)
+            self.assertEqual(readme.count("docs/assets/builder-"), 1)
 
     def test_first_visit_and_comparison(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
@@ -210,14 +210,14 @@ class FitTests(unittest.TestCase):
             starter = sync_prompts.welcome_prompt(lang)
             self.assertIn(starter, first)
             self.assertIn("wait for my approval" if lang == "en" else "без моего согласия", starter)
-            self.assertIn(f"](recipes/{name})", first.split("assets/cover")[0])
-            self.assertIn(f"assets/plan-{lang}.svg", first)
+            self.assertIn(f"](recipes/{name})", first.split("docs/assets/cover")[0])
+            self.assertIn(f"docs/assets/plan-{lang}.svg", first)
             self.assertIn("can miss a step" if lang == "en" else "может пропустить шаг", first)
             self.assertIn("](#offline)", navigation)
             self.assertIn("Copy prompt" if lang == "en" else "Скопировать запрос", first)
             self.assertIn("```text", readme.split('<a id="offline">')[1])
             self.assertIn("archive/refs/heads/main.zip", readme)
-            self.assertIn(f"assets/usage-{lang}.webp", readme)
+            self.assertIn(f"docs/assets/usage-{lang}.webp", readme)
             self.assertIn("docs/usage.md", readme)
             self.assertIn(f"{action} → {demo}", readme)
             for label in (action, demo):
@@ -236,7 +236,7 @@ class FitTests(unittest.TestCase):
             self.assertIn("той же вкладке" if lang == "ru" else "same browser tab", doc.lower())
             for label in (compare, share, download):
                 self.assertIn(label, page)
-            self.assertIn(f"assets/maintenance-{lang}.webp", doc)
+            self.assertIn(f"docs/assets/maintenance-{lang}.webp", doc)
             self.assertIn("Codex-Fit-preferences.json", doc)
             self.assertIn("docs/maintenance.md", doc)
 
@@ -292,7 +292,9 @@ class FitTests(unittest.TestCase):
     def test_documents(self):
         for path in ROOT.rglob("*.md"):
             content = path.read_text(encoding="utf-8")
-            for url in re.findall(r'\]\(([^)]+)\)', content):
+            links = re.findall(r'\]\(([^)]+)\)', content)
+            links.extend(re.findall(r"""<img\b[^>]*\bsrc=["']([^"']+)["']""", content, re.I))
+            for url in links:
                 if url.startswith("https://"):
                     continue
                 name, _, anchor = url.partition("#")
@@ -300,7 +302,7 @@ class FitTests(unittest.TestCase):
                 self.assertTrue(target.is_file(), (path, url))
                 if anchor:
                     self.assertIn(f'id="{anchor}"', target.read_text(encoding="utf-8"), url)
-        for item in (ROOT / "assets").glob("*.svg"):
+        for item in (ROOT / "docs" / "assets").glob("*.svg"):
             ET.parse(item)
 
 

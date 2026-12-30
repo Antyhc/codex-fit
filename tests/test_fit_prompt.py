@@ -150,7 +150,7 @@ class FitPromptTests(unittest.TestCase):
             ("prepared", "prepared", 6, (185487, 74572)),
             ("rewrite", "automatic", 3, (75136, 75104)),
         ]:
-            rows = json.loads((ROOT / "examples/ab" / (series + ".json")).read_bytes())
+            rows = json.loads((ROOT / "docs/examples/ab" / (series + ".json")).read_bytes())
             stats = report["summarize"](rows)
             self.assertTrue(all(row["mode"] == mode for row in rows))
             self.assertEqual(stats["all"]["valid_pairs"], pairs)

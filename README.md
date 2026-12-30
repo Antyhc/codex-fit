@@ -22,7 +22,7 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.md
 
 > Codex can miss a step. Review the plan before approving it. Approve each additional program separately.
 
-[![Open Codex Fit on the web. You choose what to install.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+[![Open Codex Fit on the web. You choose what to install.](docs/assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
 
 Use **Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en). The [offline version](Codex-Fit.html) includes a [manual picker](#builder) with all 33 skills and a [Game Development profile](recipes/profiles/game-development.md) for games and map editors.
 
@@ -46,7 +46,7 @@ Use **Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.sit
 > **Codex** · Check the counts against a short log. Save this skill for all projects?<br>
 > **You** · Yes, save it for all projects.
 
-<img src="assets/plan-en.svg" width="540" alt="A sample plan for a 10,000-line log. Codex skips search and waits for you to approve log analysis.">
+<img src="docs/assets/plan-en.svg" width="540" alt="A sample plan for a 10,000-line log. Codex skips search and waits for you to approve log analysis.">
 
 [How to check recommendations](docs/selection.md#english)
 
@@ -98,7 +98,7 @@ Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#e
 
 Choose a scope and copy the prompt. It includes the full text of every selected skill, so Codex can work without GitHub access. Review the plan in Codex. In step 3, open **Choose skills**, check only what you want to save and send the follow-up in the same chat.
 
-![On the website, copy the same prompt or open the manual picker.](assets/start-en.webp)
+![On the website, copy the same prompt or open the manual picker.](docs/assets/start-en.webp)
 
 [Terminal setup, checks and undo](docs/recipes.en.md) · [Selection catalog](recipes/README.md)
 
@@ -191,7 +191,7 @@ Copying a prompt or viewing an example uses no Codex tokens. Each prompt you sen
 
 [Token usage → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-demo). Across four fictional tasks, usage fell 16.67%. Without task four, usage rose 4.55%. There’s no record of the tool running on that task, so we can’t credit it for the savings.
 
-![Four fictional tasks and how each affects the result.](assets/usage-en.webp)
+![Four fictional tasks and how each affects the result.](docs/assets/usage-en.webp)
 
 [Compare your own runs](docs/usage.md#english) · [Open Token usage](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage)
 
@@ -203,7 +203,7 @@ Copying a prompt or viewing an example uses no Codex tokens. Each prompt you sen
 
 [Changes → Try an example](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings-demo). In this example the `AGENTS.md` change matches the record. Two identical connections in `config.toml` deserve a closer look.
 
-![Two snapshots with a duplicate warning.](assets/maintenance-en.webp)
+![Two snapshots with a duplicate warning.](docs/assets/maintenance-en.webp)
 
 [Take your own snapshots](docs/maintenance.md#english) · [Open Changes](https://codex-fit.aheadiguana64.chatgpt.site/#en-settings)
 
@@ -219,7 +219,7 @@ Copying a prompt or viewing an example uses no Codex tokens. Each prompt you sen
 
 The file contains only the main task you picked from the list and the reply style. The file skips the text from **My task**, paths, permissions and snapshots.
 
-![Transfer the task and reply style without paths, history or permissions.](assets/transfer-en.webp)
+![Transfer the task and reply style without paths, history or permissions.](docs/assets/transfer-en.webp)
 
 [See what the file contains](docs/maintenance.md#sharing)
 
@@ -239,7 +239,7 @@ Stay in **Report only** if the client version or the undo procedure is unclear. 
 
 Keep the path to the change record. If the file changed again, compare versions before restoring anything.
 
-![Advanced settings with task and mode selection.](assets/builder-en.webp)
+![Advanced settings with task and mode selection.](docs/assets/builder-en.webp)
 
 [Check your profile](docs/english.md) · [Check a project](docs/english.md#project) · [Two fresh chats](docs/session.md#english) · [Undo](docs/english.md#rollback)
 
@@ -291,7 +291,7 @@ Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/docs/REPORT.e
 <details>
 <summary><strong>Try a 10,000-line log</strong></summary>
 
-Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3.10+. On Windows use `py -3` instead of `python3`. The [demo](examples/log_demo.py) measures text size in bytes. Token usage was not measured.
+Run `python3 -I -B docs/examples/log_demo.py` from the extracted folder with Python 3.10+. On Windows use `py -3` instead of `python3`. The [demo](docs/examples/log_demo.py) measures text size in bytes. Token usage was not measured.
 
 </details>
 
@@ -313,7 +313,7 @@ For the local Codex CLI and local chats in the app. Check each client version se
 
 ---
 
-[Roadmap](docs/roadmap.md#english) · [What’s new](CHANGELOG.md#english) · [Contributing](.github/CONTRIBUTING.md#english) · [Report an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
+[Roadmap](docs/roadmap.md#english) · [What’s new](docs/CHANGELOG.md#english) · [Contributing](.github/CONTRIBUTING.md#english) · [Report an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
 
 Independent community project. Third-party tools keep their own licenses.
 

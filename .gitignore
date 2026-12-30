@@ -8,3 +8,4 @@ node_modules/
 .codex-fit/
 *.local.json
 fit-ab-*/
+/fit-site/

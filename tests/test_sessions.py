@@ -229,7 +229,7 @@ class SessionFixtureTests(unittest.TestCase):
             check_session.compare(" ", self.b)
 
     def test_later_edit_changes_the_documented_hash(self):
-        example = ROOT / "examples/rollback"
+        example = ROOT / "docs/examples/rollback"
         saved = (example / "after/rules.md").read_bytes()
         current = saved + "\nПеред сдачей запусти тесты.\n".encode()
         for data in (saved, current):
@@ -332,11 +332,11 @@ class SessionFixtureTests(unittest.TestCase):
             guide = (ROOT / "docs" / name).read_text(encoding="utf-8")
             for phrase in phrases:
                 self.assertIn(phrase, guide)
-        example = (ROOT / "examples/rollback/changes.md").read_text(encoding="utf-8")
+        example = (ROOT / "docs/examples/rollback/changes.md").read_text(encoding="utf-8")
         self.assertIn("Если хеш не совпал", example)
 
     def test_example_manifest_is_exact_and_complete(self):
-        root = ROOT / "examples/rollback"
+        root = ROOT / "docs/examples/rollback"
         manifest = (root / "SHA256SUMS").read_text().splitlines()
         expected = ["before/rules.md", "after/rules.md"]
         self.assertEqual([line.split("  ")[1] for line in manifest], expected)

@@ -193,7 +193,7 @@ def render(text, reports=None):
     experiment = {}
     report = runpy.run_path(str(ROOT / "scripts/ab_report.py"))
     for name in ("auto", "named", "recheck", "selection"):
-        rows = json.loads((ROOT / f"examples/ab/{name}.json").read_text(encoding="utf-8"))
+        rows = json.loads((GUIDES / f"examples/ab/{name}.json").read_text(encoding="utf-8"))
         pairs = report["group_runs"](rows)
         if any(set(pair) != {"A", "B"} for pair in pairs.values()):
             raise ValueError("The published experiment contains an unfinished pair.")
@@ -206,7 +206,7 @@ def render(text, reports=None):
     build = runpy.run_path(str(ROOT / "scripts/large_report.py"))["report"]
     data = {}
     for key, filename in (("standard", "large"), ("visible", "descriptions")):
-        rows = json.loads((ROOT / f"examples/ab/{filename}.json").read_text(encoding="utf-8"))
+        rows = json.loads((GUIDES / f"examples/ab/{filename}.json").read_text(encoding="utf-8"))
         data[key] = build(rows, key == "visible")
         pairs = data[key]["pairs"]["BC"]
         if (any(arm["runs"] != 6 for arm in data[key]["arms"].values())

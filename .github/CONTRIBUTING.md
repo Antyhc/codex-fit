@@ -14,7 +14,7 @@
 
 1. Сверьте `codex --version` и локальную справку с [журналом обновлений](https://learn.chatgpt.com/docs/changelog) и нужным разделом документации — [правила](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [настройки](https://learn.chatgpt.com/docs/config-file/config-basic), [навыки](https://learn.chatgpt.com/docs/build-skills) или [MCP](https://developers.openai.com/codex/mcp/).
 2. Исправьте [START.md](../docs/START.md) и [START.en.md](../docs/START.en.md) вместе. Оставьте пять шагов, выбор области, возможность отказаться и откат. Подробности об отдельных программах лучше хранить в [каталоге](../docs/tools.md). Оба запроса должны работать без него.
-3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Старый адрес README.en.md ведёт к английской версии. Добавьте запись в [историю](../CHANGELOG.md).
+3. При изменении инструкции обновите номер `vX.Y.Z` в заголовках обоих START и в README.md и README.ru.md. Добавьте запись в [историю](../docs/CHANGELOG.md).
 4. Обновляйте [результаты проверки клиента](../docs/verification.md#results) только после запуска в указанной среде. Для изменений интерфейса обновите снимки экрана на обоих языках. Скройте адресную строку и личные данные.
 
 ## Где править запросы
@@ -44,8 +44,8 @@ git diff --check
 1. **Текст и интерфейс.** Пройдите от README до копирования по [списку проверок](../docs/design.md#check) на русском и английском. Попробуйте без мыши, при ширине 320 пикселей и отдельно при увеличении до 200%. Проверьте ошибку и повторную попытку.
 2. **Собрать запрос.** Сверьте первый запрос в README, на сайте и в буфере обмена. Проверьте, что он просит только план и ждёт выбора. В ручном режиме выберите один навык, затем профиль Game Development и все 33 навыка. Сверьте каждый запрос с выбором. При смене набора или области нужно заново подтвердить, что сохранить. В подробной настройке сверьте ещё и скачанный файл. Режим «Без установок» должен исключать пакетные менеджеры.
 3. **Расход токенов.** В [примере](../docs/usage.md) ожидаются −16,67% по всем задачам и +4,55% без четвёртой. Проверьте, что выгрузка не содержит исходных текстов и путей, а очистка сохраняет запрос.
-4. **Изменения.** Сверьте [контрольные суммы](../examples/rollback/SHA256SUMS) с двумя снимками. Новая строка в тестовом файле должна сохраниться и вызвать предупреждение.
-5. **Поделиться.** Дважды импортируйте [один файл](../examples/preferences.json). Оба запроса должны совпасть и просить только отчёт. Локальный выбор сохраняется. Текст «Моя задача» в файл не попадает. Лишнее поле вызывает ошибку.
+4. **Изменения.** Сверьте [контрольные суммы](../docs/examples/rollback/SHA256SUMS) с двумя снимками. Новая строка в тестовом файле должна сохраниться и вызвать предупреждение.
+5. **Поделиться.** Дважды импортируйте [один файл](../docs/examples/preferences.json). Оба запроса должны совпасть и просить только отчёт. Локальный выбор сохраняется. Текст «Моя задача» в файл не попадает. Лишнее поле вызывает ошибку.
 6. **Область процедур.** В Windows используйте результаты GitHub Actions для одноразовой машины. В Linux и macOS с Git и Codex CLI запустите `python3 -I -B scripts/check_recipes.py`. Ожидается `"discovery": "passed"` после проверки обоих языков и отмены в двух временных проектах. Проверка не вызывает модель. [Проверка поведения в чате](../docs/recipes.md) выполняется отдельно.
 
 ### Проверка CLI в GitHub Actions
@@ -67,7 +67,7 @@ git diff --check
 
 **Recipes.** Edit the pair together, for example [logs.md](../recipes/logs.md) and [logs.en.md](../recipes/logs.en.md). Keep each file within 25 lines. Keep the same `name` and translate the `description`. Describe the task, steps and verification. Use a Bad / Good pair to show what to include in chat and what to omit. For a new skill, register its ID and name suffix in `NAMES` in [recipes.py](../scripts/recipes.py) and update the [English](../docs/recipes.en.md) and [Russian](../docs/recipes.md) invocation tables.
 
-**If Codex changes**, check `codex --version` and local help against the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both START files together and keep them self-contained. For a prompt change, bump the version in both START titles and both main READMEs. Update the [history](../CHANGELOG.md#english) and refresh both screenshots if the page changed.
+**If Codex changes**, check `codex --version` and local help against the [official changelog](https://learn.chatgpt.com/docs/changelog). Update both START files together and keep them self-contained. For a prompt change, bump the version in both START titles and both main READMEs. Update the [history](../docs/CHANGELOG.md#english) and refresh both screenshots if the page changed.
 
 **Where to edit prompts**
 
@@ -83,8 +83,8 @@ git diff --check
 1. Follow the [design checks](../docs/design.md#english) from README to copy in both languages. Try the keyboard, a 320 px viewport and 200% zoom separately. Recover from an error.
 2. Compare the starter prompt in the README, on the website and on the clipboard. Check that it requests a plan and waits for a choice. In the manual picker, try one skill, the Game Development profile and all 33 skills. Match each prompt to the selection. Check that changing the set or scope clears previous approvals. In advanced settings check the download too. No-install mode must exclude package managers.
 3. Try the usage example. Expect −16.67% overall and +4.55% without task four. Check that the export omits raw text and paths. Clearing data should preserve the prompt.
-4. Compare [checksums](../examples/rollback/SHA256SUMS) against two snapshots. A later edit should remain intact and trigger a warning.
-5. Import [the same choice](../examples/preferences.json) twice. Confirm matching report-only prompts, unchanged local choices and rejection of unknown fields. Check that the file excludes free text from **My task**.
+4. Compare [checksums](../docs/examples/rollback/SHA256SUMS) against two snapshots. A later edit should remain intact and trigger a warning.
+5. Import [the same choice](../docs/examples/preferences.json) twice. Confirm matching report-only prompts, unchanged local choices and rejection of unknown fields. Check that the file excludes free text from **My task**.
 6. On Windows, use the disposable VM results in GitHub Actions. On Linux and macOS with Git and Codex CLI, run `python3 -I -B scripts/check_recipes.py`. Look for `"discovery": "passed"` after testing both languages and undo in two temporary projects. This makes no model calls. Check [behavior in chat](../docs/recipes.en.md) separately.
 
 **CLI in GitHub Actions.** On pushes to `main` and manual runs, each runner installs CLI 0.172.0 in a temporary directory and runs `python -I -B scripts/check_scope.py --check-input`. Only pushes to `main` run `scripts/check_recipes.py` as an extra step. Pull requests skip both steps.

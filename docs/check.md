@@ -44,14 +44,14 @@
 
 ```powershell
 py -3 -I -B scripts/profile.py --global
-py -3 -I -B examples/log_demo.py
+py -3 -I -B docs/examples/log_demo.py
 ```
 
 **Linux и macOS**
 
 ```sh
 python3 -I -B scripts/profile.py --global
-python3 -I -B examples/log_demo.py
+python3 -I -B docs/examples/log_demo.py
 ```
 
 Первая команда показывает сведения о компьютере, командах и локальном профиле Codex. Подробности ниже.
@@ -223,12 +223,12 @@ python3 -I -B scripts/profile.py --package-json "$HOME/Projects/Example"
 
 **Если доступна приватная папка**, сохраните путь для каждой области отдельно. Например, `~/.codex-fit/undo/demo/global/` для профиля и `~/.codex-fit/undo/demo/project/` для проекта. Проверьте файлы по фактическому пути из ответа.
 
-| Файл в [условном примере](../examples/rollback/changes.md) | Что внутри |
+| Файл в [условном примере](examples/rollback/changes.md) | Что внутри |
 |---|---|
-| [changes.md](../examples/rollback/changes.md) | Область, согласованная правка, логические пути и шаги для отмены |
-| [SHA256SUMS](../examples/rollback/SHA256SUMS) | Отдельная сумма для каждой версии. Сумма помогает сравнить файлы, для восстановления нужен исходный текст |
-| [before/rules.md](../examples/rollback/before/rules.md) | Исходное правило о языке |
-| [after/rules.md](../examples/rollback/after/rules.md) | То же правило и добавленный абзац о журналах |
+| [changes.md](examples/rollback/changes.md) | Область, согласованная правка, логические пути и шаги для отмены |
+| [SHA256SUMS](examples/rollback/SHA256SUMS) | Отдельная сумма для каждой версии. Сумма помогает сравнить файлы, для восстановления нужен исходный текст |
+| [before/rules.md](examples/rollback/before/rules.md) | Исходное правило о языке |
+| [after/rules.md](examples/rollback/after/rules.md) | То же правило и добавленный абзац о журналах |
 
 В примере под вымышленными именами лежат две версии одного тестового файла. Для настоящего проекта храните записи вне репозитория. Исключайте секреты и полные конфигурации. Для файла с частными данными сохраните только безопасный обратимый фрагмент. У нового файла нет исходной суммы, отметьте его как отсутствовавший.
 

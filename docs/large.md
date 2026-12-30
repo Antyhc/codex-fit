@@ -18,7 +18,7 @@
 
 **A и D.** Команд стало 18 вместо 10. Медиана времени с запуском CLI составила 19,47 и 17,78 с соответственно. Ввод без кеша сократился с 51 316 до 41 529. Общий расход вырос при обоих порядках запуска. Даже в поиске B израсходовал меньше D. В D изменили и навык, и запрос, поэтому вклад одного скрипта выделить нельзя.
 
-**Что проверили.** В [24 сессиях](../examples/ab/large.json) использовали новые временные проекты и одинаковые английские задания с точным форматом JSON. В A проверяемого навыка нет. В B доступен навык 1.7. В C изменили только его описание. В D рядом с навыком 1.8 лежит `summary.py`, а запрос прямо разрешает конкретную команду. Все шесть команд D вернули ожидаемую сводку. Самостоятельный выбор скрипта здесь не проверялся.
+**Что проверили.** В [24 сессиях](examples/ab/large.json) использовали новые временные проекты и одинаковые английские задания с точным форматом JSON. В A проверяемого навыка нет. В B доступен навык 1.7. В C изменили только его описание. В D рядом с навыком 1.8 лежит `summary.py`, а запрос прямо разрешает конкретную команду. Все шесть команд D вернули ожидаемую сводку. Самостоятельный выбор скрипта здесь не проверялся.
 
 - **Лог** — 13 ошибок трёх типов, три повреждённые записи, слово ERROR в обычных сообщениях. Проверяли частоты и первые три номера строк.
 - **Поиск** — 200 строк с точным совпадением в четырёх файлах C#, TypeScript и XML. Повтор в строке учитывался один раз. Вне папки и в новом файле были лишние совпадения.
@@ -26,7 +26,7 @@
 
 ### Помогло ли описание?
 
-В начальном списке этой версии CLI [локальная проверка](../scripts/check_descriptions.py) показала имена без описаний. В выводе команд виден текст навыка в **2/6** случаев B и **3/6** C. В [12 дополнительных сессиях](../examples/ab/descriptions.json) включили описания только для тестовых процессов. Получили **5/6 и 6/6**, суммарно 294 204 и 327 685 токенов. При обратном порядке разница в расходе поменяла знак. Данных мало, преимущества новой формулировки не доказаны.
+В начальном списке этой версии CLI [локальная проверка](../scripts/check_descriptions.py) показала имена без описаний. В выводе команд виден текст навыка в **2/6** случаев B и **3/6** C. В [12 дополнительных сессиях](examples/ab/descriptions.json) включили описания только для тестовых процессов. Получили **5/6 и 6/6**, суммарно 294 204 и 327 685 токенов. При обратном порядке разница в расходе поменяла знак. Данных мало, преимущества новой формулировки не доказаны.
 
 Считаем чтение подтверждённым, если успешная команда показала имя, заголовок и первый шаг. Другой способ чтения можно пропустить. Даже видимый текст не гарантирует выполнения инструкции. Первые 24 и последующие 12 сессий шли раздельно, кеш не сбрасывали.
 
@@ -54,7 +54,7 @@ Two trials per task in opposite orders. Totals across pairs, with positive chang
 
 **A and D.** Commands increased from 10 to 18. Median seconds including CLI startup were 19.47 and 17.78. Uncached input fell from 51,316 to 41,529. Total usage increased in both orders. Even on search, B used fewer tokens than D. D changed both the skill and the prompt, so the helper’s individual effect is unknown.
 
-**Design.** The [24 runs](../examples/ab/large.json) used fresh temporary projects and English prompts with fixed JSON answers. A had no target skill. B had the 1.7 skill. C changed only its description. D had the 1.8 skill, a neighboring `summary.py` and an extra sentence approving its specific command. The command returned an exact summary in all six D runs. This tests explicit use. Automatic tool selection remains untested.
+**Design.** The [24 runs](examples/ab/large.json) used fresh temporary projects and English prompts with fixed JSON answers. A had no target skill. B had the 1.7 skill. C changed only its description. D had the 1.8 skill, a neighboring `summary.py` and an extra sentence approving its specific command. The command returned an exact summary in all six D runs. This tests explicit use. Automatic tool selection remains untested.
 
 - **Logs** included 13 errors across three codes, three malformed records and harmless messages mentioning ERROR. We checked frequencies and the first three line numbers.
 - **Search** had 200 matching lines in four C#, TypeScript and XML files. Duplicate matches within a line counted once. Untracked and out-of-scope matches were excluded.
@@ -62,7 +62,7 @@ Two trials per task in opposite orders. Totals across pairs, with positive chang
 
 ### Did descriptions help?
 
-A [local check](../scripts/check_descriptions.py) showed names without descriptions in this CLI's initial list. Commands revealed skill text in **2/6** B runs and **3/6** C runs. In [12 additional sessions](../examples/ab/descriptions.json) we enabled descriptions for the test processes only. We observed **5/6 and 6/6**, with 294,204 and 327,685 tokens respectively. The direction of the token difference changed with order. The sample is too small to establish a benefit.
+A [local check](../scripts/check_descriptions.py) showed names without descriptions in this CLI's initial list. Commands revealed skill text in **2/6** B runs and **3/6** C runs. In [12 additional sessions](examples/ab/descriptions.json) we enabled descriptions for the test processes only. We observed **5/6 and 6/6**, with 294,204 and 327,685 tokens respectively. The direction of the token difference changed with order. The sample is too small to establish a benefit.
 
 We look for the skill name, heading and first step in successful command output. Other reads can go undetected. Reading a skill does not establish compliance. The 24 and 12 sessions ran in separate batches without clearing caches.
 
@@ -74,11 +74,11 @@ We look for the skill name, heading and first step in successful command output.
 **Без модели · No model calls.** В распакованной копии выполните нужную строку. Run one command from the extracted repository. Windows PowerShell · use `py -3` in place of `python3`.
 
 ```sh
-python3 -I -B scripts/large_report.py examples/ab/large.json
-python3 -I -B scripts/large_report.py examples/ab/descriptions.json --descriptions
-python3 -I -B examples/measure_helpers.py logs
-python3 -I -B examples/measure_helpers.py search
-python3 -I -B examples/measure_helpers.py precommit
+python3 -I -B scripts/large_report.py docs/examples/ab/large.json
+python3 -I -B scripts/large_report.py docs/examples/ab/descriptions.json --descriptions
+python3 -I -B docs/examples/measure_helpers.py logs
+python3 -I -B docs/examples/measure_helpers.py search
+python3 -I -B docs/examples/measure_helpers.py precommit
 ```
 
 Скрипты на Linux за один прогон вернули 180, 148 и 176 байт JSON за 3 144, 119 и 56 мс. Это размер сводки без перевода строки. Команды создают временные тестовые проекты. Нужен Git.

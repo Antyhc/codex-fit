@@ -52,6 +52,6 @@ Look at `web_context.evidence` and `web_context.kind`. A server dependency or Op
 
 Before any edit, check how to undo each file change and installation. Require a private record outside the project for each scope, with `changes.md`, `SHA256SUMS` and the reversible parts of the change. Exclude secrets, full configs and personal paths. New files should be marked as previously absent. If the record cannot be verified, keep the files untouched. Ask for a redacted diff in chat.
 
-After edits keep the folder path, then verify the initial and final hashes. If a copy or the current file differs, stop. For example, someone may have added a separate testing rule after setup. Compare the changes, agree on a new plan and remove only the approved paragraph. Never replace the file with a stale copy. Keep the original hashes and record the result. See the [worked example](../examples/rollback/changes.md).
+After edits keep the folder path, then verify the initial and final hashes. If a copy or the current file differs, stop. For example, someone may have added a separate testing rule after setup. Compare the changes, agree on a new plan and remove only the approved paragraph. Never replace the file with a stale copy. Keep the original hashes and record the result. See the [worked example](examples/rollback/changes.md).
 
 Check the target project and an unrelated empty folder with the same profile. A project rule should stay local. An approved shared rule should apply in both. Opening a new model chat uses your account limits.

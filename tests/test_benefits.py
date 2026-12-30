@@ -17,7 +17,7 @@ class BenefitsTests(unittest.TestCase):
             # Even in a Git hook, the example must not touch the caller's index.
             env = dict(os.environ, GIT_INDEX_FILE=str(Path(folder).resolve() / "caller-index"),
                        GIT_DIR=str(Path(folder).resolve() / "caller-repo"), GIT_DEFAULT_HASH="sha256")
-            result = subprocess.run([sys.executable, "-I", "-B", ROOT / "examples/benefits.py"],
+            result = subprocess.run([sys.executable, "-I", "-B", ROOT / "docs/examples/benefits.py"],
                                     cwd=folder, env=env, capture_output=True, check=True, timeout=60)
             self.assertEqual(list(Path(folder).iterdir()), [])
         data = json.loads(result.stdout)
@@ -58,7 +58,7 @@ class BenefitsTests(unittest.TestCase):
             "failed": (1387, 48, "d06c20ddc7e8f20033265e58fc9b1382e556f7145a02f301ab12229a99fb4afc"),
             "report": (830, 32, "b2d004d24854c6b84cf99acd223952a1df5013aff1e182ab89e5d8883ade2ffc"),
         }
-        raw = subprocess.check_output([sys.executable, "-I", "-B", ROOT / "examples/benefits.py",
+        raw = subprocess.check_output([sys.executable, "-I", "-B", ROOT / "docs/examples/benefits.py",
                                        "--include-text"], timeout=60)
         self.assertNotIn(b"\r", raw)
         docs = (ROOT / "docs/benefits.md").read_text(encoding="utf-8")
@@ -75,7 +75,7 @@ class BenefitsTests(unittest.TestCase):
                 self.assertIn(f"| {full:,} → {brief} |".replace(",", separator), docs)
 
     def test_pr_summary_rejects_a_mismatched_expectation(self):
-        module = runpy.run_path(str(ROOT / "examples/benefits.py"))
+        module = runpy.run_path(str(ROOT / "docs/examples/benefits.py"))
         with tempfile.TemporaryDirectory() as folder:
             patch = module["git_examples"](Path(folder).resolve(), True)["diff"]["text"]
         self.assertIn("+    assert clamp(retry_limit=6) == 6", patch)

@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 case = runpy.run_path(str(ROOT / "scripts/compare_large.py"))
 
 

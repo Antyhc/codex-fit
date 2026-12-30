@@ -130,7 +130,7 @@ class ReportTests(unittest.TestCase):
                    "model", "effort", "duration_ms", "changed", "forbidden", "calls", "usage",
                    "status", "activation", "quality", "shell_ok", "git_evidence", "answer_ok"}
         for series, count, valid in (("auto", 24, 8), ("named", 12, 5), ("recheck", 4, 0), ("selection", 16, 8)):
-            rows = json.loads((ROOT / "examples/ab" / (series + ".json")).read_text(encoding="utf-8"))
+            rows = json.loads((ROOT / "docs/examples/ab" / (series + ".json")).read_text(encoding="utf-8"))
             self.assertEqual(len(rows), count)
             for i in range(0, count, 2):
                 a, b = rows[i:i+2]

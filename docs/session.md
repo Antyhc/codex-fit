@@ -32,7 +32,7 @@ py -3 -I -B scripts/check_session.py prepare "$HOME\fit-demo"
 python3 -I -B scripts/check_session.py prepare "$HOME/fit-demo"
 ```
 
-[Скрипт](../scripts/check_session.py) создаёт папки A и B с одинаковым CSV. Только A получает [AGENTS.md со случайной меткой](../examples/session/AGENTS.md.example). Рядом появятся `case.id` и `request.md`. В запросе есть шаги 1–3 [инструкции](START.md), без метки и ожидаемого ответа. Скрипт не устанавливает программы и не меняет профиль.
+[Скрипт](../scripts/check_session.py) создаёт папки A и B с одинаковым CSV. Только A получает [AGENTS.md со случайной меткой](examples/session/AGENTS.md.example). Рядом появятся `case.id` и `request.md`. В запросе есть шаги 1–3 [инструкции](START.md), без метки и ожидаемого ответа. Скрипт не устанавливает программы и не меняет профиль.
 
 ## 2. Проверьте два ответа
 

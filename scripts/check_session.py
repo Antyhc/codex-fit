@@ -8,7 +8,7 @@ import stat
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "examples/session/AGENTS.md.example"
+TEMPLATE = ROOT / "docs/examples/session/AGENTS.md.example"
 MAX_BYTES = 128 * 1024
 TASK = """Режим «Только этот проект», только отчёт. Часто исправляю импорт CSV.
 Какую проверку стоит добавить в план работы с этим проектом?
