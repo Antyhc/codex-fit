@@ -110,7 +110,7 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(self.files(), self.before)
         for name, stop in (("START.md", "Остановись на шаге 3"),
                            ("START.en.md", "Stop at step 3")):
-            guide = (ROOT / name).read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / name).read_text(encoding="utf-8")
             section = guide.split("\n## 2.", 1)[1].split("\n## 3.", 1)[0]
             self.assertIn("codex --version", section)
             self.assertIn(stop, section)

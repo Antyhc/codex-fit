@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v2.4.0 · 30 декабря 2026
+
+- Codex сам подбирает навыки и инструменты без ограничения в три рекомендации. Можно одобрить весь набор навыков одним ответом или выбрать часть. Для программ нужно отдельное согласие.
+- В [офлайн-интерфейсе](Codex-Fit.html) доступны все 33 навыка и [Game Development](recipes/profiles/game-development.ru.md). В терминале можно проверить план сразу для 33 явно перечисленных навыков.
+- [Полная инструкция](docs/START.md) и [отчёт](docs/REPORT.md) перенесены в `docs/`, [руководство для участников](.github/CONTRIBUTING.md) — в .github/.
+
 ## v2.3.0 · В подготовке
 
 - В [каталоге](recipes/README.ru.md) 33 навыка. [Сверка с заданием](recipes/audit.md) отделяет подтверждённые требования от нарушенных и непроверенных. [Повторная проверка](recipes/replay.md) помогает отличить регрессию от нестабильных прогонов.
@@ -81,13 +87,13 @@
 ## v1.2.0 · 29 декабря 2026
 
 - [Выберите 1–3 процедуры](README.ru.md#start) для разбора логов, поиска по коду, проверки формы, поиска вызовов или проверки перед коммитом. Можно добавить описание своей задачи.
-- Первый запрос содержит [короткую инструкцию](REPORT.md) и только выбранные процедуры. Codex предложит план и отметит, что уже работает.
+- Первый запрос содержит [короткую инструкцию](docs/REPORT.md) и только выбранные процедуры. Codex предложит план и отметит, что уже работает.
 - Вторым запросом можно [сохранить нужные процедуры](docs/recipes.md) для всех проектов или одного. Есть и вариант для терминала с проверкой и отменой. Прежние режимы доступны в расширенной настройке.
 
 ## v1.1.1 · 28 декабря 2026
 
 - [Начните с одного запроса](README.ru.md#start). Профиль и автоматический подбор уже выбраны. Остальные варианты раскрываются по желанию. Пример ответа виден сразу в README.
-- Перед проверкой Codex должен назвать цель, область, режим и точку остановки. Для режима «Только отчёт» конструктор и [запрос из README](REPORT.md) используют шаги 1–3. Синхронизация обнаруживает пропущенные и дублирующиеся разделы.
+- Перед проверкой Codex должен назвать цель, область, режим и точку остановки. Для режима «Только отчёт» конструктор и [запрос из README](docs/REPORT.md) используют шаги 1–3. Синхронизация обнаруживает пропущенные и дублирующиеся разделы.
 
 ## v1.1.0 · 28 декабря 2026
 
@@ -108,7 +114,7 @@
 
 - [Сравнить настройки](docs/maintenance.md) показывает, какие файлы изменились после обновления и какие команды видны теперь. Совпадающие записи MCP можно найти по номерам. Сверка с SHA256SUMS предупредит, если файл изменился ещё раз.
 - [Перенести выбор](docs/maintenance.md#share) позволяет передать задачу и формат ответа. Коллега увидит разницу и сам выберет область проверки. Импорт сохраняет его собственные настройки.
-- На [главной](README.ru.md) один запрос для начала и четыре варианта в таблице. Для каждого есть пример. [Копия для сайта](CONTRIBUTING.md#site) собирается из того же HTML.
+- На [главной](README.ru.md) один запрос для начала и четыре варианта в таблице. Для каждого есть пример. [Копия для сайта](.github/CONTRIBUTING.md#site) собирается из того же HTML.
 
 ## v0.8.0 · 27 декабря 2026
 
@@ -155,6 +161,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v2.4.0 · December 30, 2026
+
+- Codex picks relevant skills and tools without a three-item limit. Approve the recommended skills in one reply or choose a subset. Additional software needs separate approval.
+- The [offline picker](Codex-Fit.html) includes all 33 skills and [Game Development](recipes/profiles/game-development.md). The CLI accepts all 33 explicit skill IDs in one plan.
+- The [setup](docs/START.en.md) and [report](docs/REPORT.en.md) guides now live in `docs/`. The [contribution guide](.github/CONTRIBUTING.md#english) moved to .github/.
+
 ## v2.3.0 · Unreleased
 
 - The [catalog](recipes/README.md) now offers 33 skills. [Feature Audit](recipes/audit.en.md) separates verified, failed and unverified requirements. [Regression Replay](recipes/replay.en.md) helps distinguish regressions from unstable runs.
@@ -234,13 +246,13 @@
 ## v1.2.0 · December 29, 2026
 
 - [Pick 1–3 recipes](README.md#start) for log analysis, code search, form testing, finding call sites or reviewing staged changes. Add a task description if you like.
-- The first prompt includes a [short guide](REPORT.en.md) and only the selected recipes. Codex suggests a plan and flags what already works.
+- The first prompt includes a [short guide](docs/REPORT.en.md) and only the selected recipes. Codex suggests a plan and flags what already works.
 - Use a follow-up to [save the recipes you want](docs/recipes.en.md) for all projects or one. The command-line option includes a preview and undo. Previous modes are available under Advanced settings.
 
 ## v1.1.1 · December 28, 2026
 
 - [Start with one prompt](README.md#start). My profile and Choose for me are preselected. Expand the options to personalize the prompt. See a sample plan directly in the README.
-- The prompt asks Codex to state its goal, scope, mode and stopping point before checks. Both the builder and [README prompt](REPORT.en.md) use only steps 1–3 for reports. Sync rejects missing or duplicate sections.
+- The prompt asks Codex to state its goal, scope, mode and stopping point before checks. Both the builder and [README prompt](docs/REPORT.en.md) use only steps 1–3 for reports. Sync rejects missing or duplicate sections.
 
 ## v1.1.0 · December 28, 2026
 
@@ -261,7 +273,7 @@
 
 - [Compare settings](docs/maintenance.md#english) highlights file changes, command visibility and matching MCP entries. Compare both snapshots with a change record to spot later edits.
 - [Share preferences](docs/maintenance.md#sharing) exports a task and reply style. Recipients choose their scope and get a new report-only prompt without changing their own settings.
-- The [home page](README.md) starts with one prompt and a table of four tasks. The [static build](CONTRIBUTING.md#site) uses the same HTML as the download.
+- The [home page](README.md) starts with one prompt and a table of four tasks. The [static build](.github/CONTRIBUTING.md#site) uses the same HTML as the download.
 
 ## v0.8.0 · December 27, 2026
 

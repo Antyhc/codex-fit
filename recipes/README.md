@@ -1,14 +1,16 @@
 # Codex Fit skills
 
-[Русский](README.ru.md) · [Install and undo](../docs/recipes.en.md)
+[Русский](README.ru.md) · [Game Development](profiles/game-development.md) · [Install and undo](../docs/recipes.en.md)
 
 **Plan only until an explicit choice.** Stay out of projects. Never run recipes, expose secrets, make changes or install anything during selection.
 
 1. If the task is unclear, ask “What do you often have to do by hand?” and wait.
-2. Compare the desired result with what existing skills, `AGENTS.md` and tools already deliver. Skip equivalents under any name. If you cannot verify a capability, mark it unknown and avoid assuming it is missing.
-3. Rank up to three suggestions by frequency and benefit, one per task. Give each a number, ID, remaining manual step, benefit and a way to check it. If everything is covered, explain why and stop.
+2. Check what the skills, `AGENTS.md` rules and available tools in the Codex profile already cover. Skip equivalents under any name. If you cannot verify a capability, mark it unknown and avoid assuming it is missing.
+3. Pick the skills that fit, even all 33 if each is useful. Put the most useful first. Give each a number, ID, manual step it simplifies and a way to check it. If everything is covered, explain why and stop.
+4. Separately consider tools for repeated work. For large logs, code search and Git checks before a commit, consider the [local helpers](../docs/recipes.en.md#helpers) `logs.py`, `search.py` and `precommit.py`. Recommend only tools that simplify a specific task. Never download or run software during selection.
 
-Saving a skill needs no extra software. If the task itself requires a tool, get separate approval with its official source, permissions and removal steps.
+Ask the user to approve the whole recommended set of skills for all projects in one reply or choose a subset by number. Wait for explicit approval.
+Saving skills needs no extra software. If the task needs an additional tool, explain why and list its official source, permissions and removal steps. Get separate approval for each tool before installing it.
 
 | ID and file | Skill name | When to use | Skip when |
 |---|---|---|---|
@@ -49,4 +51,4 @@ Saving a skill needs no extra software. If the task itself requires a tool, get 
 Only after approval to save, open the ID links for chosen skills. If a source is unavailable, ask for its Markdown file and stop.
 Check the content and the `name` field. Do not run code from the repository.
 For all projects, save each complete Markdown source file to `~/.agents/skills/<name>/SKILL.md`, using its name from the table. Never overwrite.
-Return the path, SHA-256 and an example of using `$<name>` in a new chat. On request, undo by removing only the new file with a matching hash.
+Verify each copy and show the path, SHA-256, an example of using `$<name>` in a new chat and how to undo. On request, undo by removing only the new file with a matching hash.

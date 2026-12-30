@@ -73,11 +73,7 @@ BRIEF = {
 INSTALLER = runpy.run_path(str(ROOT / "scripts" / "recipes.py"))
 RECIPES = tuple(INSTALLER["NAMES"])
 
-# The offline picker still ships 2.1. Only the two revised pairs need archived text.
-CATALOG_ONLY = {"task", "handoff", "parallel", "tune", "audit", "replay"}
-PICKER_SNAPSHOTS = {"coverage", "review"}
-
-
+GUIDES = ROOT / "docs"
 CATALOGS = {"ru": "README.ru.md", "en": "README.md"}
 
 
@@ -90,13 +86,13 @@ def welcome_prompt(lang):
         raise ValueError(f"{file}: expected one copyable text block before the first disclosure.")
     prompt = blocks[0]
     url = f"https://github.com/Antyhc/codex-fit/blob/main/recipes/{file}"
-    if (len(prompt) > 600 or prompt != prompt.strip() or url not in prompt.splitlines()
+    if (len(prompt) > 260 or len(prompt.splitlines()) > 3 or prompt != prompt.strip() or url not in prompt.splitlines()
             or re.findall(r"https?://\S+", prompt) != [url]):
         raise ValueError(f"{file}: expected a short profile prompt with just its own catalog URL.")
     return prompt
 
 
-def read_recipes(*, picker=False):
+def read_recipes():
     """Only distribute complete, paired instruction files with predictable skill names."""
     result = {}
     seen = set()
@@ -105,11 +101,7 @@ def read_recipes(*, picker=False):
     if extra:
         raise ValueError(f"Unregistered recipes: {sorted(extra)}")
     for key in RECIPES:
-        if picker and key in CATALOG_ONLY:
-            continue
         folder = ROOT / "recipes"
-        if picker and key in PICKER_SNAPSHOTS:
-            folder /= "picker-2.1"
         pair = {}
         for lang, suffix in (("ru", ""), ("en", ".en")):
             path = folder / (key + suffix + ".md")
@@ -143,14 +135,14 @@ def embed(text, name, data):
 def render(text, reports=None):
     version = None
     for name, file in (("base", "START.md"), ("englishBase", "START.en.md")):
-        guide = (ROOT / file).read_text(encoding="utf-8")
+        guide = (GUIDES / file).read_text(encoding="utf-8")
         heading = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide)
         if not heading or (version is not None and version != heading.group(1)):
             raise ValueError(f"{file}: expected matching Codex Fit vX.Y.Z in both headings.")
         version = heading.group(1)
         report = report_only(guide, file)
         if reports is not None:
-            reports[ROOT / file.replace("START", "REPORT")] = report
+            reports[GUIDES / file.replace("START", "REPORT")] = report
         text = embed(text, name, guide)
     text = embed(text, "welcomePrompt", {lang: welcome_prompt(lang) for lang in CATALOGS})
     if reports is not None:
@@ -179,10 +171,9 @@ def render(text, reports=None):
                         raise ValueError(f"Unexpected file in {folder.name}. Ship only SKILL.md.")
         for pair in skills.values():
             reports[root / pair["name"] / "SKILL.md"] = pair["en"]
-    picker = read_recipes(picker=True)
     for prefix in ("pick-", "allow-", "allowWrap-", "name-", "allowName-"):
         ids = re.findall(rf'id="{prefix}([a-z0-9-]+)"', text)
-        if sorted(ids) != sorted(picker):
+        if sorted(ids) != sorted(skills):
             raise ValueError(f"Recipe controls do not match the offline picker: {prefix}")
     groups = re.findall(r'<details class="skillGroup" id="group-([\w-]+)"[^>]*>(.*?)</details>', text, re.S)
     if len(set(key for key, _ in groups)) != len(groups) or any(
@@ -190,9 +181,14 @@ def render(text, reports=None):
             for _, body in groups):
         raise ValueError("Each recipe group needs a unique ID, both labels and at least one recipe.")
     cards = [key for _, body in groups for key in re.findall(r'id="pick-([\w-]+)"', body)]
-    if sorted(cards) != sorted(picker):
+    if sorted(cards) != sorted(skills):
         raise ValueError("Every recipe belongs to exactly one manual picker group.")
-    text = embed(text, "recipeFiles", picker)
+    profiles = INSTALLER["PROFILES"]
+    for name, keys in profiles.items():
+        if not keys or len(set(keys)) != len(keys) or set(keys) - skills.keys():
+            raise ValueError(f"Unknown, empty or repeated skill in profile {name}.")
+    text = embed(text, "recipeProfiles", profiles)
+    text = embed(text, "recipeFiles", skills)
     # Only the published, anonymous experiment is bundled. No local traces.
     experiment = {}
     report = runpy.run_path(str(ROOT / "scripts/ab_report.py"))

@@ -3,37 +3,28 @@
 **🌐 [Читать на русском](README.ru.md)** · [Quick start](#start) · [All 33 skills](recipes/README.md) · [Undo installation](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.en.md#manual-copy-and-undo-without-a-script) · [Measurements](docs/benefits.md#english) · [No GitHub access](#offline)
 
 <a id="how-is-this-different-from-a-skills-list"></a>
-**One prompt. Codex finds the skills you actually need.**
+**Tell Codex what you do. It picks the skills and tools for your work.**
 
-Codex Fit checks your existing skills and tools against [**33 ready-to-use recipes**](#recipes) and recommends up to three that match your everyday work.
-
-Already have code search? Codex skips it. Still counting errors in logs by hand? It can suggest a skill for that.
-
-**The first prompt asks for recommendations only. You decide what to install.**
+You can skip reading through [all 33 skills](#recipes). Codex checks what you already have, skips duplicates and recommends everything that fits your tasks. If you’re covered, it tells you so.
 
 <a id="start"></a>
 ## Get started in one prompt
 
-Open a new local Codex chat and paste the prompt below. No download required. If Codex asks, name one task you often do by hand.
+Paste this into a new local Codex chat. No download required.
 
 ```text
-Compare my Codex profile (skills, AGENTS.md, config.toml) and tools with this catalog
+Pick all the Codex Fit skills and tools I need for my work.
+Show me the plan and wait for my approval before making any changes.
 https://github.com/Antyhc/codex-fit/blob/main/recipes/README.md
-Stay out of projects. Never share secrets or run code from the repo.
-If the link fails, ask for the catalog. If unclear, ask me what I often do by hand.
-Suggest up to 3 skills. Skip duplicates. Give numbers, benefits and checks. If I’m covered, say so.
-No changes or installs until I choose by number.
-Save only my choices for all projects. Get separate approval for software.
-Verify and show how to undo.
 ```
 
-**What happens next?** Codex explains each recommendation and how to verify it. Choose by number to save skills for all projects, or keep your current setup.
+**You get a plan first.** If Codex asks about your work, give an example. To accept the full set, reply “Save all the recommended skills for all projects.” You can also pick a few or keep your current setup.
 
-> Codex can miss a step. Decline any installation request that comes before your choice. Additional software requires separate approval.
+> Codex can miss a step. Review the plan before approving it. Approve each additional program separately.
 
-[![Open Codex Fit on the web. The manual picker offers 27 skills. You choose what to install.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
+[![Open Codex Fit on the web. You choose what to install.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
 
-**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. The [manual picker](#builder) includes the 27 recipes from 2.1. The [catalog](recipes/README.md) has all 33. Making a game? Try the [Game Development profile](recipes/profiles/game-development.md).
+Use **Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en). The [offline version](Codex-Fit.html) includes a [manual picker](#builder) with all 33 skills and a [Game Development profile](recipes/profiles/game-development.md) for games and map editors.
 
 <a id="typical-results"></a>
 ## What changes in practice?
@@ -52,8 +43,8 @@ Verify and show how to undo.
 
 > **You** · I count log errors by hand. I already have code search.<br>
 > **Codex** · I’ll skip search. **1. Log analysis** counts errors by code and lists line numbers.<br>
-> **Codex** · Check the counts against a short log. Should I save skill 1 for all projects?<br>
-> **You** · Yes, save only item 1.
+> **Codex** · Check the counts against a short log. Save this skill for all projects?<br>
+> **You** · Yes, save it for all projects.
 
 <img src="assets/plan-en.svg" width="540" alt="A sample plan for a 10,000-line log. Codex skips search and waits for you to approve log analysis.">
 
@@ -72,7 +63,7 @@ Smaller inputs do not guarantee lower token usage across an entire session.
 
 Once saved, try `$codex-fit-analyze-logs Find errors in app.log` in a new chat. Use your own file name. If Codex misses a skill, call it by name.
 
-Choosing a number saves the skill text only. For repeated tasks, you can also [run three optional Python tools](docs/recipes.en.md#helpers) without opening Codex.
+Saving a skill adds only its text. For repeated tasks, you can also [run three optional Python tools](docs/recipes.en.md#helpers) without opening Codex.
 
 [The fit shortcut and 40 runs](docs/automatic.md#english)
 
@@ -103,7 +94,9 @@ On the [Codex Fit website](https://codex-fit.aheadiguana64.chatgpt.site/#en), yo
 <details>
 <summary>Choose recipes manually or set up one project</summary>
 
-Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes). Search by keyword or browse seven groups. Pick 1–3 recipes and a scope, then copy the prompt. After reviewing the plan, select **Choose skills** and send the follow-up in the same chat. The recipes are included, so Codex can work without GitHub access.
+Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes). In the [HTML file](Codex-Fit.html), search by keyword, select all 33 or use **Game Development**. The profile replaces your selection with four skills for game development. You can deselect any of them.
+
+Choose a scope and copy the prompt. It includes the full text of every selected skill, so Codex can work without GitHub access. Review the plan in Codex. In step 3, open **Choose skills**, check only what you want to save and send the follow-up in the same chat.
 
 ![On the website, copy the same prompt or open the manual picker.](assets/start-en.webp)
 
@@ -262,7 +255,7 @@ Download [Codex-Fit.html](Codex-Fit.html) with **Download raw file** and double-
 <details>
 <summary>Or build a prompt by hand</summary>
 
-Pick one option below. Include 1–3 [recipes](#recipes) in the same message. See [REPORT.en.md](REPORT.en.md) for the standalone guide.
+Pick one option below. Include the relevant [recipes](#recipes) in the same message. See [REPORT.en.md](docs/REPORT.en.md) for the standalone guide.
 
 **For your profile**, open an empty folder. Replace the line about logs with your task.
 
@@ -271,7 +264,7 @@ Global mode. Report only.
 I often look for errors in large logs.
 Evaluate the attached recipes for my profile. Stay out of my projects.
 Ask for missing recipes. No writes, network or execution. Give a plan and stop.
-Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
+Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/docs/REPORT.en.md
 ```
 
 **For one project**, open its folder.
@@ -280,7 +273,7 @@ Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 Project only mode. Report only.
 Evaluate the attached recipes for this project. Leave my profile and other projects alone.
 Ask for missing recipes. No writes, network or execution. Give a plan and stop.
-Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
+Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/docs/REPORT.en.md
 ```
 
 **For two separate plans**, open the project folder.
@@ -289,7 +282,7 @@ Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
 Both mode. Report only.
 Evaluate the attached recipes separately for my profile and this project. Avoid duplicates.
 Ask for missing recipes. No writes, network or execution. Give a plan and stop.
-Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/REPORT.en.md
+Source — https://raw.githubusercontent.com/Antyhc/codex-fit/main/docs/REPORT.en.md
 ```
 
 </details>
@@ -304,11 +297,11 @@ Run `python3 -I -B examples/log_demo.py` from the extracted folder with Python 3
 
 <a id="compatibility"></a>
 <details>
-<summary><strong>Compatibility and verification · v2.1.0</strong></summary>
+<summary><strong>Compatibility and verification · full guide v2.1.0</strong></summary>
 
 For the local Codex CLI and local chats in the app. Check each client version separately. Windows and WSL can have different settings.
 
-[Verification results](docs/verification.md#english) · [Full guide](START.en.md) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
+[Verification results](docs/verification.md#english) · [Full guide](docs/START.en.md) · [Design guidelines](docs/design.md#english) · [Automated checks](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
 [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-basic) · [Skills](https://developers.openai.com/codex/skills/) · [MCP](https://learn.chatgpt.com/docs/extend/mcp) · [Changelog](https://learn.chatgpt.com/docs/changelog)
 
@@ -320,7 +313,7 @@ For the local Codex CLI and local chats in the app. Check each client version se
 
 ---
 
-[Roadmap](docs/roadmap.md#english) · [What’s new](CHANGELOG.md#english) · [Contributing](CONTRIBUTING.md#english) · [Report an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
+[Roadmap](docs/roadmap.md#english) · [What’s new](CHANGELOG.md#english) · [Contributing](.github/CONTRIBUTING.md#english) · [Report an issue](https://github.com/Antyhc/codex-fit/issues/new/choose) · [Apache-2.0](LICENSE)
 
 Independent community project. Third-party tools keep their own licenses.
 

@@ -50,9 +50,9 @@ class CatalogTests(unittest.TestCase):
 
     def test_selection_stays_read_only_and_distinguishes_overlapping_tasks(self):
         for lang, guardrails, report, pr, ci, approval in (
-                ("ru", ("только план", "дождись ответа", "дубли", "до трёх", "если всё уже есть"),
+                ("ru", ("только план", "дождись ответа", "дубли", "всех 33", "если всё уже есть"),
                  "строки без покрытия", "текст для PR", "заданий CI", "после разрешения сохранить"),
-                ("en", ("plan only", "and wait", "equivalents", "up to three", "if everything is covered"),
+                ("en", ("plan only", "and wait", "equivalents", "all 33", "if everything is covered"),
                  "missed lines", "PR description", "CI jobs", "after approval to save")):
             with self.subTest(lang=lang):
                 header, body = catalog(lang).split("|---|---|---|---|\n")
@@ -65,6 +65,28 @@ class CatalogTests(unittest.TestCase):
                 rows = {k: line.split("|")[-2] for k, line in zip(MODULE["NAMES"], table.splitlines())}
                 for key, exclusion in (("coverage", report), ("diff", pr), ("failed", ci), ("perf", "EXPLAIN")):
                     self.assertIn(exclusion, rows[key])
+
+    def test_approval_is_for_the_recommended_set_or_subset_and_tools_are_separate(self):
+        for lang, phrases, old_cap in (
+                ("ru", ("одним ответом", "часть по номерам", "явного согласия", "установку отдельно"), "до трёх"),
+                ("en", ("one reply", "subset by number", "explicit approval", "separate approval"), "up to three")):
+            for profile in (None, "game-development"):
+                with self.subTest(lang=lang, profile=profile):
+                    text = catalog(lang, profile).lower()
+                    header, body = text.split("|---|---|---|---|\n")
+                    for phrase in phrases:
+                        self.assertIn(phrase, header)
+                    self.assertNotIn(old_cap, text)
+                    self.assertIn("~/.agents/skills/<name>/skill.md", body)
+                    self.assertIn("sha-256", body)
+
+    def test_recommendations_identify_optional_helpers_without_running_them(self):
+        for lang, suffix in (("ru", ""), ("en", ".en")):
+            intro = catalog(lang).split("|---|", 1)[0]
+            self.assertIn(f"](../docs/recipes{suffix}.md#helpers)", intro)
+            self.assertIn("Не скачивай и не запускай" if lang == "ru" else "Never download or run", intro)
+            for key in MODULE["HELPER_ARGS"]:
+                self.assertIn(f"`{key}.py`", intro)
 
     def test_selection_examples_match_across_languages(self):
         # Check the manual test cases, not the answers a model would give.
@@ -99,8 +121,9 @@ class CatalogTests(unittest.TestCase):
                               (ROOT / f"README{suffix}.md").read_text(encoding="utf-8"))
                 self.assertIn(f"catalog --lang {lang} --profile game-development",
                               (ROOT / f"docs/recipes{guide}.md").read_text(encoding="utf-8"))
-                for phrase in (("только план", "дубли", "до трёх", "явного согласия") if lang == "ru"
-                               else ("plan only", "equivalents", "up to three", "explicit approval")):
+                self.assertIn(f"](profiles/{page.name})", catalog(lang))
+                for phrase in (("только план", "дубли", "всех четырёх", "явного согласия") if lang == "ru"
+                               else ("plan only", "equivalents", "all four", "explicit approval")):
                     self.assertIn(phrase, text.lower())
 
     def test_game_profile_reads_only_its_four_sources(self):

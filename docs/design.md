@@ -39,7 +39,7 @@
 - [ ] Без мыши выберите задачу, откройте подсказку, скопируйте запрос и вернитесь к выбору. Проверьте объявления результата и ошибки программой экранного доступа.
 - [ ] При ширине 320 CSS-пикселей и отдельно при увеличении текста до 200% проверьте все разделы. Подписи не обрезаются, действия доступны, страница не требует горизонтальной прокрутки. Если таблице нужна прокрутка, ограничьте её самой таблицей.
 - [ ] Откройте пример, выберите неверный файл, исправьте выбор и очистите данные. Проверьте, что старый результат исчез. Убедитесь, что повторный перенос не меняет исходный запрос.
-- [ ] При [отправке изменений](../CONTRIBUTING.md) укажите браузер, ОС, язык и фактический результат. Отдельно укажите пропущенные проверки. Этот список сам по себе не подтверждает соответствие WCAG.
+- [ ] При [отправке изменений](../.github/CONTRIBUTING.md) укажите браузер, ОС, язык и фактический результат. Отдельно укажите пропущенные проверки. Этот список сам по себе не подтверждает соответствие WCAG.
 
 ---
 
@@ -83,7 +83,7 @@ Codex controls permissions. The prompt describes what to ask it to do. Comparing
 - [ ] With the keyboard alone choose a task, open help, copy the prompt and return to the choices. Check success and error announcements with a screen reader.
 - [ ] Test each section at 320 CSS pixels wide and separately with text enlarged to 200%. Keep controls visible and labels intact. Confine any necessary horizontal scrolling to the table itself.
 - [ ] Try a demo, choose an invalid file, correct it and clear the data. Check that stale results disappear. Import the same choice twice and confirm the original prompt stays intact.
-- [ ] [Report](../CONTRIBUTING.md#english) the browser, OS, language, outcomes and untested steps. This checklist alone cannot establish WCAG conformance.
+- [ ] [Report](../.github/CONTRIBUTING.md#english) the browser, OS, language, outcomes and untested steps. This checklist alone cannot establish WCAG conformance.
 
 <a id="sources"></a>
 ## Принципы и источники · Principles and sources

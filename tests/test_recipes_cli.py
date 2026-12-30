@@ -160,8 +160,11 @@ class RecipeCommands(unittest.TestCase):
         self.assertEqual(list(self.home.iterdir()), [])
 
     def test_reject_invalid_selection(self):
-        for keys in ((), ("logs", "logs"), ("custom",), ("search", "logs", "calls", "form")):
-            self.call("enable", *keys, code=2)
+        for action in ("plan", "enable", "undo"):
+            for keys in ((), ("logs", "logs"), ("custom",), ("all",), ("game-development",),
+                         ("search", "logs", "calls", "form", "logs"), ("task", "tune", "replay", "../audit")):
+                with self.subTest(action=action, keys=keys):
+                    self.call(action, *keys, code=2)
         self.assertEqual(list(self.home.iterdir()), [])
 
     def test_helpers_require_explicit_supported_choices(self):
@@ -337,7 +340,40 @@ class RecipeCommands(unittest.TestCase):
         self.assertIn("Установка не нужна", self.call("plan", "diff"))
         self.assertFalse((self.home / ".agents/skills/codex-fit-find-unused-code").exists())
 
-    def test_all_recipes_in_batches_in_a_profile_and_a_project(self):
+    def test_explicit_game_selection_installs_only_approved_ids(self):
+        module = runpy.run_path(str(SCRIPT))
+        keys = module["PROFILES"]["game-development"]
+        base = self.home / ".agents/skills"
+        self.assertIn("enable --lang ru --global task tune replay audit", self.call("plan", *keys))
+        self.assertFalse(base.exists())
+        self.call("enable", "tune", "replay")
+        expected = {"codex-fit-" + module["NAMES"][key] for key in ("tune", "replay")}
+        self.assertEqual({p.name for p in base.iterdir()}, expected)
+        self.assertIn("undo --lang ru --global task audit", self.call("enable", *keys))
+        self.call("undo", "task", "audit")
+        self.assertEqual({p.name for p in base.iterdir()}, expected)
+        self.call("undo", *keys)
+        self.assertFalse(list(base.iterdir()))
+
+    def test_last_conflict_blocks_full_selection_before_any_edits(self):
+        names = runpy.run_path(str(SCRIPT))["NAMES"]
+        last = next(reversed(names))
+        self.call("enable", last)
+        base = self.home / ".agents/skills"
+        skill = base / ("codex-fit-" + names[last]) / "SKILL.md"
+        original = skill.read_bytes()
+        skill.write_bytes(b"private-edit")
+        self.call("enable", *names, code=1)
+        self.assertEqual(list(base.iterdir()), [skill.parent])
+        self.assertEqual(skill.read_bytes(), b"private-edit")
+        skill.write_bytes(original)
+        self.call("enable", *names)
+        skill.write_bytes(b"private-edit")
+        self.call("undo", *names, code=1)
+        self.assertEqual(len(list(base.glob("*/SKILL.md"))), len(names))
+        self.assertEqual(skill.read_bytes(), b"private-edit")
+
+    def test_all_recipes_in_one_selection_in_a_profile_and_a_project(self):
         module = runpy.run_path(str(SCRIPT))
         names = module["NAMES"]
         self.assertEqual(len(names), 33)
@@ -345,27 +381,28 @@ class RecipeCommands(unittest.TestCase):
         keys = list(names)
         for lang, suffix, project in (("ru", ".md", False), ("en", ".en.md", True)):
             base = (self.project if project else self.home) / ".agents/skills"
-            for start in range(0, len(keys), 3):
-                batch = keys[start:start + 3]
-                with self.subTest(lang=lang, batch=batch):
-                    options = dict(lang=lang, project=project)
-                    plan = self.call("plan", *batch, **options)
-                    marker = "  Результат · " if lang == "ru" else "  Result · "
-                    results = [line[len(marker):] for line in plan.splitlines() if line.startswith(marker)]
-                    self.assertEqual(len(results), len(batch))
-                    self.assertTrue(all(1 <= len(line) <= 140 for line in results))
-                    self.assertFalse(list(base.glob("*/SKILL.md")))
-                    self.call("enable", *batch, **options)
-                    folders = {"codex-fit-" + names[key] for key in batch}
-                    self.assertEqual({p.name for p in base.iterdir()}, folders)
-                    for key in batch:
-                        name = "codex-fit-" + names[key]
-                        self.assertRegex(plan, rf"\${name} [^\r\n]+")
-                        self.assertIn(f".agents/skills/{name}/SKILL.md", plan)
-                        source = ROOT / "recipes" / (key + suffix)
-                        self.assertEqual((base / name / "SKILL.md").read_bytes(), source.read_bytes())
-                    self.call("undo", *batch, **options)
-                    self.assertFalse(list(base.iterdir()))
+            with self.subTest(lang=lang):
+                options = dict(lang=lang, project=project)
+                plan = self.call("plan", *keys, **options)
+                marker = "  Результат · " if lang == "ru" else "  Result · "
+                results = [line[len(marker):] for line in plan.splitlines() if line.startswith(marker)]
+                self.assertEqual(len(results), len(keys))
+                self.assertTrue(all(1 <= len(line) <= 140 for line in results))
+                self.assertIn(" ".join(keys), plan)
+                self.assertFalse(base.exists())
+                enabled = self.call("enable", *keys, **options)
+                self.assertIn(" ".join(keys), enabled)
+                folders = {"codex-fit-" + names[key] for key in keys}
+                self.assertEqual({p.name for p in base.iterdir()}, folders)
+                for key in keys:
+                    name = "codex-fit-" + names[key]
+                    self.assertRegex(plan, rf"\${name} [^\r\n]+")
+                    self.assertIn(f".agents/skills/{name}/SKILL.md", plan)
+                    source = ROOT / "recipes" / (key + suffix)
+                    self.assertEqual((base / name / "SKILL.md").read_bytes(), source.read_bytes())
+                    self.assertEqual({p.name for p in (base / name).iterdir()}, {"SKILL.md", ".codex-fit.json"})
+                self.call("undo", *keys, **options)
+                self.assertFalse(list(base.iterdir()))
 
     def test_all_skill_names_and_bilingual_headers(self):
         script = runpy.run_path(str(SCRIPT))

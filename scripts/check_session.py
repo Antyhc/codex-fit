@@ -40,7 +40,7 @@ def read(path, limit=MAX_BYTES):
 
 def fixture(code):
     rules = TEMPLATE.read_text(encoding="utf-8").replace("{{ID}}", code)
-    review = (ROOT / "REPORT.md").read_text(encoding="utf-8")
+    review = (ROOT / "docs" / "REPORT.md").read_text(encoding="utf-8")
     if re.findall(r"^## (\d+)\.", review, re.M) != ["1", "2", "3"] or "SHA256SUMS" in review:
         raise ValueError
     prompt = TASK + review.rstrip() + "\n\nСтоп после плана. Никаких правок.\n"

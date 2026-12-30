@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="824" height="248" viewBox="0 0 824 248" role="img" aria-labelledby="heading desc" xml:lang="ru">
   <title id="heading">Открыть Codex Fit на сайте</title>
-  <desc id="desc">В сетке из 27 рецептов выделены три примера рекомендаций для логов, поиска и тестов. Вы решаете, что установить.</desc>
+  <desc id="desc">В сетке из 33 навыков выделены три примера рекомендаций для логов, поиска и тестов. Вы решаете, что установить.</desc>
   <defs>
     <rect id="tile" width="20" height="20" x="-10" y="-10" rx="5"/>
     <g id="pick">
@@ -13,7 +13,7 @@
   <rect width="824" height="248" rx="22" fill="#102641"/>
   <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
     <text font-size="35" font-weight="700" fill="#fff" letter-spacing="-.7"><tspan x="32" y="52">Один запрос.</tspan> <tspan x="32" y="97" fill="#d2ff88">Codex подбирает навыки.</tspan></text>
-    <text x="33" y="140" font-size="24" fill="#d2e6ff">27 рецептов. До 3 рекомендаций.</text>
+    <text x="33" y="140" font-size="24" fill="#d2e6ff">33 навыка для ваших задач.</text>
     <text x="33" y="170" font-size="24" fill="#d2e6ff">Вы решаете, что установить.</text>
     <text x="33" y="218" font-size="24" font-weight="700" fill="#c6ff6a">Открыть на сайте</text>
     <path d="M268 216l15-15m-14 0h14v14" fill="none" stroke="#c6ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -23,6 +23,8 @@
     <path d="M559 74h10q5.5 0 5.5 5.5V126q0 7-7 7H566q-7 0-7 7v17M652 106v51M745 42h-10q-5.5 0-5.5 5.5V126q0 7 7 7h1.5q7 0 7 7v17"/>
   </g>
   <g fill="#213f61" stroke="#315479" stroke-width="1.5">
+    <use xlink:href="#tile" x="501" y="42"/>
+    <use xlink:href="#tile" x="803" y="42"/>
     <use xlink:href="#tile" x="528" y="42"/>
     <use xlink:href="#tile" x="559" y="42"/>
     <use xlink:href="#tile" x="590" y="42"/>
@@ -32,6 +34,8 @@
     <use xlink:href="#tile" x="714" y="42"/>
     <use xlink:href="#pick" x="745" y="42"/>
     <use xlink:href="#tile" x="776" y="42"/>
+    <use xlink:href="#tile" x="501" y="74"/>
+    <use xlink:href="#tile" x="803" y="74"/>
     <use xlink:href="#tile" x="528" y="74"/>
     <use xlink:href="#pick" x="559" y="74"/>
     <use xlink:href="#tile" x="590" y="74"/>
@@ -41,6 +45,8 @@
     <use xlink:href="#tile" x="714" y="74"/>
     <use xlink:href="#tile" x="745" y="74"/>
     <use xlink:href="#tile" x="776" y="74"/>
+    <use xlink:href="#tile" x="501" y="106"/>
+    <use xlink:href="#tile" x="803" y="106"/>
     <use xlink:href="#tile" x="528" y="106"/>
     <use xlink:href="#tile" x="559" y="106"/>
     <use xlink:href="#tile" x="590" y="106"/>

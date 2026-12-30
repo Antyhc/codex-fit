@@ -1,5 +1,6 @@
 """Verify the standalone report and reject unsafe edits to either source guide."""
 from pathlib import Path
+import json
 import re
 import shutil
 import subprocess
@@ -16,8 +17,8 @@ class PromptGuards(unittest.TestCase):
     def test_only_report_mode_and_steps_one_to_three(self):
         for suffix, checklist in (("", "цель · область · режим · где остановишься"),
                                   (".en", "goal · scope · mode · where you will stop")):
-            guide = (ROOT / f"START{suffix}.md").read_text(encoding="utf-8")
-            report = (ROOT / f"REPORT{suffix}.md").read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / f"START{suffix}.md").read_text(encoding="utf-8")
+            report = (ROOT / "docs" / f"REPORT{suffix}.md").read_text(encoding="utf-8")
             self.assertIn(checklist, report.splitlines()[2])
             self.assertEqual(re.findall(r"^## (\d+)\.", report, re.M), ["1", "2", "3"])
             intro, steps = report.split("\n## 1.", 1)
@@ -31,7 +32,7 @@ class PromptGuards(unittest.TestCase):
 
     def test_ambiguous_or_misplaced_sections_fail_closed(self):
         for file in ("START.md", "START.en.md"):
-            guide = (ROOT / file).read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / file).read_text(encoding="utf-8")
             for old, new in (("## 2.", "## 2. Duplicate\n\n## 2."),
                              ("## 3.", "## 4."), ("## 4.", ""), ("## 4.", " ## 4."),
                              ("## 4.", "SHA256SUMS\n\n## 4."), ("- **", "Other ")):
@@ -42,9 +43,10 @@ class PromptGuards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "scripts").mkdir()
+            (root / "docs").mkdir()
             (root / "examples/ab").mkdir(parents=True)
             shutil.copytree(ROOT / "recipes", root / "recipes")
-            for path in ("README.md", "README.ru.md", "START.md", "START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
+            for path in ("README.md", "README.ru.md", "docs/START.md", "docs/START.en.md", "Codex-Fit.html", "scripts/sync_prompts.py",
                          "scripts/usage.cjs", "scripts/maintenance.cjs", "scripts/recipes.py", "scripts/ab_report.py",
                          "examples/ab/auto.json", "examples/ab/named.json", "examples/ab/recheck.json",
                          "examples/ab/selection.json", "scripts/large_report.py",
@@ -56,15 +58,15 @@ class PromptGuards(unittest.TestCase):
             target = bundle / "SKILL.md"
             self.assertEqual(target.read_bytes(), (root / "recipes/diff.en.md").read_bytes())
             target.write_bytes(b"edited")
-            stale = root / "REPORT.md"
+            stale = root / "docs" / "REPORT.md"
             stale.write_bytes(b"edited")
-            (root / "REPORT.en.md").unlink()
+            (root / "docs" / "REPORT.en.md").unlink()
             catalog = root / "recipes" / "README.md"
             catalog.write_bytes(b"edited")
             profile = root / "recipes/profiles/game-development.ru.md"
             profile.write_bytes(b"edited")
             doc = root / "README.md"
-            doc.write_text(doc.read_text(encoding="utf-8").replace("my Codex profile", "my local Codex profile", 1), encoding="utf-8")
+            doc.write_text(doc.read_text(encoding="utf-8").replace("Pick all the Codex Fit", "Select all the Codex Fit", 1), encoding="utf-8")
             result = subprocess.run([*command, "--check"], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"skills/codex-fit-explain-diff/SKILL.md", result.stderr)
@@ -77,7 +79,7 @@ class PromptGuards(unittest.TestCase):
             self.assertIn(b"recipes/profiles/game-development.ru.md", result.stderr)
             self.assertEqual(profile.read_bytes(), b"edited")
             self.assertEqual(stale.read_bytes(), b"edited")
-            self.assertFalse((root / "REPORT.en.md").exists())
+            self.assertFalse((root / "docs" / "REPORT.en.md").exists())
             (bundle / "unexpected.txt").write_text("stray file", encoding="utf-8")
             self.assertNotEqual(subprocess.run(command, cwd=root, capture_output=True).returncode, 0)
             self.assertEqual(target.read_bytes(), b"edited")
@@ -89,15 +91,14 @@ class PromptGuards(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "group"):
                 sync_prompts.render(broken)
 
-    def test_offline_picker_keeps_its_bilingual_2_1_recipes(self):
-        catalog = sync_prompts.read_recipes()
-        picker = sync_prompts.read_recipes(picker=True)
-        self.assertEqual(len(picker), 27)
-        self.assertEqual(catalog.keys() - picker.keys(), {"task", "handoff", "parallel", "tune", "audit", "replay"})
-        for lang in ("ru", "en"):
-            changed = {key for key in picker if picker[key][lang] != catalog[key][lang]}
-            self.assertEqual(changed, {"coverage", "review"})
+    def test_offline_picker_matches_every_skill_and_profile(self):
         page = sync_prompts.PAGE.read_text(encoding="utf-8")
+        def payload(name):
+            return json.loads(re.search(rf"^const {name} = (.*);$", page, re.M).group(1))
+        skills = payload("recipeFiles")
+        self.assertEqual(len(skills), 33)
+        self.assertEqual(skills, sync_prompts.read_recipes())
+        self.assertEqual(payload("recipeProfiles"), {"game-development": ["task", "tune", "replay", "audit"]})
         self.assertEqual(sync_prompts.render(page), page)
 
     def test_planning_skills_are_chat_only_in_both_languages(self):
@@ -145,15 +146,19 @@ class PromptGuards(unittest.TestCase):
 
     def test_first_prompt_uses_only_the_matching_catalog_and_stops_for_selection(self):
         for lang, terms in (
-                ("ru", ["профиль Codex", "спроси", "до 3", "дублей", "до моего выбора", "отдельно", "отменить"]),
-                ("en", ["Codex profile", "ask me", "up to 3", "duplicates", "until I choose", "separate approval", "undo"])):
+                ("ru", ["все нужные навыки и инструменты", "Покажи план", "без моего согласия ничего не меняй"]),
+                ("en", ["all the Codex Fit skills and tools", "Show me the plan", "wait for my approval"])):
             text = sync_prompts.welcome_prompt(lang)
-            self.assertLessEqual(len(text), 600)
-            self.assertLessEqual(len(text.splitlines()), 8)
-            for word in ["skills", "config.toml", "AGENTS.md", *terms]:
+            self.assertLessEqual(len(text), 260)
+            self.assertLessEqual(len(text.splitlines()), 3)
+            for word in terms:
                 self.assertIn(word, text)
-            for term in ["codex-fit-", "SKILL.md", "START.md", "REPORT", "## ", "install/update"]:
+            for term in ["AGENTS.md", "config.toml", "up to 3", "до 3", "codex-fit-", "SKILL.md", "START.md", "REPORT", "## ", "install/update"]:
                 self.assertNotIn(term, text)
+            catalog = sync_prompts.INSTALLER["catalog"](lang)
+            for rule in (("не открывай проекты", "не раскрывай секреты", "не запускай код", "отдельно", "отмен")
+                         if lang == "ru" else ("stay out of projects", "expose secrets", "run code", "separate approval", "undo")):
+                self.assertIn(rule, catalog.lower())
             self.assertEqual((ROOT / "recipes" / sync_prompts.CATALOGS[lang]).read_bytes(),
                              sync_prompts.INSTALLER["catalog"](lang).encode("utf-8"))
 
@@ -165,7 +170,7 @@ class PromptGuards(unittest.TestCase):
             self.assertIn("Без запуска" if lang == "ru" else "No recipe execution", brief)
             self.assertIn("Остановись" if lang == "ru" else "Stop there", brief)
             for source in ("START", "REPORT"):
-                self.assertNotIn(brief, (ROOT / f"{source}{suffix}.md").read_text(encoding="utf-8"))
+                self.assertNotIn(brief, (ROOT / "docs" / f"{source}{suffix}.md").read_text(encoding="utf-8"))
 
     def test_readmes_link_every_recipe_and_document_real_install_targets(self):
         names = sync_prompts.INSTALLER["NAMES"]

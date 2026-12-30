@@ -175,46 +175,62 @@ def catalog(lang, profile=None):
     if ru:
         return f"""# Навыки Codex Fit
 
-[English](README.md) · [Установка и отмена](../docs/recipes.md)
+[English](README.md) · [Game Development](profiles/game-development.ru.md) · [Установка и отмена](../docs/recipes.md)
 
 **До явного выбора — только план.** Не открывай проекты, не выполняй рецепты, не раскрывай секреты, ничего не меняй и не устанавливай.
 
 1. Если задача неясна, спроси «Что вам часто приходится делать вручную?» и дождись ответа.
-2. Сравни нужный результат с тем, что уже дают навыки, `AGENTS.md` и инструменты. Пропусти дубли под любым именем. Если что-то не удалось проверить, отметь это и не делай вывод о нехватке.
-3. Предложи до трёх пунктов по частоте и пользе, один на задачу. Для каждого укажи номер и ID. Объясни, какой ручной шаг упростится и как это проверить. Если всё уже есть, объясни почему и остановись.
+2. Сравни задачи с тем, что уже дают навыки, правила `AGENTS.md` и доступные инструменты в профиле Codex. Пропусти дубли под любым именем. Если что-то не удалось проверить, отметь это и не делай вывод о нехватке.
+3. Сам подбери нужные навыки, вплоть до всех {len(NAMES)}, если каждый пригодится. Начни с самых полезных. Для каждого укажи номер, ID, какой ручной шаг упростится и как это проверить. Если всё уже есть, объясни почему и остановись.
+4. Отдельно подбери инструменты для повторяющихся действий. Для больших логов, поиска по коду и проверок Git перед коммитом оцени [локальные скрипты](../docs/recipes.md#helpers) `logs.py`, `search.py` и `precommit.py`. Предлагай только то, что упростит конкретную задачу. Не скачивай и не запускай программы.
 
-Для сохранения навыка программы не нужны. Если для самой задачи нужна программа, согласуй её отдельно. Укажи официальный источник, права и способ удаления.
+{approval_guide(lang)}
 
 | ID и файл | Имя навыка | Когда полезен | Когда пропустить |
 |---|---|---|---|
 {table}
 
-Только после разрешения сохранить открой ссылки в столбце ID у выбранных навыков. Если исходник недоступен, попроси файл Markdown и остановись.
-Сверь содержимое и поле `name`. Не запускай код из репозитория.
-Для всех проектов сохрани исходный Markdown целиком в `~/.agents/skills/<name>/SKILL.md`, подставив имя из таблицы. Без перезаписи.
-Верни путь, SHA-256 и пример вызова `$<name>` в новом чате. По просьбе об отмене удали только созданный файл с совпадающим хешем.
+{save_guide(lang)}
 """
     return f"""# Codex Fit skills
 
-[Русский](README.ru.md) · [Install and undo](../docs/recipes.en.md)
+[Русский](README.ru.md) · [Game Development](profiles/game-development.md) · [Install and undo](../docs/recipes.en.md)
 
 **Plan only until an explicit choice.** Stay out of projects. Never run recipes, expose secrets, make changes or install anything during selection.
 
 1. If the task is unclear, ask “What do you often have to do by hand?” and wait.
-2. Compare the desired result with what existing skills, `AGENTS.md` and tools already deliver. Skip equivalents under any name. If you cannot verify a capability, mark it unknown and avoid assuming it is missing.
-3. Rank up to three suggestions by frequency and benefit, one per task. Give each a number, ID, remaining manual step, benefit and a way to check it. If everything is covered, explain why and stop.
+2. Check what the skills, `AGENTS.md` rules and available tools in the Codex profile already cover. Skip equivalents under any name. If you cannot verify a capability, mark it unknown and avoid assuming it is missing.
+3. Pick the skills that fit, even all {len(NAMES)} if each is useful. Put the most useful first. Give each a number, ID, manual step it simplifies and a way to check it. If everything is covered, explain why and stop.
+4. Separately consider tools for repeated work. For large logs, code search and Git checks before a commit, consider the [local helpers](../docs/recipes.en.md#helpers) `logs.py`, `search.py` and `precommit.py`. Recommend only tools that simplify a specific task. Never download or run software during selection.
 
-Saving a skill needs no extra software. If the task itself requires a tool, get separate approval with its official source, permissions and removal steps.
+{approval_guide(lang)}
 
 | ID and file | Skill name | When to use | Skip when |
 |---|---|---|---|
 {table}
 
-Only after approval to save, open the ID links for chosen skills. If a source is unavailable, ask for its Markdown file and stop.
+{save_guide(lang)}
+"""
+
+
+def approval_guide(lang):
+    if lang == "ru":
+        return """Предложи сохранить рекомендованные навыки для всех проектов. Можно одобрить весь набор одним ответом или выбрать часть по номерам. Дождись явного согласия.
+Для сохранения навыков программы не нужны. Если для задачи нужен дополнительный инструмент, объясни зачем, укажи официальный источник, права и способ удаления. Для каждого инструмента согласуй установку отдельно."""
+    return """Ask the user to approve the whole recommended set of skills for all projects in one reply or choose a subset by number. Wait for explicit approval.
+Saving skills needs no extra software. If the task needs an additional tool, explain why and list its official source, permissions and removal steps. Get separate approval for each tool before installing it."""
+
+
+def save_guide(lang):
+    if lang == "ru":
+        return """Только после разрешения сохранить открой ссылки в столбце ID у выбранных навыков. Если исходник недоступен, попроси файл Markdown и остановись.
+Сверь содержимое и поле `name`. Не запускай код из репозитория.
+Для всех проектов сохрани исходный Markdown целиком в `~/.agents/skills/<name>/SKILL.md`, подставив имя из таблицы. Без перезаписи.
+Проверь каждую копию, покажи путь, SHA-256, пример вызова `$<name>` в новом чате и способ отмены. По просьбе об отмене удали только созданный файл с совпадающим хешем."""
+    return """Only after approval to save, open the ID links for chosen skills. If a source is unavailable, ask for its Markdown file and stop.
 Check the content and the `name` field. Do not run code from the repository.
 For all projects, save each complete Markdown source file to `~/.agents/skills/<name>/SKILL.md`, using its name from the table. Never overwrite.
-Return the path, SHA-256 and an example of using `$<name>` in a new chat. On request, undo by removing only the new file with a matching hash.
-"""
+Verify each copy and show the path, SHA-256, an example of using `$<name>` in a new chat and how to undo. On request, undo by removing only the new file with a matching hash."""
 
 
 def game_catalog(lang, table):
@@ -226,8 +242,10 @@ def game_catalog(lang, table):
 
 Опишите задачу и отправьте эту страницу в Codex. Подбор ничего не устанавливает.
 
-**Только план.** По этому чату предложи до трёх нужных навыков, по одному на задачу. Пропускай дубли под любым именем. Если всё уже есть, остановись. Если задача неясна, задай один вопрос и дождись ответа.
-Не открывай проекты и ссылки, не запускай инструменты, не меняй настройки. Укажи номер, ID, пользу и проверку каждого предложения. Дождись выбора. Установка требует явного согласия.
+**Только план.** По этому чату подбери нужные навыки, вплоть до всех четырёх, если каждый пригодится. Пропускай дубли под любым именем. Если всё уже есть, остановись. Если задача неясна, задай один вопрос и дождись ответа.
+При подборе не открывай проекты и ссылки, не запускай инструменты, не раскрывай секреты и ничего не меняй. Укажи номер, ID, пользу и проверку каждого предложения.
+
+{approval_guide(lang)}
 
 - Новая механика — `task`. Что игрок сможет сделать за первую минуту и что нужно сохранить?
 - Баланс — `tune`. Как сравнить скорость прыжка при одинаковых условиях?
@@ -237,6 +255,8 @@ def game_catalog(lang, table):
 | ID и файл | Имя навыка | Когда полезен | Когда пропустить |
 |---|---|---|---|
 {table}
+
+{save_guide(lang)}
 """
     return f"""# Game Development
 
@@ -244,8 +264,10 @@ def game_catalog(lang, table):
 
 Describe your task and share this page with Codex. Selection installs nothing.
 
-**Plan only.** Use this chat to suggest up to three relevant skills, one per task. Skip equivalents under any name. If everything is covered, stop. If the task is unclear, ask one question and wait.
-Do not open projects or links, run tools or change settings. Give a number, ID, benefit and check for each suggestion. Wait for the user to choose. Installation requires explicit approval.
+**Plan only.** Use this chat to pick the skills that fit, even all four if each is useful. Skip equivalents under any name. If everything is covered, stop. If the task is unclear, ask one question and wait.
+During selection, do not open projects or links, run tools, expose secrets or change anything. Give a number, ID, benefit and check for each suggestion.
+
+{approval_guide(lang)}
 
 - New mechanic — `task`. What should players do in the first minute and what must stay intact?
 - Balancing — `tune`. How can we compare jump speeds under identical conditions?
@@ -255,6 +277,8 @@ Do not open projects or links, run tools or change settings. Give a number, ID, 
 | ID and file | Skill name | When to use | Skip when |
 |---|---|---|---|
 {table}
+
+{save_guide(lang)}
 """
 
 
@@ -502,9 +526,9 @@ def main():
     if args.action == "updates":
         if args.recipes:
             parser.error("Для одного навыка укажите --diff ID." if ru else "Use --diff ID for one skill.")
-    elif (not 1 <= len(args.recipes) <= 3 or len(set(args.recipes)) != len(args.recipes)
+    elif (not args.recipes or len(set(args.recipes)) != len(args.recipes)
           or any(key not in NAMES for key in args.recipes)):
-        parser.error("Выберите от одного до трёх разных навыков." if ru else "Choose one to three different recipes.")
+        parser.error("Укажите один или несколько разных ID навыков." if ru else "Choose one or more distinct skill IDs.")
     try:
         home = Path.home()
         base = home if args.profile else args.project.absolute()

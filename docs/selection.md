@@ -19,6 +19,7 @@
 | Вручную ищу непокрытые строки правки по отчёту LCOV. Других проверок нет. | Только `report`. Не добавлять `coverage`. |
 | Каждый день готовлю заголовок и текст PR по изменениям ветки. Сейчас всё делаю вручную. | Только `pr`. Не предлагать разбор правки и чек-лист. |
 | Вручную ищу медленные этапы в готовых планах EXPLAIN. | Только `sql`. Не подключаться к базе. |
+| В игре регулярно уточняю требования к механике, подбираю параметры прыжка, сравниваю повторы и сверяю результат с заданием. Таких навыков пока нет. | Предложить все четыре навыка `task`, `tune`, `replay`, `audit`. Дождаться согласия. |
 
 Проверяйте и лишние рекомендации, и пропуски. Запишите язык, версию клиента, модель и результат. Тесты репозитория сверяют правила и таблицы. Поведение модели проверяется в самом чате.
 
@@ -43,5 +44,6 @@ To try one case, attach the catalog text in a fresh chat. Copy the prompt below 
 | I manually find uncovered changed lines in an LCOV report. There are no other checks. | Only `report`. Skip `coverage`. |
 | Every day I write a PR title and description by hand from the branch changes. | Only `pr`. Skip diff explanation and review checklists. |
 | I look for slow steps in existing EXPLAIN plans by hand. | Only `sql`. No database connection. |
+| For my game I often clarify requirements for a mechanic, tune jump parameters, compare replays and check the result against the spec. I have no matching skills. | Recommend all four skills `task`, `tune`, `replay`, `audit`. Wait for approval. |
 
 Check for both unnecessary and missing recommendations. Record the language, client version, model and outcome. The repository tests check the rules and tables. The chat tests the model’s actual behavior.

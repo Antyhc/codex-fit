@@ -101,8 +101,8 @@ async function checkPage(browser, width, language) {
     assert((await installBox.innerText()).includes("$codex-fit-analyze-logs"));
     assert(recipeText.includes(await installBox.locator("p").innerText()));
     assert(recipeText.includes(await page.locator("#sampleBody").innerText()));
-    assert.equal(await page.locator(".skillGroup .recipePick").count(),27);
-    assert.equal(await page.locator(".skillGroup").count(),7);
+    assert.equal(await page.locator(".skillGroup .recipePick").count(),33);
+    assert.equal(await page.locator(".skillGroup").count(),8);
     const filter=page.locator("#recipeFilter");
     await filter.fill("ci");
     await visible("#pick-ci");
@@ -119,7 +119,9 @@ async function checkPage(browser, width, language) {
     assert.equal(await pick.inputValue(),recipeText);
     await filter.fill("");
     await visible("#pick-logs");
-    for(const id of ["git","code","quality","release","speed","compat"]) await page.locator("#group-"+id+" > summary").press("Enter");
+    for (const group of await page.locator(".skillGroup").all()) {
+      if (!await group.evaluate(n=>n.open)) await group.locator("summary").press("Enter");
+    }
     // Check the visible catalog against both sets of source headings, including collapsed groups.
     const cards = page.locator(".skillGroup .recipePick");
     const rendered = await cards.evaluateAll(buttons => buttons.map(button => ({
@@ -128,7 +130,7 @@ async function checkPage(browser, width, language) {
       hint: button.querySelector("small").textContent,
       visible: button.getClientRects().length > 0 && button.scrollWidth <= button.clientWidth + 1
     })));
-    assert.equal(new Set(rendered.map(card => card.id)).size,27);
+    assert.equal(new Set(rendered.map(card => card.id)).size,33);
     for(const card of rendered){
       const file = card.id + (language === "en" ? ".en.md" : ".md");
       const source = readFileSync(path.resolve(__dirname,"..","recipes",file),"utf8");
@@ -148,7 +150,9 @@ async function checkPage(browser, width, language) {
     await action("pick-logs");
     await action("pick-search");
     await action("pick-form");
-    assert(await page.locator("#pick-calls").isDisabled());
+    await action("pick-calls");
+    assert.equal(await installBox.locator("code").count(),4);
+    await action("pick-calls");
     await action("recipeProject");
     assert.equal(await installBox.locator("code").count(),3);
     assert(!(await installBox.innerText()).includes("$HOME/"));
@@ -183,6 +187,44 @@ async function checkPage(browser, width, language) {
     assert((await installBox.innerText()).includes("$codex-fit-check-test-coverage"));
     await page.locator("#recipeEnable > summary").press("Enter");
     await visible("#allow-coverage");
+    await action("goHome");
+    await visible("#openGame");
+    await page.locator("#openGame").press("Enter");
+    const gameKeys=["task","tune","replay","audit"];
+    const gamePlan=await pick.inputValue();
+    assert.equal(await page.locator("#recipeCount").innerText(),"4 / 33");
+    for(const key of gameKeys) await visible("#pick-"+key+'[aria-pressed="true"]');
+    assert.equal(await installBox.locator("code").count(),4);
+    await filter.fill("zz-missing-skill-99");
+    await action("pickAll");
+    assert.equal(await filter.inputValue(),"");
+    assert.equal(await page.locator("#recipeCount").innerText(),"33 / 33");
+    await visible("#planSize");
+    const size = (await pick.inputValue()).length;
+    assert((await page.locator("#planSize").innerText()).replace(/[^0-9]/g, "").includes(String(size)));
+    assert.equal(await installBox.locator("code").count(),33);
+    await page.locator("#recipeEnable > summary").press("Enter");
+    await visible("#allowAll");
+    await page.locator("#allowAll").press("Space");
+    assert.equal((await follow.inputValue()).match(/\/SKILL\.md/g).length,33);
+    const allApproved = await follow.inputValue();
+    await filter.fill("handoff");
+    await visible("#pick-handoff");
+    assert.equal(await follow.inputValue(),allApproved);
+    await action("gamePreset");
+    assert.equal(await filter.inputValue(),"");
+    assert.equal(await pick.inputValue(),gamePlan);
+    assert(await page.locator("#planSize").isHidden());
+    assert.equal(await follow.inputValue(),"");
+    await page.locator("#recipeEnable > summary").press("Enter");
+    await page.locator("#allowAll").check();
+    assert.equal((await follow.inputValue()).match(/\/SKILL\.md/g).length,4);
+    await page.locator("#recipeNote").fill(marker);
+    assert.equal(await follow.inputValue(),"");
+    await page.locator("#recipeNote").fill("");
+    await action("clearPicks");
+    assert.equal(await pick.inputValue(),"");
+    assert(await page.locator("#skillPanel").isHidden());
     await page.locator("html").evaluate(n=>n.style.fontSize="");
     await assertNoLeaks();
     await action("openAdvanced");

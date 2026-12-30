@@ -329,7 +329,7 @@ class SessionFixtureTests(unittest.TestCase):
     def test_no_accidental_override_or_unverified_rollback(self):
         for name, phrases in (("START.md", ["крайней необходимости", "явного согласия", "хеш", "без записи на диск", "Версия клиента"]),
                               ("START.en.md", ["unless essential", "explicitly approved", "hash", "without writing to disk", "Client version"])):
-            guide = (ROOT / name).read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / name).read_text(encoding="utf-8")
             for phrase in phrases:
                 self.assertIn(phrase, guide)
         example = (ROOT / "examples/rollback/changes.md").read_text(encoding="utf-8")
@@ -347,7 +347,7 @@ class SessionFixtureTests(unittest.TestCase):
     def test_language_contract(self):
         for filename, words in (("START.md", ["историю версий", "оставь настройки как есть", "документацией"]),
                                 ("START.en.md", ["version history", "leave settings untouched", "OpenAI docs"])):
-            guide = (ROOT / filename).read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / filename).read_text(encoding="utf-8")
             for word in (*words, "AGENTS.override.md", "git stash", "diff", "codex --version", "0.172.0", "2026-12-28"):
                 self.assertIn(word, guide)
 

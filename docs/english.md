@@ -1,6 +1,6 @@
 # Check the setup on your computer
 
-[Quick start](../README.md) · [Standalone guide](../START.en.md) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) · [Русский](check.md)
+[Quick start](../README.md) · [Standalone guide](START.en.md) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip) · [Русский](check.md)
 
 The first prompt asks for **Report only**. Check the chat history for unexpected actions. After you separately approve and apply a change, try the same task in your project and in another folder.
 

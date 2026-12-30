@@ -120,10 +120,10 @@ class FitTests(unittest.TestCase):
             for prompt, scope in zip(prompts, labels):
                 self.assertIn(scope, prompt)
                 self.assertIn("Report only" if ".en." in start else "Только отчёт", prompt)
-                self.assertNotIn("/main/START", prompt)
-                self.assertIn("https://raw.githubusercontent.com/Antyhc/codex-fit/main/" + start, prompt)
-            self.assertIn(f"[{start}]({start})", doc)
-            self.assertEqual(re.findall(r"^## (\d+)\.", (ROOT / start).read_text(encoding="utf-8"), re.M), list("123"))
+                self.assertNotRegex(prompt, r"/main/(?:docs/)?START")
+                self.assertIn("https://raw.githubusercontent.com/Antyhc/codex-fit/main/docs/" + start, prompt)
+            self.assertIn(f"[{start}](docs/{start})", doc)
+            self.assertEqual(re.findall(r"^## (\d+)\.", (ROOT / "docs" / start).read_text(encoding="utf-8"), re.M), list("123"))
             self.assertIn("LICENSE", doc)
 
     def test_prompt_contract(self):
@@ -131,7 +131,7 @@ class FitTests(unittest.TestCase):
             ("START.md", ("Только отчёт", "дождись", "откат", "не публикуй")),
             ("START.en.md", ("Report only", "wait for", "rollback", "publish")),
         ]:
-            guide = (ROOT / name).read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / name).read_text(encoding="utf-8")
             self.assertEqual(re.findall(r"^## (\d+)\.", guide, re.M), list("12345"))
             self.assertLess(guide.index(words[0]), guide.index("## 1."))
             for phrase in (*words, "npm", "pip", "cargo", "install/update", "PATH", "changes.md", "SHA256SUMS", "CODEX_HOME", "AGENTS.override.md", "config.toml", "MCP"):
@@ -157,7 +157,7 @@ class FitTests(unittest.TestCase):
         self.assertEqual(sync_prompts.render(page), page)
         for key, path in (("base", "START.md"), ("englishBase", "START.en.md")):
             payload = re.search(rf"^const {key} = (.*);$", page, re.M).group(1)
-            self.assertEqual(json.loads(payload), (ROOT / path).read_text(encoding="utf-8"))
+            self.assertEqual(json.loads(payload), (ROOT / "docs" / path).read_text(encoding="utf-8"))
 
     def test_broken_embedding_fails_closed(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
@@ -166,6 +166,7 @@ class FitTests(unittest.TestCase):
                        page.replace('id="allow-coverage"', 'id="unlisted"'),
                        page.replace("const welcomePrompt = ", "const missingWelcome = "),
                        page.replace("const recipeBrief = ", "const wrongBrief = "),
+                       page.replace("const recipeProfiles = ", "const wrongProfiles = "),
                        page.replace("// END FIT USAGE", "// END MISSING"),
                        page.replace("// END FIT MAINTENANCE", "// END MISSING"),
                        page + '\n// BEGIN FIT MAINTENANCE\n',
@@ -184,7 +185,7 @@ class FitTests(unittest.TestCase):
 
     def test_same_version_in_guides_and_readmes(self):
         for suffix, name, lang in (("", "README.ru.md", "ru"), (".en", "README.md", "en")):
-            guide = (ROOT / f"START{suffix}.md").read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / f"START{suffix}.md").read_text(encoding="utf-8")
             readme = (ROOT / name).read_text(encoding="utf-8")
             version = re.match(r"# Codex Fit (v[0-9]+\.[0-9]+\.[0-9]+) ", guide).group(1)
             self.assertIn(version, readme)
@@ -206,8 +207,10 @@ class FitTests(unittest.TestCase):
             self.assertIn(f"[{action}](#usage)", readme)
             first = readme.split("<details>", 1)[0]
             self.assertEqual(first.count("```"), 2)
-            self.assertIn(sync_prompts.welcome_prompt(lang), first)
-            self.assertIn("AGENTS.md", first.split("assets/cover")[0])
+            starter = sync_prompts.welcome_prompt(lang)
+            self.assertIn(starter, first)
+            self.assertIn("wait for my approval" if lang == "en" else "без моего согласия", starter)
+            self.assertIn(f"](recipes/{name})", first.split("assets/cover")[0])
             self.assertIn(f"assets/plan-{lang}.svg", first)
             self.assertIn("can miss a step" if lang == "en" else "может пропустить шаг", first)
             self.assertIn("](#offline)", navigation)
@@ -259,7 +262,7 @@ class FitTests(unittest.TestCase):
 
     def test_version_mismatch_is_rejected(self):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
-        valid = (ROOT / "START.md").read_text(encoding="utf-8")
+        valid = (ROOT / "docs" / "START.md").read_text(encoding="utf-8")
         for heading in ("# Codex Fit", "# Codex Fit v1.2.4 · Demo"):
             with patch.object(Path, "read_text", side_effect=[valid, heading + "\n" + valid.split("\n", 1)[1]]):
                 with self.assertRaisesRegex(ValueError, "matching Codex Fit"):

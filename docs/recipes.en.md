@@ -2,20 +2,20 @@
 
 [Русский](recipes.md) · [Home](../README.md)
 
-**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 33 skills. Review the plan before replying with the numbers you want.
+**First visit?** [Copy the prompt](../README.md#start). Codex picks skills and tools for your tasks. Review the plan, then approve all recommended skills in one reply or choose a subset.
 
 **Already picked a skill?** The [Codex Fit script](#terminal) shows paths and an undo command for English or Russian copies. English copies also support [`npx skills`](#npx) and [`$skill-installer`](#skill-installer).
 
 [Game Development](#game-development) · [Optional helpers](#helpers) · [Other installers](#installers) · [Check for changes](#updates) · [Update selected skills](#update) · [Verify](#check)
 
 > [!WARNING]
-> Install only the skill you chose. First make sure you trust the source and the installer. Read `SKILL.md` and check the destination. Even `npx skills add … --list` can download and run third-party software.
+> Make sure you trust the source and the installer. Read each selected `SKILL.md` and check the destination. Even `npx skills add … --list` can download and run third-party software.
 
 ## Start in a new Codex chat
 
 1. Paste the prompt from the [README](../README.md#start) or [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) into a new local chat. Codex should first compare your profile with the [catalog](../recipes/README.md) without making changes. Keep keys and configuration contents private.
-2. Review the plan. Expect up to three suggestions, each with a reason. If you already have what you need, there may be none. If Codex needs more context, describe a frequent task in one sentence.
-3. In the same chat, list the item numbers you approve for installation. If log analysis is first, try “Install only item 1 — log analysis for all projects.” Keep the new file’s path and SHA-256 hash for undo. [Test the skill](#check) in a fresh chat.
+2. If Codex asks, describe a frequent task. Review the plan. It can include all 33 skills if each is useful. If you already have what you need, there may be none.
+3. To approve the entire set, reply in the same chat with “Install all recommended skills for all projects.” To choose a subset, give the item numbers. Keep the new paths and SHA-256 hashes for undo. [Test the skills](#check) in a fresh chat.
 
 **An external tool** needs its own approval. First check its name, official source, file and network access, and how to verify and remove it. Approving a skill covers only its file. Review any linked scripts before running them.
 
@@ -24,7 +24,7 @@
 
 Paste the [Game Development profile](../recipes/profiles/game-development.md) into a Codex chat and add your task. For example, “I am changing the island generator. How can I check that the same inputs still produce the old maps?” Expect a suggestion for `replay` and an explanation of what to compare. Skip it if you already have an equivalent.
 
-The profile narrows the choice to four skills. Use `task` for the first prototype, `tune` for balancing, `replay` for comparing runs and `audit` for checking requirements. Codex suggests up to three relevant options. You choose each skill separately.
+In the [offline interface](../Codex-Fit.html), **Game Development** selects four skills to assess. Use `task` to clarify requirements, `tune` to balance parameters, `replay` to compare runs and `audit` to check the result against requirements. Codex can recommend any or all four. Selecting the profile installs nothing.
 
 From a downloaded copy, print the same shortlist offline without a model call.
 
@@ -38,10 +38,10 @@ For a replay, supply the inputs and observations. For an audit, provide the requ
 
 ## If Codex can’t open GitHub
 
-Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes) on the website. The page includes the 27 recipes from 2.1. For the new skills and the latest `coverage` and `review` checks, use the [catalog](../recipes/README.md) from a downloaded copy.
+Open the downloaded [Codex-Fit.html](../Codex-Fit.html) in your browser or use the [manual picker online](https://codex-fit.aheadiguana64.chatgpt.site/#en-recipes). The HTML file includes all 33 skills in English and Russian.
 
-1. Pick 1–3 recipes and a scope. Select **Copy prompt** and send it in a new Codex chat.
-2. Review the plan. On the site, select **Choose skills** and check only the ones you want. Open **Review the follow-up** and check the names and paths.
+1. Pick skills and a scope. **Select all 33** includes every instruction file, making the prompt longer. Select **Copy prompt** and send it in a new Codex chat.
+2. Review the plan. In step 3, open **Choose skills** and check the entire set or individual items. Open **Review the follow-up** and check the names and paths.
 3. If you approve creating the files, select **Copy the follow-up** and send it in the same chat. Keep the paths and SHA-256 hashes for undo.
 
 ## Where the skill goes
@@ -134,7 +134,9 @@ Run `catalog` to see when each recipe fits and when to skip it. This works offli
 python3 -I -B scripts/recipes.py catalog --lang en
 ```
 
-Choose a scope and run `plan`. It writes no files. The plan shows each skill’s expected result, an example request, paths to new and existing files and commands to install or undo new copies. Replace `logs` with up to three space-separated recipe keys.
+Choose a scope and run `plan`. It writes no files. The plan shows each skill’s expected result, an example request, paths to new and existing files and commands to install or undo new copies.
+
+Replace `logs` with any number of distinct space-separated skill IDs, up to all 33. For example, preview Game Development with `python3 -I -B scripts/recipes.py plan --lang en --global task tune replay audit`.
 
 ### All projects
 
