@@ -2,6 +2,12 @@
 
 [English](#english) · [На главную](README.ru.md)
 
+## v2.3.0 · В подготовке
+
+- В [каталоге](recipes/README.ru.md) 33 навыка. [Сверка с заданием](recipes/audit.md) отделяет подтверждённые требования от нарушенных и непроверенных. [Повторная проверка](recipes/replay.md) помогает отличить регрессию от нестабильных прогонов.
+- [Проверка задания](recipes/task.md) уточняет, что должно сохраниться, чего избегать и что отложить до следующего этапа.
+- [Game Development](docs/recipes.md#game-development) предлагает четыре варианта для игры или редактора карт. Команда `catalog --lang ru --profile game-development` выводит подборку без установки. В ручном выборе HTML остаются 27 рецептов.
+
 ## v2.2.0 · В подготовке
 
 - В [каталоге](recipes/README.ru.md) теперь 31 навык. Добавили [проверку задания](recipes/task.md), [передачу задачи в новый чат](recipes/handoff.md), [план параллельной работы](recipes/parallel.md) и [подбор параметров](recipes/tune.md). Все четыре дают только ответ по текущему чату, без запуска инструментов и субагентов.
@@ -149,6 +155,12 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](README.md#compatibility).
 
 <a id="english"></a>
+## v2.3.0 · Unreleased
+
+- The [catalog](recipes/README.md) now offers 33 skills. [Feature Audit](recipes/audit.en.md) separates verified, failed and unverified requirements. [Regression Replay](recipes/replay.en.md) helps distinguish regressions from unstable runs.
+- [Task Check](recipes/task.en.md) identifies what to preserve, what to avoid and what to defer before implementation.
+- [Game Development](docs/recipes.en.md#game-development) lists four candidates for a game or map editor. Use `catalog --lang en --profile game-development` to print the shortlist without installing anything. The HTML picker keeps its 27 recipes.
+
 ## v2.2.0 · Unreleased
 
 - The [catalog](recipes/README.md) now offers 31 skills. [Task Check](recipes/task.en.md), [Session Handoff](recipes/handoff.en.md), [Parallel Plan](recipes/parallel.en.md) and [Parameter Tuning](recipes/tune.en.md) use only the current chat and return advice without running tools or launching subagents.

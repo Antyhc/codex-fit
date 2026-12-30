@@ -1,6 +1,6 @@
 # Codex Fit [![Проверки Codex Fit](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
-**🌐 [Read in English](README.md)** · [Как начать](#start) · [Каталог навыков (31)](recipes/README.ru.md) · [Как отменить установку](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.md#ручная-установка-и-отмена) · [Замеры](docs/benefits.md) · [Если ссылка не открывается](#offline)
+**🌐 [Read in English](README.md)** · [Как начать](#start) · [Каталог навыков (33)](recipes/README.ru.md) · [Как отменить установку](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.md#ручная-установка-и-отмена) · [Замеры](docs/benefits.md) · [Если ссылка не открывается](#offline)
 
 <a id="чем-это-отличается-от-обычного-списка-навыков"></a>
 **Один запрос. Codex сам подбирает навыки, которые вам пригодятся.**
@@ -33,7 +33,7 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 
 [![Открыть Codex Fit на сайте. Для ручного выбора доступны 27 навыков. Вы решаете, что установить.](assets/cover-ru.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#ru)
 
-На [сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru) кнопка **Скопировать запрос** даёт тот же текст. Для [ручного выбора](#builder) доступны 27 рецептов версии 2.1. В [каталоге](recipes/README.ru.md) уже 31 рецепт, включая обновлённые проверки тестов и ревью.
+На [сайте](https://codex-fit.aheadiguana64.chatgpt.site/#ru) кнопка **Скопировать запрос** даёт тот же текст. Для [ручного выбора](#builder) доступны 27 рецептов версии 2.1. В [каталоге](recipes/README.ru.md) уже 33 рецепта. Делаете игру? Попробуйте [профиль Game Development](recipes/profiles/game-development.ru.md).
 
 <a id="типичные-результаты"></a>
 ## Что изменится на практике?
@@ -113,13 +113,15 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 
 <a id="recipes"></a>
 <a id="27-рецептов-для-codex"></a>
-## 31 рецепт для Codex
+<a id="31-рецепт-для-codex"></a>
+## 33 рецепта для Codex
 
 Для разовой задачи откройте рецепт и отправьте его в чат. Для регулярной работы сохраните его как навык.
 
 | Задача | Навыки |
 |---|---|
 | Планирование и передача задачи | [Проверка задания](recipes/task.md) · [Передача задачи в новый чат](recipes/handoff.md) · [План параллельной работы](recipes/parallel.md) · [Подбор параметров](recipes/tune.md) |
+| Проверка результата | [Сверка с заданием](recipes/audit.md) · [Повторная проверка после правки](recipes/replay.md) |
 | Логи и ошибки CI | [Логи](recipes/logs.md) · [Стектрейс](recipes/trace.md) · [Сбои CI](recipes/ci.md) |
 | Тесты и покрытие | [Формы](recipes/form.md) · [Сбои тестов](recipes/failed.md) · [Пропущенные сценарии](recipes/coverage.md) · [Отчёт о покрытии](recipes/report.md) |
 | Поиск по коду | [Поиск в коде](recipes/search.md) · [Вызовы функций](recipes/calls.md) · [Неиспользуемый код](recipes/unused.md) · [Похожий код](recipes/similar.md) · [TODO и FIXME](recipes/todo.md) |
@@ -128,7 +130,7 @@ https://github.com/Antyhc/codex-fit/blob/main/recipes/README.ru.md
 | Скорость и асинхронность | [Замедления и запросы N+1](recipes/perf.md) · [План SQL](recipes/sql.md) · [Асинхронный код](recipes/async.md) |
 | API и зависимости | [Изменения API](recipes/api.md) · [JSON и XML](recipes/config.md) · [Обновление зависимостей](recipes/deps.md) · [Лицензии](recipes/licenses.md) |
 
-[Когда пригодится каждый навык и когда его пропустить](recipes/README.ru.md)
+[Когда пригодится каждый навык и когда его пропустить](recipes/README.ru.md) · [Подбор для игры или редактора карт](docs/recipes.md#game-development)
 
 ## Почему навыки вместо AGENTS.md
 

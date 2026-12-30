@@ -74,7 +74,7 @@ INSTALLER = runpy.run_path(str(ROOT / "scripts" / "recipes.py"))
 RECIPES = tuple(INSTALLER["NAMES"])
 
 # The offline picker still ships 2.1. Only the two revised pairs need archived text.
-CATALOG_ONLY = {"task", "handoff", "parallel", "tune"}
+CATALOG_ONLY = {"task", "handoff", "parallel", "tune", "audit", "replay"}
 PICKER_SNAPSHOTS = {"coverage", "review"}
 
 
@@ -156,6 +156,11 @@ def render(text, reports=None):
     if reports is not None:
         for lang, file in CATALOGS.items():
             reports[ROOT / "recipes" / file] = INSTALLER["catalog"](lang)
+            for profile in INSTALLER["PROFILES"]:
+                path = ROOT / "recipes" / "profiles" / file.replace("README", profile)
+                # Reject links and junctions before writing generated content.
+                INSTALLER["exists"](path, directory=False)
+                reports[path] = INSTALLER["catalog"](lang, profile)
     text = embed(text, "recipeBrief", BRIEF)
     skills = read_recipes()
     if reports is not None:

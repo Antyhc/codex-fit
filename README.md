@@ -1,11 +1,11 @@
 # Codex Fit [![Verify Codex Fit](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml)
 
-**🌐 [Читать на русском](README.ru.md)** · [Quick start](#start) · [All 31 skills](recipes/README.md) · [Undo installation](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.en.md#manual-copy-and-undo-without-a-script) · [Measurements](docs/benefits.md#english) · [No GitHub access](#offline)
+**🌐 [Читать на русском](README.ru.md)** · [Quick start](#start) · [All 33 skills](recipes/README.md) · [Undo installation](https://github.com/Antyhc/codex-fit/blob/main/docs/recipes.en.md#manual-copy-and-undo-without-a-script) · [Measurements](docs/benefits.md#english) · [No GitHub access](#offline)
 
 <a id="how-is-this-different-from-a-skills-list"></a>
 **One prompt. Codex finds the skills you actually need.**
 
-Codex Fit checks your existing skills and tools against [**31 ready-to-use recipes**](#recipes) and recommends up to three that match your everyday work.
+Codex Fit checks your existing skills and tools against [**33 ready-to-use recipes**](#recipes) and recommends up to three that match your everyday work.
 
 Already have code search? Codex skips it. Still counting errors in logs by hand? It can suggest a skill for that.
 
@@ -33,7 +33,7 @@ Verify and show how to undo.
 
 [![Open Codex Fit on the web. The manual picker offers 27 skills. You choose what to install.](assets/cover.svg)](https://codex-fit.aheadiguana64.chatgpt.site/#en)
 
-**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. The [manual picker](#builder) includes the 27 recipes from 2.1. The [catalog](recipes/README.md) has all 31, including the updated test and review checks.
+**Copy prompt** on the [website](https://codex-fit.aheadiguana64.chatgpt.site/#en) gives you the same text. The [manual picker](#builder) includes the 27 recipes from 2.1. The [catalog](recipes/README.md) has all 33. Making a game? Try the [Game Development profile](recipes/profiles/game-development.md).
 
 <a id="typical-results"></a>
 ## What changes in practice?
@@ -113,13 +113,15 @@ Select [Choose recipes manually](https://codex-fit.aheadiguana64.chatgpt.site/#e
 
 <a id="recipes"></a>
 <a id="27-codex-recipes"></a>
-## 31 Codex recipes
+<a id="31-codex-recipes"></a>
+## 33 Codex recipes
 
 For a one-off task, open a recipe and paste it into chat. For recurring work, save it as a skill. These token-efficient skills for Codex focus on the evidence you need.
 
 | Task | Skills |
 |---|---|
 | Planning and handoff | [Task Check](recipes/task.en.md) · [Session Handoff](recipes/handoff.en.md) · [Parallel Plan](recipes/parallel.en.md) · [Parameter Tuning](recipes/tune.en.md) |
+| Checking completed work | [Feature Audit](recipes/audit.en.md) · [Regression Replay](recipes/replay.en.md) |
 | Logs and CI errors | [Logs](recipes/logs.en.md) · [Stack traces](recipes/trace.en.md) · [CI failures](recipes/ci.en.md) |
 | Tests and coverage | [Forms](recipes/form.en.md) · [Failing tests](recipes/failed.en.md) · [Missing scenarios](recipes/coverage.en.md) · [Coverage report](recipes/report.en.md) |
 | Code search | [Code search](recipes/search.en.md) · [Call sites](recipes/calls.en.md) · [Unused code](recipes/unused.en.md) · [Similar code](recipes/similar.en.md) · [TODOs and FIXMEs](recipes/todo.en.md) |
@@ -128,7 +130,7 @@ For a one-off task, open a recipe and paste it into chat. For recurring work, sa
 | Performance and async code | [Slow code and N+1 queries](recipes/perf.en.md) · [SQL query plan](recipes/sql.en.md) · [Async code](recipes/async.en.md) |
 | APIs and dependencies | [API changes](recipes/api.en.md) · [JSON and XML](recipes/config.en.md) · [Dependency upgrades](recipes/deps.en.md) · [Licenses](recipes/licenses.en.md) |
 
-[When to use or skip each skill](recipes/README.md)
+[When to use or skip each skill](recipes/README.md) · [Choose skills for a game or map editor](docs/recipes.en.md#game-development)
 
 ## Why skills instead of AGENTS.md
 

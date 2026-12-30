@@ -43,6 +43,8 @@ Saving a skill needs no extra software. If the task itself requires a tool, get 
 | [handoff](handoff.en.md) | `codex-fit-prepare-handoff` | you need to resume unfinished work in another chat without copying the conversation | the task is finished or you are continuing in the same chat with current context |
 | [parallel](parallel.en.md) | `codex-fit-plan-parallel-work` | several changes might be independent and you need an order for integrating them | the task is small, every step depends on the previous one or the order is already settled |
 | [tune](tune.en.md) | `codex-fit-tune-parameters` | you keep adjusting the same setting and can compare the results in a repeatable scenario | the value is specified, the change is irreversible or a trial could affect live data or safety |
+| [audit](audit.en.md) | `codex-fit-audit-features` | you need to verify promised behavior before delivery or handoff | the brief is still open, or you need a code review or test plan |
+| [replay](replay.en.md) | `codex-fit-compare-replays` | a specific property of the output must survive a change | you are tuning a parameter or have not defined what to compare |
 
 Only after approval to save, open the ID links for chosen skills. If a source is unavailable, ask for its Markdown file and stop.
 Check the content and the `name` field. Do not run code from the repository.

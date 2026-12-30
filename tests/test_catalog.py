@@ -80,6 +80,51 @@ class CatalogTests(unittest.TestCase):
             examples.append(keys)
         self.assertEqual(*examples)
 
+    def test_game_profile_is_a_bilingual_read_only_shortlist(self):
+        for lang, suffix, guide in (("ru", ".ru", ""), ("en", "", ".en")):
+            with self.subTest(lang=lang):
+                page = ROOT / f"recipes/profiles/game-development{suffix}.md"
+                with patch.object(Path, "home", side_effect=AssertionError("Profile access")):
+                    text = catalog(lang, "game-development")
+                self.assertEqual(text.encode("utf-8"), page.read_bytes())
+                self.assertEqual(self.run_cli("catalog", "--lang", lang, "--profile", "game-development"),
+                                 page.read_bytes())
+                ids = re.findall(r"^\| \[([a-z]+)\]", text, re.M)
+                self.assertEqual(ids, ["task", "tune", "replay", "audit"])
+                for key in ids:
+                    self.assertIn(f"[{key}](../{key}{guide}.md) | `codex-fit-{MODULE['NAMES'][key]}`", text)
+                for target in re.findall(r"\]\(([^)]+)\)", text):
+                    self.assertTrue((page.parent / target.split("#")[0]).is_file(), target)
+                self.assertIn(f"](recipes/profiles/{page.name})",
+                              (ROOT / f"README{suffix}.md").read_text(encoding="utf-8"))
+                self.assertIn(f"catalog --lang {lang} --profile game-development",
+                              (ROOT / f"docs/recipes{guide}.md").read_text(encoding="utf-8"))
+                for phrase in (("только план", "дубли", "до трёх", "явного согласия") if lang == "ru"
+                               else ("plan only", "equivalents", "up to three", "explicit approval")):
+                    self.assertIn(phrase, text.lower())
+
+    def test_game_profile_reads_only_its_four_sources(self):
+        seen = []
+
+        def observe(path):
+            seen.append(path.name)
+            return path.read_bytes()
+
+        with patch.dict(catalog.__globals__, read=observe):
+            self.assertIn("Game Development", catalog("ru", "game-development"))
+        self.assertEqual(seen, ["task.md", "tune.md", "replay.md", "audit.md"])
+        with self.assertRaises(ValueError):
+            catalog("en", "../task")
+        self.run_cli("catalog", "--lang", "en", "--profile", "other", code=2)
+
+    def test_game_profile_never_targets_or_changes_skills(self):
+        options = ("--lang", "ru", "--profile", "game-development")
+        for extra in (("--global",), ("--project", "."), ("replay",), ("--with-tools",)):
+            self.run_cli("catalog", *options, *extra, code=2)
+        for action in ("plan", "enable", "undo", "updates"):
+            ids = () if action == "updates" else ("audit",)
+            self.run_cli(action, *options, "--global", *ids, code=2)
+
     def test_catalog_rejects_bad_sources(self):
         data = (ROOT / "recipes" / "logs.md").read_bytes()
         for bad in (data.replace(b"analyze-logs", b"unexpected"), data.replace("Когда".encode(), b"When"),

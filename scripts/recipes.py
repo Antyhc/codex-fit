@@ -24,7 +24,10 @@ NAMES = {
     "async": "review-async", "review": "review-checklist",
     "task": "check-task", "handoff": "prepare-handoff",
     "parallel": "plan-parallel-work", "tune": "tune-parameters",
+    "audit": "audit-features", "replay": "compare-replays",
 }
+# Profiles narrow catalog suggestions only. They are never install targets.
+PROFILES = {"game-development": ("task", "tune", "replay", "audit")}
 # Short requests for a new Codex chat, never shell commands.
 EXAMPLES = {
     "logs": ("Сгруппируй ошибки в app.log по коду.", "Group errors in app.log by code."),
@@ -58,6 +61,8 @@ EXAMPLES = {
     "handoff": ("Подготовь сообщение для продолжения задачи в новом чате.", "Summarize this task for a new chat."),
     "parallel": ("Можно ли параллельно менять схему данных и интерфейс?", "Can the schema and UI changes run in parallel?"),
     "tune": ("Предложи, как сравнить скорости анимации меню.", "Plan a comparison of menu animation speeds."),
+    "audit": ("Какие пункты задания подтверждены этими результатами?", "Which requirements do these results verify?"),
+    "replay": ("Сохранился ли рельеф после правки по этим прогонам?", "Did the terrain stay the same across these runs?"),
 }
 RECEIPT = ".codex-fit.json"
 HELPER = "summary.py"
@@ -148,20 +153,25 @@ def criterion(body, label):
     return match[1].removesuffix(".")
 
 
-def catalog(lang):
+def catalog(lang, profile=None):
     """Render the public selection guide from local recipes, without opening a user profile."""
     if lang not in ("ru", "en"):
         raise ValueError("Invalid catalog language")
+    if profile is not None and profile not in PROFILES:
+        raise ValueError("Invalid catalog profile")
     ru = lang == "ru"
     rows = []
-    for key in NAMES:
+    for key in (NAMES if profile is None else PROFILES[profile]):
         filename = key + (".md" if ru else ".en.md")
         body = read(SOURCE / filename).decode("utf-8")
         name, _ = metadata(key, body)
         when = criterion(body, "Когда" if ru else "When")
         skip = criterion(body, "Пропустить" if ru else "Skip")
-        rows.append(f"| [{key}]({filename}) | `{name}` | {when} | {skip} |")
+        link = filename if profile is None else "../" + filename
+        rows.append(f"| [{key}]({link}) | `{name}` | {when} | {skip} |")
     table = "\n".join(rows)
+    if profile == "game-development":
+        return game_catalog(lang, table)
     if ru:
         return f"""# Навыки Codex Fit
 
@@ -204,6 +214,47 @@ Only after approval to save, open the ID links for chosen skills. If a source is
 Check the content and the `name` field. Do not run code from the repository.
 For all projects, save each complete Markdown source file to `~/.agents/skills/<name>/SKILL.md`, using its name from the table. Never overwrite.
 Return the path, SHA-256 and an example of using `$<name>` in a new chat. On request, undo by removing only the new file with a matching hash.
+"""
+
+
+def game_catalog(lang, table):
+    """A copyable, read-only shortlist for a game or map editor."""
+    if lang == "ru":
+        return f"""# Game Development · разработка игр
+
+[English](game-development.md) · [Весь каталог](../README.ru.md) · [Установка и отмена](../../docs/recipes.md#game-development)
+
+Опишите задачу и отправьте эту страницу в Codex. Подбор ничего не устанавливает.
+
+**Только план.** По этому чату предложи до трёх нужных навыков, по одному на задачу. Пропускай дубли под любым именем. Если всё уже есть, остановись. Если задача неясна, задай один вопрос и дождись ответа.
+Не открывай проекты и ссылки, не запускай инструменты, не меняй настройки. Укажи номер, ID, пользу и проверку каждого предложения. Дождись выбора. Установка требует явного согласия.
+
+- Новая механика — `task`. Что игрок сможет сделать за первую минуту и что нужно сохранить?
+- Баланс — `tune`. Как сравнить скорость прыжка при одинаковых условиях?
+- После правки — `replay`. Совпадает ли карта с прежней при том же seed?
+- Перед сдачей — `audit`. Какие требования к сохранению игры подтверждены?
+
+| ID и файл | Имя навыка | Когда полезен | Когда пропустить |
+|---|---|---|---|
+{table}
+"""
+    return f"""# Game Development
+
+[Русский](game-development.ru.md) · [Full catalog](../README.md) · [Install and undo](../../docs/recipes.en.md#game-development)
+
+Describe your task and share this page with Codex. Selection installs nothing.
+
+**Plan only.** Use this chat to suggest up to three relevant skills, one per task. Skip equivalents under any name. If everything is covered, stop. If the task is unclear, ask one question and wait.
+Do not open projects or links, run tools or change settings. Give a number, ID, benefit and check for each suggestion. Wait for the user to choose. Installation requires explicit approval.
+
+- New mechanic — `task`. What should players do in the first minute and what must stay intact?
+- Balancing — `tune`. How can we compare jump speeds under identical conditions?
+- After a change — `replay`. Does the same seed still produce the previous map?
+- Before handoff — `audit`. Which save-game requirements are verified?
+
+| ID and file | Skill name | When to use | Skip when |
+|---|---|---|---|
+{table}
 """
 
 
@@ -409,6 +460,8 @@ def main():
                               "enable creates files, undo removes new copies"))
     parser.add_argument("--lang", choices=("ru", "en"), required=True,
                         help="Язык навыка и отчёта" if ru else "Skill and report language")
+    parser.add_argument("--profile", dest="selection_profile", choices=PROFILES,
+                        help="catalog · подбор по направлению" if ru else "catalog · narrow suggestions by topic")
     parser.add_argument("--with-tools", action="store_true",
                         help=("plan, enable · добавить проверенные вами скрипты Python для logs, search, precommit"
                               if ru else "plan, enable · include Python scripts you reviewed for logs, search, precommit"))
@@ -433,11 +486,13 @@ def main():
             (not args.diff or not re.fullmatch(r"[a-fA-F0-9]{64}", args.sha256))):
         parser.error("Используйте updates --diff ID и при необходимости --sha256 SHA256." if ru else
                      "Use updates --diff ID with optional --sha256 SHA256.")
+    if args.selection_profile and args.action != "catalog":
+        parser.error("--profile доступен только для catalog." if ru else "--profile is only available for catalog.")
     if args.action == "catalog":
         if scoped or args.recipes:
-            parser.error("Для каталога укажите только --lang." if ru else "Use only --lang with catalog.")
+            parser.error("Для каталога доступны --lang и --profile." if ru else "Use only --lang and --profile with catalog.")
         try:
-            print(catalog(args.lang), end="")
+            print(catalog(args.lang, args.selection_profile), end="")
         except (ValueError, OSError):
             print("Проверьте файлы рецептов." if ru else "Check the recipe files.", file=sys.stderr)
             return 1

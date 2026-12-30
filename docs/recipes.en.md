@@ -2,11 +2,11 @@
 
 [Русский](recipes.md) · [Home](../README.md)
 
-**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 31 skills. Review the plan before replying with the numbers you want.
+**First visit?** [Copy the prompt](../README.md#start). Codex suggests up to three of 33 skills. Review the plan before replying with the numbers you want.
 
 **Already picked a skill?** The [Codex Fit script](#terminal) shows paths and an undo command for English or Russian copies. English copies also support [`npx skills`](#npx) and [`$skill-installer`](#skill-installer).
 
-[Optional helpers](#helpers) · [Other installers](#installers) · [Check for changes](#updates) · [Update selected skills](#update) · [Verify](#check)
+[Game Development](#game-development) · [Optional helpers](#helpers) · [Other installers](#installers) · [Check for changes](#updates) · [Update selected skills](#update) · [Verify](#check)
 
 > [!WARNING]
 > Install only the skill you chose. First make sure you trust the source and the installer. Read `SKILL.md` and check the destination. Even `npx skills add … --list` can download and run third-party software.
@@ -18,6 +18,23 @@
 3. In the same chat, list the item numbers you approve for installation. If log analysis is first, try “Install only item 1 — log analysis for all projects.” Keep the new file’s path and SHA-256 hash for undo. [Test the skill](#check) in a fresh chat.
 
 **An external tool** needs its own approval. First check its name, official source, file and network access, and how to verify and remove it. Approving a skill covers only its file. Review any linked scripts before running them.
+
+<a id="game-development"></a>
+## Game Development for a game or map editor
+
+Paste the [Game Development profile](../recipes/profiles/game-development.md) into a Codex chat and add your task. For example, “I am changing the island generator. How can I check that the same inputs still produce the old maps?” Expect a suggestion for `replay` and an explanation of what to compare. Skip it if you already have an equivalent.
+
+The profile narrows the choice to four skills. Use `task` for the first prototype, `tune` for balancing, `replay` for comparing runs and `audit` for checking requirements. Codex suggests up to three relevant options. You choose each skill separately.
+
+From a downloaded copy, print the same shortlist offline without a model call.
+
+```sh
+python3 -I -B scripts/recipes.py catalog --lang en --profile game-development
+```
+
+On Windows use `py -3` in place of `python3`. Only `catalog` accepts `--profile`. It never installs skills or changes settings. For one-off use, paste a recipe into chat. To install, preview the selected IDs in a [plan](#terminal).
+
+For a replay, supply the inputs and observations. For an audit, provide the requirements and evidence. These skills do not launch the game or count a skipped check as a pass.
 
 ## If Codex can’t open GitHub
 
@@ -75,6 +92,8 @@ Type the name starting with `$` in Codex chat, followed by your task. For exampl
 | [Session Handoff](../recipes/handoff.en.md) | `handoff` | `$codex-fit-prepare-handoff` |
 | [Parallel Plan](../recipes/parallel.en.md) | `parallel` | `$codex-fit-plan-parallel-work` |
 | [Parameter Tuning](../recipes/tune.en.md) | `tune` | `$codex-fit-tune-parameters` |
+| [Feature Audit](../recipes/audit.en.md) | `audit` | `$codex-fit-audit-features` |
+| [Regression Replay](../recipes/replay.en.md) | `replay` | `$codex-fit-compare-replays` |
 
 Codex can choose skills automatically. Starting with 0.176.0, [Codex CLI](https://developers.openai.com/codex/skills/) lists names and paths without descriptions by default. If you need a specific skill, call it by name.
 

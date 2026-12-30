@@ -61,6 +61,8 @@ class PromptGuards(unittest.TestCase):
             (root / "REPORT.en.md").unlink()
             catalog = root / "recipes" / "README.md"
             catalog.write_bytes(b"edited")
+            profile = root / "recipes/profiles/game-development.ru.md"
+            profile.write_bytes(b"edited")
             doc = root / "README.md"
             doc.write_text(doc.read_text(encoding="utf-8").replace("my Codex profile", "my local Codex profile", 1), encoding="utf-8")
             result = subprocess.run([*command, "--check"], cwd=root, capture_output=True)
@@ -72,6 +74,8 @@ class PromptGuards(unittest.TestCase):
             self.assertIn(b"Codex-Fit.html", result.stderr)
             self.assertIn(b"README.md", result.stderr)
             self.assertEqual(catalog.read_bytes(), b"edited")
+            self.assertIn(b"recipes/profiles/game-development.ru.md", result.stderr)
+            self.assertEqual(profile.read_bytes(), b"edited")
             self.assertEqual(stale.read_bytes(), b"edited")
             self.assertFalse((root / "REPORT.en.md").exists())
             (bundle / "unexpected.txt").write_text("stray file", encoding="utf-8")
@@ -89,7 +93,7 @@ class PromptGuards(unittest.TestCase):
         catalog = sync_prompts.read_recipes()
         picker = sync_prompts.read_recipes(picker=True)
         self.assertEqual(len(picker), 27)
-        self.assertEqual(catalog.keys() - picker.keys(), {"task", "handoff", "parallel", "tune"})
+        self.assertEqual(catalog.keys() - picker.keys(), {"task", "handoff", "parallel", "tune", "audit", "replay"})
         for lang in ("ru", "en"):
             changed = {key for key in picker if picker[key][lang] != catalog[key][lang]}
             self.assertEqual(changed, {"coverage", "review"})
@@ -99,13 +103,25 @@ class PromptGuards(unittest.TestCase):
     def test_planning_skills_are_chat_only_in_both_languages(self):
         catalog = sync_prompts.read_recipes()
         for key, suffix in (("task", "check-task"), ("handoff", "prepare-handoff"),
-                            ("parallel", "plan-parallel-work"), ("tune", "tune-parameters")):
+                            ("parallel", "plan-parallel-work"), ("tune", "tune-parameters"),
+                            ("audit", "audit-features"), ("replay", "compare-replays")):
             with self.subTest(key=key):
                 self.assertEqual(catalog[key]["name"], "codex-fit-" + suffix)
                 self.assertIn("Do not access other chats, use tools, run commands, edit files, "
                               "make network requests or launch subagents.", catalog[key]["en"])
                 self.assertIn("Не читай другие чаты, не используй инструменты, не запускай команды "
                               "и субагентов, не меняй файлы и не делай сетевых запросов.", catalog[key]["ru"])
+
+    def test_quality_checks_distinguish_missing_evidence_and_unstable_runs(self):
+        pairs = sync_prompts.read_recipes()
+        for key, en, ru in (
+                ("task", ("stay intact", "avoid", "out of scope"), ("сохраниться", "избегать", "вне задачи")),
+                ("audit", ("verified", "failed", "unverified"), ("подтверждено", "нарушено", "не проверено")),
+                ("replay", ("two matching", "unstable", "tolerance"), ("два совпавших", "нестабильность", "допуск"))):
+            for lang, terms in (("en", en), ("ru", ru)):
+                for term in terms:
+                    with self.subTest(key=key, lang=lang, term=term):
+                        self.assertIn(term, pairs[key][lang].lower())
 
     def test_recipe_integrity(self):
         from unittest.mock import patch
@@ -115,7 +131,7 @@ class PromptGuards(unittest.TestCase):
             sample = root / "recipes" / "form.en.md"
             good = sample.read_text(encoding="utf-8")
             with patch.object(sync_prompts, "ROOT", root):
-                self.assertEqual(len(sync_prompts.read_recipes()), 31)
+                self.assertEqual(len(sync_prompts.read_recipes()), 33)
                 for bad in (good.replace("test-form", "new-name"), good.replace("**Check**", ""),
                             good.replace("**Skip**", ""), good.replace("**Bad**", ""), good.replace("**Good**", ""),
                             good.replace("description: ", "description: key: "),
