@@ -2,6 +2,10 @@
 
 [English](#english) · [На главную](../README.ru.md)
 
+## v3.0.0 · 30 декабря 2026
+
+- [Codex Fit Desktop](desktop.md) открывает один экспорт Doctor на вашем компьютере. Сравните до 100 снимков, сохраните копию со счётчиками или включите уведомление о новом сбое. Все три действия доступны без установки навыков.
+
 ## v2.8.0 · 30 декабря 2026
 
 - [Сравнение повторов](usage.md#stability) показывает естественный разброс расхода и затраты токенов на принятый результат. На странице «Расход токенов» откройте раздел с повторами. В терминале добавьте --stability.
@@ -187,6 +191,10 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](../README.md#compatibility).
 
 <a id="english"></a>
+## v3.0.0 · December 30, 2026
+
+- [Codex Fit Desktop](desktop.md#english) opens one local Doctor export. Review up to 100 snapshots, save a copy of the counters or opt into alerts for new failures. No skill installation required.
+
 ## v2.8.0 · December 30, 2026
 
 - [Repeat checks](usage.md#stability-en) show within-setting variability and tokens per accepted result. Open the repeat section under Token usage or add --stability in the terminal.

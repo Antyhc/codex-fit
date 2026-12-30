@@ -253,6 +253,7 @@ class FitTests(unittest.TestCase):
         page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
         build_site.check_commands(page)
         for old, bad in (("tools/recipes.py", "scripts/recipes.py"),
+                         ("tools/Codex-Fit.cmd", "tools/missing.cmd"),
                          ("tools/snapshot.py", "scripts/snapshot.py"),
                          ("tools/snapshot.py", "tools/missing.py")):
             with self.subTest(bad=bad), self.assertRaises(ValueError):

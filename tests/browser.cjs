@@ -100,6 +100,17 @@ async function checkPage(browser, width, language) {
     await switchTo(language);
     await page.locator("html").evaluate(n=>n.style.fontSize="200%");
     await visible("#doctorResult");
+    await page.locator("#desktopGuide > summary").press("Enter");
+    await visible("#desktopZip");
+    assert.match(await page.locator("#desktopGuide code").innerText(), new RegExp("--lang "+language+"$"));
+    // Exercise the same explicit download as the settings panel, without a network request.
+    await page.evaluate(()=>document.getElementById("sourceZip").addEventListener("click", e=>{
+      e.preventDefault();
+      window.fitZip=e.currentTarget.href;
+    },{once:true}));
+    await action("desktopZip");
+    assert.equal(await page.evaluate(()=>window.fitZip),"https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip");
+    await page.locator("#desktopGuide > summary").press("Enter");
     await page.locator("html").evaluate(n=>n.style.fontSize="");
     await action("demoDoctor");
     const openDoctor=body=>page.locator("#doctorFile").setInputFiles({

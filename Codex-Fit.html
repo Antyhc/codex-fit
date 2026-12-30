@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="generator" content="Codex Fit 2.8.0">
+<meta name="generator" content="Codex Fit 3.0.0">
 <meta name="description" content="33 ready-to-use Codex skills for debugging, SQL, tests and code review. One prompt to find your fit. Подбор навыков для Codex одним запросом. Вы решаете, что установить.">
 <title>Codex Fit · Подбор навыков</title>
 <style>
@@ -1107,6 +1107,14 @@ ID        1, 5000, 10000</pre></section>
    <p class="note" data-en="The report contains counts and fixed labels only. No commands, output, file names or session IDs.">В отчёте только счётчики и стандартные метки. Тексты команд, ответы, имена файлов и идентификаторы сеанса в него не попадут.</p>
   </div>
  </div>
+ <details id="desktopGuide">
+  <summary data-en="Codex Fit Desktop 3.0 · History and alerts">Codex Fit Desktop 3.0 · История и уведомления</summary>
+  <p data-en="Keep up to 100 snapshots in memory. Choose one JSONL file and turn on watching to hear about new failures. Close the window to stop.">Сравните до 100 снимков в памяти. Выберите один файл JSONL и включите наблюдение, чтобы получать сигнал о новых сбоях. Закройте окно, чтобы остановить проверку.</p>
+  <button type="button" class="linkBtn" id="desktopZip" data-en="Download Codex Fit from GitHub · ZIP">Скачать Codex Fit с GitHub · ZIP</button>
+  <p data-en="Extract the ZIP. You need Python 3.10+ with Tk and Node.js 20+ on PATH. On Windows, open tools/Codex-Fit.cmd and select English. On macOS or Linux, run this from the extracted folder.">Распакуйте ZIP. Нужны Python 3.10+ с Tk и Node.js 20+ в PATH. В Windows откройте tools/Codex-Fit.cmd. На macOS и Linux запустите в распакованной папке следующую команду.</p>
+  <p><code data-en="python3 -I -B tools/desktop.py --lang en">python3 -I -B tools/desktop.py --lang ru</code></p>
+  <p class="note" data-en="Try the demo first. No model calls, no installs. Only save the numeric history if you want a copy on disk.">Начните с кнопки «Пример». Desktop не вызывает модель и ничего не устанавливает. История с числами попадёт на диск, только если сохранить копию.</p>
+ </details>
  <details id="waitGuide">
   <summary data-en="Smart Wait · Wait for a build without asking Codex">Smart Wait · Дождаться сборки без запроса к Codex</summary>
   <p data-en="In the extracted Codex Fit folder, open a separate terminal. Replace 12345 with the running build’s process ID. Use python3 instead of py -3 on macOS and Linux.">Откройте отдельный терминал в распакованной папке Codex Fit. Вместо 12345 укажите номер процесса сборки. На macOS и Linux замените py -3 на python3.</p>
@@ -1335,7 +1343,7 @@ ID        1, 5000, 10000</pre></section>
  <div id="snapEntry">
   <details class="instructions">
    <summary data-en="How to take a snapshot">Как сделать снимок</summary>
-   <a class="zipLink" href="https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" data-en="Download the scripts from GitHub · ZIP">Скачать скрипты с GitHub · ZIP</a>
+   <a class="zipLink" href="https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip" id="sourceZip" target="_blank" rel="noopener noreferrer" data-en="Download the scripts from GitHub · ZIP">Скачать скрипты с GitHub · ZIP</a>
    <p data-en="For your own snapshots, download and extract the Codex Fit ZIP from GitHub. Open a terminal in the folder containing tools/snapshot.py. Use Python 3.11+ for MCP checks. Only include --check-version if you trust the installed Codex CLI. It runs codex --version.">Для своих снимков скачайте и распакуйте ZIP проекта Codex Fit с GitHub. Откройте терминал в папке, где лежит tools/snapshot.py. Для проверки MCP подойдёт Python 3.11+. Параметр --check-version запускает codex --version. Уберите его, если не доверяете установленному CLI.</p>
    <h3 data-en="Windows · PowerShell">Windows · PowerShell</h3>
    <code>py -3 -I -B tools/snapshot.py "$HOME/before.local.json" --check-version</code>
@@ -2880,6 +2888,7 @@ const doctorPage = (() => {
   el('doctorStatus').textContent=local('Данные очищены.','Data cleared.');
  };
  el('demoDoctor').onclick=()=>visit('doctorPage',!sample);
+ el('desktopZip').onclick=()=>el('sourceZip').click();
  el('saveDoctor').onclick=()=>{
   const data=sample||chosen?.report;
   if(data)downloadJSON('Codex-Fit-Doctor.json',{demo:!!sample,...data});

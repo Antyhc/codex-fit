@@ -110,6 +110,8 @@ node tools/compare.cjs docs/examples/usage/A.json docs/examples/usage/B.json --s
 
 Все четыре ответа совпали с эталоном. В обоих запусках A первая команда завершилась ошибкой из-за ограниченного режима PowerShell. Повторные попытки включены в расход, поэтому разница также отражает особенности окружения. В B счётчики уже содержали ответ. В 16 запусках все задания прошли, в 7 было упавшее задание, в 7 — только успехи и отмены. Три из семи с ошибкой одновременно содержали отмену. Вход с кешем плюс выход составили 145 247 → 36 068 (−75,17%), ввод без кеша 16 048 → 15 050 (−6,22%). Если нужны только эти числа, достаточно локального расчёта без запроса. Эти результаты не измеряют экономию денег, подписки или всех задач.
 
+**Проверка ложного успеха.** После A/B мы попросили Codex дважды решить задачу одной командой PowerShell с учётом ограниченного режима. Оба раза команда завершилась с кодом 0. Ответы `[0,0,0,0]` и `[30,0,0,0]` разошлись с эталоном `[16,7,7,3]`. На эти попытки ушло 36 741 и 36 711 токенов. Условия изменились, поэтому показываем их отдельно. Сверяйте результат задачи даже при успешном завершении процесса.
+
 <a id="series"></a>
 ## Несколько задач или повторов
 
@@ -212,6 +214,8 @@ Use at least two matched pairs per task. Keep version, model, effort and conditi
 **One task, two pairs.** December 30, 2026, Windows, CLI 0.180.0-alpha.5.1, default model at low effort. A inspected 90 job records from the first attempts of [30 workflow runs](https://github.com/Antyhc/codex-fit/actions/workflows/verify.yml) through v2.5.0. B received four counts prepared locally using [Smart Wait](wait.md#english). This checks summary delivery and answer quality. It does not test independent diagnosis in B.
 
 All four answers matched. Both A runs recovered after their first command failed in PowerShell ConstrainedLanguage mode. Totals include those retries. B received the actual counts, so the difference also reflects the environment and task preparation. Sixteen runs passed, seven had failures, seven showed only cancellations alongside successes. Three runs with failures also had cancellations. In order A1, B1, B2, A2 the totals were 71,335, 18,034, 18,034 and 73,912 tokens. Total input including cache plus output fell from 145,247 to 36,068 (−75.17%). Uncached input fell from 16,048 to 15,050 (−6.22%). The counts alone need no model. This test cannot predict costs or subscription savings.
+
+**False success check.** After A/B we requested two more runs with a single PowerShell command under ConstrainedLanguage. Both commands exited with code 0. Neither `[0,0,0,0]` nor `[30,0,0,0]` matched the reference `[16,7,7,3]`. These attempts used 36,741 and 36,711 tokens. We report them separately because the instructions changed. Always grade the answer, even when the process succeeds.
 
 ### See how Codex performed
 

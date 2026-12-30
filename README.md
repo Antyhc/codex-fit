@@ -7,7 +7,7 @@
 
 You can skip reading through [all 33 skills](#recipes). Codex checks what you already have, skips duplicates and recommends everything that fits your tasks. If you’re covered, it tells you so.
 
-**Already using Codex?** [Try the Doctor demo](https://codex-fit.aheadiguana64.chatgpt.site/#en-doctor-demo) or [check one run](docs/usage.md#doctor-en). It runs locally without installing skills.
+**Already using Codex?** [Try the Doctor demo](https://codex-fit.aheadiguana64.chatgpt.site/#en-doctor-demo) or [check one run](docs/usage.md#doctor-en). It runs locally without installing skills. For a history of runs and alerts, [open Desktop](docs/desktop.md#english).
 
 <a id="start"></a>
 ## Get started in one prompt

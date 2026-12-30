@@ -2,6 +2,18 @@
 
 [English](#english) · [На главную](../README.ru.md) · [Что уже выпущено](CHANGELOG.md)
 
+## Путь к версии 3.0
+
+| Этап | Что проверить перед переходом дальше |
+|---|---|
+| 2.5.1 · Сайт | Команды на странице и в ZIP ведут к существующим файлам в tools/. |
+| 2.6 · [Doctor](usage.md#doctor) | На отдельных запусках CLI сверить счётчики с исходными событиями. Не включать содержимое сессий в отчёт. |
+| 2.7 · [Smart Wait](wait.md) | Проверить ожидание, таймаут и различие между отменой и ошибкой на реальных сборках. |
+| 2.8 · [Повторы](usage.md#stability) | Проверить ответы по эталону. Отразить повторы, кеш и неудачные попытки. Показать, когда данных недостаточно. |
+| 3.0 · [Desktop](desktop.md) | Открыть локальные экспорты в окне на двух языках, проверить числовую историю, новый сбой и остановку наблюдения. |
+
+Для каждого этапа сверить сайт с исходниками, проверить обе языковые версии и пройти тесты совместимости. Профиль пользователя остаётся без изменений. Для дальнейших решений нужны отзывы об использовании на других задачах.
+
 ## 2.0 · Сводка в первом сообщении
 
 [Команда fit](automatic.md) запускает локальную обработку для выбранной задачи. [40 запусков](automatic.md#results) помогли сравнить три подхода. Следующий шаг — проверить задачи с разбором причин и дополнительными вопросами.
@@ -99,6 +111,18 @@
 ## Roadmap
 
 [Home](../README.md) · [Shipped changes](CHANGELOG.md#english) · [How to test](../.github/CONTRIBUTING.md#english)
+
+### Path to 3.0
+
+| Stage | What to verify before moving on |
+|---|---|
+| 2.5.1 · Site | Page and ZIP commands reference existing files under tools/. |
+| 2.6 · [Doctor](usage.md#doctor-en) | Check CLI counters against actual events. Keep session content out of the report. |
+| 2.7 · [Smart Wait](wait.md#english) | Check waiting, timeout and the difference between cancellation and failure using real builds. |
+| 2.8 · [Repeatability](usage.md#stability-en) | Grade against a reference. Include retries, cache and failed attempts. Flag missing evidence. |
+| 3.0 · [Desktop](desktop.md#english) | Open local exports in both languages. Check numeric history, new failures and stopping the watch. |
+
+At each stage check the site against source, test both languages and verify compatibility. Leave the user profile unchanged. Future decisions need feedback from other workloads.
 
 ### 2.0 · First-turn summaries
 

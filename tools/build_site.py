@@ -12,7 +12,7 @@ def check_commands(page):
     """The public ZIP does not contain optional legacy command wrappers."""
     if re.search(r"\bscripts[/\\]", page):
         raise ValueError("Replace legacy scripts/ paths with tools/ before publishing.")
-    commands = set(re.findall(r"\btools/[\w.-]+\.(?:py|cjs)\b", page))
+    commands = set(re.findall(r"\btools/[\w.-]+\.(?:py|cjs|cmd)\b", page))
     if not {"tools/recipes.py", "tools/snapshot.py"} <= commands:
         raise ValueError("The update and snapshot commands must be present.")
     if any(not (ROOT / path).is_file() for path in commands):
