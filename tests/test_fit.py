@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools import profile, sync_prompts
+from tools import build_site, profile, sync_prompts
 from docs.examples import log_demo
 
 
@@ -248,6 +248,15 @@ class FitTests(unittest.TestCase):
         for key in ("goSettings", "goShare", "fileBefore", "fileAfter", "filePrefs", "prefOut"):
             self.assertIn(f'id="{key}"', page)
         self.assertIn("*.local.json", (ROOT / ".gitignore").read_text())
+
+    def test_published_commands_work_in_a_fresh_zip(self):
+        page = (ROOT / "Codex-Fit.html").read_text(encoding="utf-8")
+        build_site.check_commands(page)
+        for old, bad in (("tools/recipes.py", "scripts/recipes.py"),
+                         ("tools/snapshot.py", "scripts/snapshot.py"),
+                         ("tools/snapshot.py", "tools/missing.py")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                build_site.check_commands(page.replace(old, bad, 1))
 
     def test_site_contains_only_exact_builder_and_never_overwrites(self):
         folder = self.root / "sample"

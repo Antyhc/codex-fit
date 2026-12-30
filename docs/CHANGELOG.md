@@ -2,6 +2,10 @@
 
 [English](#english) · [На главную](../README.ru.md)
 
+## v2.5.1 · 30 декабря 2026
+
+- На сайте и в архиве команды обновления и создания снимка используют одну папку tools/. Сборка проверяет наличие файлов и отклоняет старые пути scripts/. Сохранённые навыки не меняются.
+
 ## v2.5.0 · 30 декабря 2026
 
 - Все команды теперь в `tools/`. В сохранённых командах замените `scripts/` на `tools/` или [включите старые пути](recipes.md#legacy-commands).
@@ -171,6 +175,10 @@
 - Диагностика различает файлы профиля и снимок MCP из CLI. [Условия проверки](../README.md#compatibility).
 
 <a id="english"></a>
+## v2.5.1 · December 30, 2026
+
+- The website and ZIP use the same tools/ paths for update checks and snapshots. The site build rejects missing command files and old scripts/ paths. Installed skills stay unchanged.
+
 ## v2.5.0 · December 30, 2026
 
 - All commands now live in `tools/`. Replace `scripts/` with `tools/` in saved commands or [enable the old paths](recipes.en.md#legacy-commands).
