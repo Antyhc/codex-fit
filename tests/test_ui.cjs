@@ -42,7 +42,7 @@ const document = {
 };
 const navigator = {clipboard: {async writeText(txt) { clipboard = txt; }}};
 const sandbox = vm.createContext({
-  document, navigator, Blob, TextDecoder,
+  document, navigator, Blob, TextDecoder, TextEncoder,
   URL: {createObjectURL(blob) { return blob; }, revokeObjectURL() { revoked++; }},
   setTimeout(f) { f(); }
 });
@@ -574,6 +574,81 @@ for (const guide of Object.values(guides)) {
   elements.goSetup.click();
   languages[1].click();
   assert.equal(elements.out.value,prompt);
+  // The single-run report is independent of the prompt, A/B inputs and history.
+  elements.welcomeDoctor.click();
+  assert(!elements.doctorPage.hidden && elements.usage.hidden && elements.doctorResult.hidden);
+  assert(elements.saveDoctor.disabled);
+  const loadDoctor=file=>{
+    elements.doctorFile.files=[file];
+    return elements.doctorFile.onchange();
+  };
+  const exportDoctor=async()=>{
+    assert(!elements.saveDoctor.disabled);
+    elements.saveDoctor.click();
+    assert.equal(saved.at(-1).name,"Codex-Fit-Doctor.json");
+    const content=await saved.at(-1).blob.text();
+    assert(!content.includes("private-"));
+    return JSON.parse(content);
+  };
+  elements.demoDoctor.click();
+  assert(!elements.doctorExample.hidden && !elements.doctorResult.hidden);
+  const demoReport=await exportDoctor();
+  assert.equal(demoReport.demo,true);
+  assert.equal(demoReport.repeatedPolls,2);
+  assert.equal(demoReport.recommendation,"wait");
+  assert.match(elements.doctorFinding.textContent,/Status/);
+  languages[0].click();
+  assert.match(elements.doctorFinding.textContent,/статуса/);
+  elements.demoDoctor.click();
+  assert(elements.doctorExample.hidden && elements.doctorResult.hidden);
+  const runFile=events=>new Blob([[
+    {type:"thread.started",thread_id:"private-user"},
+    {type:"turn.started"},
+    ...events,
+  ].map(e=>JSON.stringify(e)).join("\n")]);
+  const cmd=(i,code=0)=>({type:"item.completed",item:{type:"command_execution",id:String(i),
+    command:"cat private-file",aggregated_output:"private-output",status:"completed",exit_code:code}});
+  const finished={type:"turn.completed",usage:{input_tokens:30,cached_input_tokens:20,output_tokens:5}};
+  await loadDoctor(runFile([cmd(1),cmd(2),finished]));
+  const myReport=await exportDoctor();
+  assert(!myReport.demo && myReport.recommendation==="reads");
+  assert.equal(myReport.values.total,35);
+  assert.match(elements.doctorFinding.textContent,/чтение/);
+  assert.equal(elements.doctorCounts.children[0].children[1].textContent,"1");
+  elements.demoDoctor.click();
+  elements.demoDoctor.click();
+  assert.deepEqual(await exportDoctor(),myReport);
+  await loadDoctor(runFile([cmd(1,1),finished]));
+  assert.match(elements.doctorFinding.textContent,/код выхода/);
+  await loadDoctor(runFile([cmd(1)]));
+  assert.equal((await exportDoctor()).values.total,null);
+  assert.match(elements.doctorStatus.textContent,/Неполный/);
+  await loadDoctor(runFile([{type:"turn.failed",error:{message:"private-error"}}]));
+  assert.match(elements.doctorFinding.textContent,/ошибкой/);
+  assert.equal((await exportDoctor()).status,"failed");
+  for(const file of [series,new Blob(["private-bad-json"]),new Blob([new Uint8Array([255])]),{size:20000000},
+    {size:4,arrayBuffer:async()=>{throw new Error("private-path")}}]){
+    await loadDoctor(file);
+    assert(!elements.doctorError.hidden && elements.doctorResult.hidden && elements.saveDoctor.disabled);
+    assert(!elements.doctorError.textContent.includes("private-"));
+    assert.equal(elements.doctorCounts.children.length,0);
+  }
+  await loadDoctor(traceFile("valid"));
+  assert(elements.doctorError.hidden);
+  assert.equal((await exportDoctor()).values.total,18);
+  let deliverDoctor;
+  const lateDoctor=loadDoctor({size:1,arrayBuffer:()=>new Promise(resolve=>{deliverDoctor=resolve;})});
+  assert.match(elements.doctorStatus.textContent,/Чтение/);
+  elements.clearDoctor.click();
+  deliverDoctor(await traceFile("stale").arrayBuffer());
+  await lateDoctor;
+  assert(elements.doctorResult.hidden && elements.saveDoctor.disabled);
+  elements.demoDoctor.click();
+  elements.clearDoctor.click();
+  assert(elements.doctorExample.hidden && elements.doctorResult.hidden && !elements.pickDoctor.hidden);
+  elements.goSetup.click();
+  languages[1].click();
+  assert.equal(elements.out.value,prompt);
 // Private inventory and portable choices are intentionally separate.
   const fit=require("../tools/maintenance.cjs");
   const [before,after]=fit.demo();
@@ -719,5 +794,5 @@ for (const guide of Object.values(guides)) {
   assert(elements.review.open);
   assert(elements.out.selected);
   assert.match(elements.status.textContent, /Ctrl\+C/);
-  console.log(total+" small recipe plans, Game Development, full catalog, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, rollback warnings and import checks passed. DOM and clipboard mocked.");
+  console.log(total+" small recipe plans, Game Development, full catalog, 72 quick reports, 216/216 prompts, both languages, 24 portable choices, snapshots, comparisons, Doctor, rollback warnings and import checks passed. DOM and clipboard mocked.");
 })().catch(err => { console.error(err); process.exit(1); });

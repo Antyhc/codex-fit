@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="generator" content="Codex Fit 2.5.1">
+<meta name="generator" content="Codex Fit 2.6.0">
 <meta name="description" content="33 ready-to-use Codex skills for debugging, SQL, tests and code review. One prompt to find your fit. Подбор навыков для Codex одним запросом. Вы решаете, что установить.">
 <title>Codex Fit · Подбор навыков</title>
 <style>
@@ -642,6 +642,17 @@ header{padding:14px 0 8px}
 @media(max-width:480px){.introPrompt,.introGrid .card.introSteps{padding:20px 18px;border-radius:18px}.stack{width:24%;margin:0 0 10px 4px}#welcomeTitle{font-size:1.85rem;margin:14px 0}#welcomeLead{font-size:1rem;margin-bottom:20px}#welcomeCopy{font-size:1rem}.introSteps li:before{margin-right:9px}.introLinks{margin-top:8px}.introLinks button{margin-right:8px}}
 @media(max-width:365px){.stack,#welcomeCopy svg{display:none}.introLinks span{order:0}#welcomeHelp{margin-left:0}}
 @media(forced-colors:active){#welcomeCopy{border:2px solid ButtonText}}
+/* Keep the optional diagnostic separate from setup and the A/B comparison. */
+#doctorPage .duo{align-items:start}
+#doctorPage .stat{font-size:1rem}
+#doctorPage .stat strong{font-variant-numeric:tabular-nums}
+#doctorAdvice{line-height:1.55;margin-top:12px}
+#doctorPage .bar{gap:8px}
+#doctorPage .bar button{margin:0}
+#doctorPage .summaryCard .note{color:#d6e5f7}
+#doctorPage .smallButton{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:761px){.tabs{flex-wrap:wrap}}
+@media(max-width:760px){.tabs button:last-child{grid-column:1/-1}}
 </style></head>
 <body><main>
 <header>
@@ -657,6 +668,7 @@ header{padding:14px 0 8px}
 <nav id="toolTabs" hidden class="tabs" aria-label="Codex Fit">
  <button id="goRecipes" aria-pressed="true" aria-controls="recipesHome" data-en="Recipes">Рецепты</button>
  <button id="goSetup" aria-pressed="false" aria-controls="quickStart setup" data-en="Setup">Настройка</button>
+ <button id="goDoctor" aria-pressed="false" aria-controls="doctorPage">Doctor</button>
  <button id="goUsage" aria-pressed="false" aria-controls="usage" data-en="Token usage">Расход токенов</button>
  <button id="goSettings" aria-pressed="false" aria-controls="settingsPage" data-en="Changes">Изменения</button>
  <button id="goShare" aria-pressed="false" aria-controls="sharePage" data-en="Share">Поделиться</button>
@@ -703,6 +715,7 @@ header{padding:14px 0 8px}
  <div class="introLinks">
   <button type="button" class="linkBtn" id="openRecipes" data-en="Choose recipes manually">Выбрать рецепты вручную</button>
   <button type="button" class="linkBtn" id="openGame" data-en="Game Development · 4 skills">Game Development · 4 навыка</button>
+  <button type="button" class="linkBtn" id="welcomeDoctor" data-en="Doctor · Check a run">Doctor · Проверить запуск</button>
   <button type="button" class="linkBtn" id="welcomeHelp" data-en="Help">Помощь</button>
  </div>
  <details class="introExtras" id="moreFeatures">
@@ -1059,6 +1072,36 @@ header{padding:14px 0 8px}
 <pre class="code">E_IO           × 2
 E_Карта        × 1
 ID        1, 5000, 10000</pre></section>
+</section>
+<section class="manage" id="doctorPage" hidden aria-labelledby="doctorTitle">
+ <h1 id="doctorTitle" tabindex="-1">Codex Fit Doctor</h1>
+ <p class="intro" data-en="Check one Codex run for repeated reads, status checks and large command outputs. Your browser processes the file locally without calling a model.">Проверьте один запуск Codex. Doctor найдёт повторные чтения, проверки статуса и большие выводы команд. Файл обрабатывается в браузере без передачи на сервер и вызова модели.</p>
+ <div class="bar">
+  <button class="smallButton primary" id="pickDoctor" aria-describedby="doctorFormat" data-en="Choose JSONL">Выбрать JSONL</button>
+  <input type="file" id="doctorFile" hidden accept=".jsonl,.ndjson,.json" aria-labelledby="pickDoctor">
+  <button class="smallButton" id="demoDoctor" aria-pressed="false" data-en="Try an example">Посмотреть пример</button>
+  <button class="smallButton" id="clearDoctor" data-en="Clear data">Очистить данные</button>
+ </div>
+ <p class="note" id="doctorFormat" data-en="Choose saved standard output from codex exec --json. UTF-8, up to 16 MiB. Keep chat histories and internal logs private. New Codex runs use your allowance.">Подойдёт сохранённый стандартный вывод codex exec --json. UTF-8, до 16 МиБ. Историю чатов и внутренние журналы не открывайте. Новый запуск Codex расходует лимит.</p>
+ <p class="note" role="status" id="doctorStatus"></p>
+ <p class="alert" role="alert" id="doctorError" hidden></p>
+ <p class="exampleTag" id="doctorExample" hidden data-en="Fictional example. Three consecutive checks of the same Git status returned identical output.">Вымышленный пример. Три проверки состояния Git подряд вернули одинаковый результат.</p>
+ <div class="duo" id="doctorResult" hidden>
+  <div class="card summaryCard">
+   <div class="eyebrow" data-en="Next step">Следующий шаг</div>
+   <h2 id="doctorFinding"></h2>
+   <p id="doctorAdvice"></p>
+   <p class="note" data-en="A repeat may be intentional. The counts cannot tell you how much money or subscription allowance a change would save.">Повтор может быть оправдан. По этим числам нельзя определить экономию денег или лимита подписки.</p>
+   <div id="doctorCounts"></div>
+  </div>
+  <div class="card">
+   <h2 data-en="Run summary">Сводка запуска</h2>
+   <div class="rows" id="doctorDetails"></div>
+   <p class="note" data-en="A dash means unknown. Cached input is already included. Only simple reads and status commands are recognized. Output sizes measure text in bytes.">Прочерк означает, что данных нет. Кеш уже входит во ввод. Распознаются только простые команды чтения и проверки статуса. Объём вывода измеряется в байтах.</p>
+   <div class="bar"><button class="smallButton" id="saveDoctor" data-en="Save report · JSON">Скачать отчёт · JSON</button></div>
+   <p class="note" data-en="The report contains counts and fixed labels only. No commands, output, file names or session IDs.">В отчёте только счётчики и стандартные метки. Тексты команд, ответы, имена файлов и идентификаторы сеанса в него не попадут.</p>
+  </div>
+ </div>
 </section>
 <section id="usage" hidden>
  <h1 data-en="Did you use fewer tokens?">Стало ли уходить меньше токенов?</h1>
@@ -1646,7 +1689,7 @@ document.querySelectorAll('.scope').forEach(b=>b.onclick=()=>{scope=b.dataset.sc
 document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;render();
  if(typeof history!=='undefined'&&typeof location!=='undefined'&&location.protocol!=='file:'){
   const dest=Object.keys(destinations).find(name=>destinations[name]===activePage);
-  const demo=dest==='usage'&&!el('realNote').hidden?'real':(dest==='usage'&&!el('demoNote').hidden)||(dest==='settings'&&el('snapEntry').hidden);
+  const demo=dest==='usage'&&!el('realNote').hidden?'real':(dest==='usage'&&!el('demoNote').hidden)||(dest==='settings'&&el('snapEntry').hidden)||(dest==='doctor'&&!el('doctorExample').hidden);
   try{history.replaceState(null,'','#'+lang+(dest==='start'?'':'-'+dest)+(demo==='real'?(el('realMode').value==='large'?'-large':'-real'):demo?'-demo':''))}catch{}
  }});
 async function copyText(field,review,button){
@@ -1777,20 +1820,30 @@ const FitUsage = (() => {
 
   // A hint only. Recognize standalone, successful, simple reads. Match the exact
   // command AND output in memory. An intervening write or unknown command clears it.
-  function readLike(item) {
+  function simpleCommand(item, doctor) {
     if (item.exit_code !== 0 || item.status !== "completed" ||
         typeof item.command !== "string" || typeof item.aggregated_output !== "string" ||
-        !item.aggregated_output || item.command.length > 2048) return false;
+        !item.aggregated_output || item.command.length > 2048) return "";
     let cmd = item.command.trim();
+    // PowerShell 7 often has a quoted absolute path with spaces on Windows.
+    if (doctor) cmd = cmd.replace(/^"[^"\r\n]*[\\/](pwsh|powershell)\.exe" /i, "$1 ");
     const wrapped = cmd.match(/^(?:\S*[\\/])?(?:ba|z)?sh -lc (['"])(.*)\1$/);
     if (wrapped) cmd = wrapped[2];
     const ps = cmd.match(/^(?:\S*[\\/])?(?:pwsh|powershell)(?:\.exe)? (?:-NoProfile )?-Command "([^"]+)"$/i);
     if (ps) cmd = ps[1];
-    if (/[\n\r;&|<>$*?()[\]{}!]/.test(cmd) || cmd.includes(String.fromCharCode(96))) return false;
+    // Windows CLI may quote the entire -Command argument with single quotes.
+    const literal = cmd.match(/^(?:\S*[\\/])?(?:pwsh|powershell)(?:\.exe)? (?:-NoProfile )?-Command '([^']+)'$/i);
+    if (literal && doctor) cmd = literal[1];
+    if (/[\n\r;&|<>$*?()[\]{}!]/.test(cmd) || cmd.includes(String.fromCharCode(96))) return "";
+    return cmd;
+  }
+  function readLike(cmd) {
     return /^(?:cat(?: --)?|(?:head|tail) -n \d+|sed -n ['"]?\d+(?:,\d+)?p['"]?|Get-Content(?: -LiteralPath| -Path)?) +(?:[^\s'"]+|'[^']+'|"[^"]+")$/i.test(cmd);
   }
-  function trace(text) {
+  function trace(text, observer) {
     let thread = null, open = false, failed = false, complete = true, known = true;
+    // Some CLI builds emit a generic exec wrapper around a real shell command.
+    let wrapper = null, nested = false;
     const turns = [], tools = new Map(), pending = new Map(), done = new Set(), seen = new Map();
     let calls = 0, reads = 0, repeats = 0, lines = 0;
     for (const line of text.split(/\r?\n/)) {
@@ -1803,10 +1856,20 @@ const FitUsage = (() => {
         thread = e.thread_id;
       } else if (!thread) {
         fail("stream");
+      } else if (!open && !failed && !turns.length && e.type === "item.completed" &&
+                 e.item?.type === "error" && e.item.severity === "warning") {
+        // Startup notices can precede the first turn. Never export their contents.
+        continue;
       } else if (e.type === "turn.started") {
         if (open || failed) fail("stream");
         open = true;
         done.clear();
+        wrapper = null;
+        nested = false;
+        if (observer?.doctor) {
+          seen.clear();
+          observer.reset();
+        }
       } else if (e.type === "turn.completed") {
         if (!open || failed) fail("stream");
         open = false;
@@ -1825,11 +1888,22 @@ const FitUsage = (() => {
         }
         if (pending.has(id) && (pending.get(id) !== kind || e.type === "item.started")) known = false;
         if (e.type !== "item.completed") {
+          if (e.type === "item.started" && kind === "tool_call" && item.tool === "exec" && !pending.size) {
+            wrapper = id;
+            nested = false;
+          }
           pending.set(id,kind);
           continue;
         }
+        const wrapped = wrapper !== null && kind === "command_execution" &&
+          pending.has(id) && pending.has(wrapper) && pending.size === 2;
         pending.delete(id);
         done.add(id);
+        if (id === wrapper) {
+          wrapper = null;
+          if (nested && item.tool === "exec") continue;
+        }
+        if (wrapped) nested = true;
         calls++;
         if (kind === "mcp_tool_call") {
           if (![item.server,item.tool].every(v => typeof v === "string" && v && !v.includes("/"))) {
@@ -1842,7 +1916,9 @@ const FitUsage = (() => {
             if (tools.get(key) !== "failed") tools.set(key,state);
           }
         }
-        if (kind === "command_execution" && readLike(item)) {
+        const cmd = kind === "command_execution" ? simpleCommand(item,observer?.doctor) : "";
+        observer?.record(item, cmd);
+        if (readLike(cmd)) {
           reads++;
           if (seen.get(item.command) === item.aggregated_output) repeats++;
           seen.set(item.command,item.aggregated_output);
@@ -1863,6 +1939,9 @@ const FitUsage = (() => {
             reads:counted && reads ? reads : null, repeats:counted && reads ? repeats : null}};
   }
   function parse(text) {
+    return decode(text);
+  }
+  function decode(text, observer) {
     if (typeof text !== "string" || text.length > maxBytes) fail("size");
     text = text.replace(/^\uFEFF/,"").trim();
     if (!text) fail("format");
@@ -1873,7 +1952,69 @@ const FitUsage = (() => {
       if (!Array.isArray(doc.runs) || !doc.runs.length || doc.runs.length > 500) fail("format");
       return doc.runs.map(summary);
     }
-    return [trace(text)];
+    return [trace(text, observer)];
+  }
+  // The same validated completions feed --output-stats and Doctor. A command
+  // stays in memory only for matching, never in the returned diagnostics.
+  function inspect(text, doctor) {
+    const encoder = new TextEncoder();
+    const stats = {count:0, totalBytes:0, over16KiB:0, maxBytes:0, missing:0};
+    let polls = 0, repeatedPolls = 0, failedCommands = 0, unknownCommand = false;
+    let last = null, streak = 0, wait = false;
+    function reset() { last = null; streak = 0; }
+    function record(item, cmd) {
+      if (item.type !== "command_execution") return reset();
+      const output = item.aggregated_output;
+      if (typeof output === "string") {
+        const bytes = encoder.encode(output).byteLength;
+        stats.count++;
+        stats.totalBytes += bytes;
+        if (bytes > 16 * 1024) stats.over16KiB++;
+        stats.maxBytes = Math.max(stats.maxBytes, bytes);
+      } else {
+        stats.missing++;
+      }
+      if (!doctor) return;
+      if (item.status === "failed" || (Number.isSafeInteger(item.exit_code) && item.exit_code !== 0)) {
+        failedCommands++;
+      } else if (item.status !== "completed" || item.exit_code !== 0 || typeof item.command !== "string") {
+        unknownCommand = true;
+      }
+      // Only consecutive, successful checks with identical non-empty results.
+      // Exclude pipelines, watch mode and arbitrary commands mentioning status.
+      if (!/^(?:git status(?: (?:-s|-b|--short|--branch|--porcelain(?:=v[12])?))*|gh (?:run view|pr checks)(?: \d+)?(?: --json [\w,]+)?)$/i.test(cmd)) return reset();
+      polls++;
+      if (last && last.command === item.command && last.aggregated_output === output) {
+        repeatedPolls++;
+        if (++streak >= 2) wait = true;
+      } else {
+        streak = 0;
+      }
+      last = item;
+    }
+    const runs = decode(text, {doctor, reset, record});
+    const measured = runs[0].source === "cli" && runs[0].values.calls !== null;
+    return {runs, stats:measured ? stats : null, polls, repeatedPolls, failedCommands, unknownCommand, wait};
+  }
+  function withOutputStats(text) {
+    const {runs,stats} = inspect(text,false);
+    return {runs,stats};
+  }
+  function doctor(text) {
+    if (typeof text !== "string" || text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes) fail("size");
+    const {runs:[run],stats,polls,repeatedPolls,failedCommands,unknownCommand,wait} = inspect(text,true);
+    if (run.source !== "cli") fail("stream");
+    const {status,turns} = run;
+    const values = status === "ok" ? run.values : metrics([],Object.keys(run.values));
+    // One conservative suggestion. A nonzero exit can be intentional (e.g. grep).
+    // A repeat is a clue, never a measurement of wasted tokens or lost quota.
+    const recommendation = status === "failed" ? "failure" :
+      !stats ? "incomplete" : failedCommands ? "failure" :
+      wait ? "wait" : values.repeats ? "reads" : stats.over16KiB ? "large" :
+      unknownCommand || stats.missing || values.total === null ? "missing" : "none";
+    return {status,turns,values,outputStats:stats,polls:stats ? polls : null,
+            repeatedPolls:stats ? repeatedPolls : null,
+            failedCommands:stats && !unknownCommand ? failedCommands : null,recommendation};
   }
   function delta(a,b) {
     if (a == null || b == null || !a) return null;
@@ -1990,7 +2131,7 @@ const FitUsage = (() => {
         usage:{input_tokens:input, cached_input_tokens:cached, output_tokens:output,
                reasoning_output_tokens:output/2}})));
   }
-  return {parse, compare, manual, metadata, maxBytes, delta, demo};
+  return {parse, compare, manual, metadata, maxBytes, delta, demo, doctor, withOutputStats};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = FitUsage;
 // END FIT USAGE
@@ -2490,6 +2631,111 @@ function downloadJSON(name,data){
  link.download=name;
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
 }
+// Keep only the aggregate report. Never put source text, identifiers or errors into the DOM.
+const doctorPage = (() => {
+ let chosen=null,sample=null;
+ const advice={
+  failed:[['Запуск завершился с ошибкой','The run failed'],
+   ['Проверьте последнее сообщение об ошибке локально. Полные счётчики недоступны.','Check the final error message locally. Complete counts are unavailable.']],
+  incomplete:[['Проверьте полноту данных','Check data completeness'],
+   ['Часть событий отсутствует или не распознана. Сверьте экспорт с исходным результатом.','Some events are missing or unrecognized. Check the export against the original outcome.']],
+  failure:[['Проверьте код выхода','Check the exit code'],
+   ['Проверьте первую неудачную команду в исходном файле. Иногда такой код означает, что проверка нашла ожидаемую проблему.','Inspect the first unsuccessful command in the original file. Some checks use a nonzero exit code to report an expected finding.']],
+  wait:[['Повторяются проверки статуса','Status checks repeat'],
+   ['Если нужен только итог, дождитесь события вне чата. Передайте Codex результат один раз, когда состояние изменится.','If you only need the final result, wait outside the chat. Give Codex an update once the status changes.']],
+  reads:[['Повторяется чтение','Repeated reads'],
+   ['Если исходные данные не изменились, сохраните короткую сводку и используйте её при следующем шаге.','If the inputs are unchanged, keep a short summary and reuse it for the next step.']],
+  large:[['Есть выводы больше 16 КиБ','Outputs exceed 16 KiB'],
+   ['Сначала соберите локальную сводку. Сверьте её с первой ошибкой и итоговым кодом выхода. Оригинал сохраните для проверки.','Summarize locally first. Verify the first error and final exit code against the original. Keep it available for review.']],
+  missing:[['Не все действия видны','Some details are missing'],
+   ['Сверьте полноту экспорта. Отсутствие счётчика не доказывает, что действие не выполнялось.','Check the export for missing events. A missing count does not rule out an action.']],
+  none:[['Явных признаков нет','No clear signals'],
+   ['Проверьте, решена ли задача. Менять настройки по одному такому запуску оснований нет.','Check whether the task succeeded. This run alone gives no reason to change your setup.']]
+ };
+ function demo(){
+  const events=[{type:'thread.started',thread_id:'example'},{type:'turn.started'}];
+  for(let i=0;i<3;i++)events.push({type:'item.completed',item:{type:'command_execution',id:String(i),
+   command:'git status --short',aggregated_output:' M example.txt',status:'completed',exit_code:0}});
+  events.push({type:'turn.completed',usage:{input_tokens:1600,cached_input_tokens:400,output_tokens:100}});
+  return FitUsage.doctor(events.map(row=>JSON.stringify(row)).join('\n'));
+ }
+ function metric(id,ru,en,value){
+  const row=document.createElement('div'), label=document.createElement('span'),count=document.createElement('strong');
+  if(id==='doctorCounts')row.className='stat';
+  else label.className='wide';
+  label.textContent=local(ru,en);
+  count.textContent=value==null?'—':value.toLocaleString(lang);
+  row.append(label,count);
+  el(id).append(row);
+ }
+ function update(){
+  const data=sample||chosen?.report,err=sample?null:chosen?.error;
+  const message=err==='size'?local('Выберите файл до 16 МиБ и 100 000 событий.','Choose a file up to 16 MiB and 100,000 events.'):
+   err==='counter'?local('Некорректные счётчики. Проверьте исходный экспорт.','Invalid token counts. Check the original export.'):
+   local('Выберите файл одного запуска codex exec --json в UTF-8.','Choose a single UTF-8 codex exec --json output file.');
+  el('doctorError').hidden=!err;
+  el('doctorError').textContent=err?message:'';
+  el('doctorExample').hidden=!sample;
+  el('pickDoctor').hidden=!!sample;
+  el('demoDoctor').textContent=sample?local('К своим данным','Back to my data'):local('Посмотреть пример','Try an example');
+  el('demoDoctor').setAttribute('aria-pressed',String(!!sample));
+  el('doctorResult').hidden=!data;
+  el('saveDoctor').disabled=!data;
+  for(const id of ['doctorCounts','doctorDetails','doctorAdvice','doctorFinding'])el(id).textContent='';
+  el('doctorStatus').textContent=!sample&&chosen?.loading?local('Чтение файла…','Reading file…'):'';
+  if(!data)return;
+  const {values:v,outputStats:o}=data;
+  const [title,detail]=advice[data.status==='failed'?'failed':data.recommendation];
+  el('doctorFinding').textContent=local(...title);
+  el('doctorAdvice').textContent=local(...detail);
+  const state=sample?local('Вымышленный пример','Fictional example'):data.status==='failed'?local('Запуск прерван','Failed run'):
+   data.status==='partial'?local('Неполный файл','Partial file'):local('Анализ завершён','Analysis complete');
+  el('doctorStatus').textContent=state+' · '+local(...title);
+  metric('doctorCounts','Повторные чтения','Repeated reads',v.repeats);
+  metric('doctorCounts','Повторы проверки статуса','Repeated status checks',data.repeatedPolls);
+  metric('doctorCounts','Выводы больше 16 КиБ','Outputs over 16 KiB',o?.over16KiB);
+  metric('doctorCounts','Команды с ошибкой','Failed commands',data.failedCommands);
+  metric('doctorDetails','Всего токенов','Total tokens',v.total);
+  metric('doctorDetails','Ввод без кеша','Uncached input',v.uncached);
+  metric('doctorDetails','Ввод из кеша','Cached input',v.cached);
+  metric('doctorDetails','Вывод модели','Output tokens',v.output);
+  metric('doctorDetails','Вызовы инструментов','Tool calls',v.calls);
+  metric('doctorDetails','Проверки статуса','Status checks',data.polls);
+  metric('doctorDetails','Вывод команд, байт','Command output, bytes',o?.totalBytes);
+  metric('doctorDetails','Без данных о выводе','Outputs missing',o?.missing);
+ }
+ el('pickDoctor').onclick=()=>el('doctorFile').click();
+ el('doctorFile').onchange=async()=>{
+  const field=el('doctorFile'),file=field.files[0];
+  field.value='';
+  if(!file||sample)return;
+  const marker=chosen={loading:true};
+  update();
+  try{
+   if(file.size>FitUsage.maxBytes)throw new Error('size');
+   const bytes=await file.arrayBuffer();
+   if(chosen!==marker)return;
+   const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+   chosen={report:FitUsage.doctor(source)};
+  }catch(e){
+   if(chosen!==marker)return;
+   chosen={error:e?.message==='size'?'size':e?.message==='counter'?'counter':'format'};
+  }
+  update();
+ };
+ el('clearDoctor').onclick=()=>{
+  chosen=null;
+  if(sample)visit('doctorPage');
+  else update();
+  el('doctorStatus').textContent=local('Данные очищены.','Data cleared.');
+ };
+ el('demoDoctor').onclick=()=>visit('doctorPage',!sample);
+ el('saveDoctor').onclick=()=>{
+  const data=sample||chosen?.report;
+  if(data)downloadJSON('Codex-Fit-Doctor.json',{demo:!!sample,...data});
+ };
+ return {update,setDemo(enabled){sample=enabled?demo():null}};
+})();
 // Files are decoded locally. A new selection or reset invalidates every pending read for that slot.
 const maintenancePage = (() => {
  const fit=FitMaintenance;
@@ -3097,9 +3343,9 @@ el('openAdvanced').onclick=()=>visit('setup');
 
 
 const words=Array.from(document.querySelectorAll('[data-en]'), n=>[n,n.textContent,n.dataset.en]);
-const pages={welcomePage:'goHome',recipesHome:'goRecipes',quickStart:'goSetup',usage:'goUsage',settingsPage:'goSettings',sharePage:'goShare',helpPage:'goHelp'};
-const destinations={start:'welcomePage',recipes:'recipesHome',profile:'quickStart',usage:'usage',settings:'settingsPage',share:'sharePage',advanced:'setup',help:'helpPage'};
-const route=()=>typeof location==='undefined'?null:/^#(en|ru)(?:-(start|recipes|profile|usage|settings|share|advanced|help)(-demo|-real|-large)?)?$/.exec(location.hash);
+const pages={welcomePage:'goHome',recipesHome:'goRecipes',quickStart:'goSetup',doctorPage:'goDoctor',usage:'goUsage',settingsPage:'goSettings',sharePage:'goShare',helpPage:'goHelp'};
+const destinations={start:'welcomePage',recipes:'recipesHome',profile:'quickStart',doctor:'doctorPage',usage:'usage',settings:'settingsPage',share:'sharePage',advanced:'setup',help:'helpPage'};
+const route=()=>typeof location==='undefined'?null:/^#(en|ru)(?:-(start|recipes|profile|doctor|usage|settings|share|advanced|help)(-demo|-real|-large)?)?$/.exec(location.hash);
 function demoFor(route){
  if(route&&route[2]==='usage'&&route[3]==='-large'){el('realMode').value='large';return 'real'}
  if(route&&route[3]==='-real'&&el('realMode').value==='large')el('realMode').value='auto';
@@ -3146,17 +3392,19 @@ function translatePage(){
  document.title='Codex Fit · '+(activePage==='welcomePage'?local('Подбор навыков','Find skills'):activePage==='setup'?local('Расширенная настройка','Advanced settings'):el(pages[activePage]).textContent);
  if(activePage==='recipesHome')renderRecipes();
  if(activePage==='quickStart')quickRender();
+ if(activePage==='doctorPage')doctorPage.update();
  if(activePage==='usage')usagePage.update();
  if(activePage==='settingsPage'){maintenancePage.diff();helperPlan()}
  if(activePage==='sharePage')maintenancePage.share();
 }
 function navigate(id,focus=false,demo=false){
  activePage=id;
+ if(id==='doctorPage')doctorPage.setDemo(demo);
  if(id==='usage')usagePage.setDemo(demo);
  if(id==='settingsPage')maintenancePage.setDemo(demo);
  render();
  if(focus){
-  const first=el(id==='welcomePage'?'welcomeTitle':id==='recipesHome'?'recipesTitle':id==='quickStart'?'quickHeading':id==='setup'?'pageTitle':pages[id]);
+  const first=el(id==='welcomePage'?'welcomeTitle':id==='recipesHome'?'recipesTitle':id==='quickStart'?'quickHeading':id==='setup'?'pageTitle':id==='doctorPage'?'doctorTitle':pages[id]);
   first.focus();
  }
  if(typeof window!=='undefined')window.scrollTo(0,0);
@@ -3183,6 +3431,7 @@ el('openGame').onclick=()=>{chooseSet(gameKeys);visit('recipesHome')};
 el('welcomeHelp').onclick=()=>visit('helpPage');
 el('welcomeSetup').onclick=()=>visit('quickStart');
 el('welcomeLarge').onclick=()=>{el('realMode').value='large';visit('usage','real')};
+el('welcomeDoctor').onclick=()=>visit('doctorPage');
 el('welcomeUsage').onclick=()=>visit('usage');
 el('welcomeShare').onclick=()=>visit('sharePage');
 el('welcomeChanges').onclick=()=>visit('settingsPage');

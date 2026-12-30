@@ -71,20 +71,30 @@ const FitUsage = (() => {
 
   // A hint only. Recognize standalone, successful, simple reads. Match the exact
   // command AND output in memory. An intervening write or unknown command clears it.
-  function readLike(item) {
+  function simpleCommand(item, doctor) {
     if (item.exit_code !== 0 || item.status !== "completed" ||
         typeof item.command !== "string" || typeof item.aggregated_output !== "string" ||
-        !item.aggregated_output || item.command.length > 2048) return false;
+        !item.aggregated_output || item.command.length > 2048) return "";
     let cmd = item.command.trim();
+    // PowerShell 7 often has a quoted absolute path with spaces on Windows.
+    if (doctor) cmd = cmd.replace(/^"[^"\r\n]*[\\/](pwsh|powershell)\.exe" /i, "$1 ");
     const wrapped = cmd.match(/^(?:\S*[\\/])?(?:ba|z)?sh -lc (['"])(.*)\1$/);
     if (wrapped) cmd = wrapped[2];
     const ps = cmd.match(/^(?:\S*[\\/])?(?:pwsh|powershell)(?:\.exe)? (?:-NoProfile )?-Command "([^"]+)"$/i);
     if (ps) cmd = ps[1];
-    if (/[\n\r;&|<>$*?()[\]{}!]/.test(cmd) || cmd.includes(String.fromCharCode(96))) return false;
+    // Windows CLI may quote the entire -Command argument with single quotes.
+    const literal = cmd.match(/^(?:\S*[\\/])?(?:pwsh|powershell)(?:\.exe)? (?:-NoProfile )?-Command '([^']+)'$/i);
+    if (literal && doctor) cmd = literal[1];
+    if (/[\n\r;&|<>$*?()[\]{}!]/.test(cmd) || cmd.includes(String.fromCharCode(96))) return "";
+    return cmd;
+  }
+  function readLike(cmd) {
     return /^(?:cat(?: --)?|(?:head|tail) -n \d+|sed -n ['"]?\d+(?:,\d+)?p['"]?|Get-Content(?: -LiteralPath| -Path)?) +(?:[^\s'"]+|'[^']+'|"[^"]+")$/i.test(cmd);
   }
-  function trace(text) {
+  function trace(text, observer) {
     let thread = null, open = false, failed = false, complete = true, known = true;
+    // Some CLI builds emit a generic exec wrapper around a real shell command.
+    let wrapper = null, nested = false;
     const turns = [], tools = new Map(), pending = new Map(), done = new Set(), seen = new Map();
     let calls = 0, reads = 0, repeats = 0, lines = 0;
     for (const line of text.split(/\r?\n/)) {
@@ -97,10 +107,20 @@ const FitUsage = (() => {
         thread = e.thread_id;
       } else if (!thread) {
         fail("stream");
+      } else if (!open && !failed && !turns.length && e.type === "item.completed" &&
+                 e.item?.type === "error" && e.item.severity === "warning") {
+        // Startup notices can precede the first turn. Never export their contents.
+        continue;
       } else if (e.type === "turn.started") {
         if (open || failed) fail("stream");
         open = true;
         done.clear();
+        wrapper = null;
+        nested = false;
+        if (observer?.doctor) {
+          seen.clear();
+          observer.reset();
+        }
       } else if (e.type === "turn.completed") {
         if (!open || failed) fail("stream");
         open = false;
@@ -119,11 +139,22 @@ const FitUsage = (() => {
         }
         if (pending.has(id) && (pending.get(id) !== kind || e.type === "item.started")) known = false;
         if (e.type !== "item.completed") {
+          if (e.type === "item.started" && kind === "tool_call" && item.tool === "exec" && !pending.size) {
+            wrapper = id;
+            nested = false;
+          }
           pending.set(id,kind);
           continue;
         }
+        const wrapped = wrapper !== null && kind === "command_execution" &&
+          pending.has(id) && pending.has(wrapper) && pending.size === 2;
         pending.delete(id);
         done.add(id);
+        if (id === wrapper) {
+          wrapper = null;
+          if (nested && item.tool === "exec") continue;
+        }
+        if (wrapped) nested = true;
         calls++;
         if (kind === "mcp_tool_call") {
           if (![item.server,item.tool].every(v => typeof v === "string" && v && !v.includes("/"))) {
@@ -136,7 +167,9 @@ const FitUsage = (() => {
             if (tools.get(key) !== "failed") tools.set(key,state);
           }
         }
-        if (kind === "command_execution" && readLike(item)) {
+        const cmd = kind === "command_execution" ? simpleCommand(item,observer?.doctor) : "";
+        observer?.record(item, cmd);
+        if (readLike(cmd)) {
           reads++;
           if (seen.get(item.command) === item.aggregated_output) repeats++;
           seen.set(item.command,item.aggregated_output);
@@ -157,6 +190,9 @@ const FitUsage = (() => {
             reads:counted && reads ? reads : null, repeats:counted && reads ? repeats : null}};
   }
   function parse(text) {
+    return decode(text);
+  }
+  function decode(text, observer) {
     if (typeof text !== "string" || text.length > maxBytes) fail("size");
     text = text.replace(/^\uFEFF/,"").trim();
     if (!text) fail("format");
@@ -167,7 +203,69 @@ const FitUsage = (() => {
       if (!Array.isArray(doc.runs) || !doc.runs.length || doc.runs.length > 500) fail("format");
       return doc.runs.map(summary);
     }
-    return [trace(text)];
+    return [trace(text, observer)];
+  }
+  // The same validated completions feed --output-stats and Doctor. A command
+  // stays in memory only for matching, never in the returned diagnostics.
+  function inspect(text, doctor) {
+    const encoder = new TextEncoder();
+    const stats = {count:0, totalBytes:0, over16KiB:0, maxBytes:0, missing:0};
+    let polls = 0, repeatedPolls = 0, failedCommands = 0, unknownCommand = false;
+    let last = null, streak = 0, wait = false;
+    function reset() { last = null; streak = 0; }
+    function record(item, cmd) {
+      if (item.type !== "command_execution") return reset();
+      const output = item.aggregated_output;
+      if (typeof output === "string") {
+        const bytes = encoder.encode(output).byteLength;
+        stats.count++;
+        stats.totalBytes += bytes;
+        if (bytes > 16 * 1024) stats.over16KiB++;
+        stats.maxBytes = Math.max(stats.maxBytes, bytes);
+      } else {
+        stats.missing++;
+      }
+      if (!doctor) return;
+      if (item.status === "failed" || (Number.isSafeInteger(item.exit_code) && item.exit_code !== 0)) {
+        failedCommands++;
+      } else if (item.status !== "completed" || item.exit_code !== 0 || typeof item.command !== "string") {
+        unknownCommand = true;
+      }
+      // Only consecutive, successful checks with identical non-empty results.
+      // Exclude pipelines, watch mode and arbitrary commands mentioning status.
+      if (!/^(?:git status(?: (?:-s|-b|--short|--branch|--porcelain(?:=v[12])?))*|gh (?:run view|pr checks)(?: \d+)?(?: --json [\w,]+)?)$/i.test(cmd)) return reset();
+      polls++;
+      if (last && last.command === item.command && last.aggregated_output === output) {
+        repeatedPolls++;
+        if (++streak >= 2) wait = true;
+      } else {
+        streak = 0;
+      }
+      last = item;
+    }
+    const runs = decode(text, {doctor, reset, record});
+    const measured = runs[0].source === "cli" && runs[0].values.calls !== null;
+    return {runs, stats:measured ? stats : null, polls, repeatedPolls, failedCommands, unknownCommand, wait};
+  }
+  function withOutputStats(text) {
+    const {runs,stats} = inspect(text,false);
+    return {runs,stats};
+  }
+  function doctor(text) {
+    if (typeof text !== "string" || text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes) fail("size");
+    const {runs:[run],stats,polls,repeatedPolls,failedCommands,unknownCommand,wait} = inspect(text,true);
+    if (run.source !== "cli") fail("stream");
+    const {status,turns} = run;
+    const values = status === "ok" ? run.values : metrics([],Object.keys(run.values));
+    // One conservative suggestion. A nonzero exit can be intentional (e.g. grep).
+    // A repeat is a clue, never a measurement of wasted tokens or lost quota.
+    const recommendation = status === "failed" ? "failure" :
+      !stats ? "incomplete" : failedCommands ? "failure" :
+      wait ? "wait" : values.repeats ? "reads" : stats.over16KiB ? "large" :
+      unknownCommand || stats.missing || values.total === null ? "missing" : "none";
+    return {status,turns,values,outputStats:stats,polls:stats ? polls : null,
+            repeatedPolls:stats ? repeatedPolls : null,
+            failedCommands:stats && !unknownCommand ? failedCommands : null,recommendation};
   }
   function delta(a,b) {
     if (a == null || b == null || !a) return null;
@@ -284,6 +382,6 @@ const FitUsage = (() => {
         usage:{input_tokens:input, cached_input_tokens:cached, output_tokens:output,
                reasoning_output_tokens:output/2}})));
   }
-  return {parse, compare, manual, metadata, maxBytes, delta, demo};
+  return {parse, compare, manual, metadata, maxBytes, delta, demo, doctor, withOutputStats};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = FitUsage;

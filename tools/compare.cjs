@@ -4,44 +4,28 @@
 const fs = require("node:fs");
 const usage = require("./usage.cjs");
 
-// Called only after usage.parse validated the stream and checked IDs within each turn.
-// Reuse that same text in memory. Keep command strings and output out of the report.
-function outputStats(text, run) {
-  if (run.source !== "cli" || run.status !== "ok" || run.values.calls == null) return null;
-  const stats = {count:0, totalBytes:0, over16KiB:0, maxBytes:0, missing:0};
-  for (const line of text.trim().split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const event = JSON.parse(line);
-    if (event.type !== "item.completed" || event.item?.type !== "command_execution") continue;
-    const output = event.item.aggregated_output;
-    if (typeof output !== "string") {
-      stats.missing++;
-      continue;
-    }
-    const bytes = Buffer.byteLength(output, "utf8");
-    stats.count++;
-    stats.totalBytes += bytes;
-    if (bytes > 16 * 1024) stats.over16KiB++;
-    stats.maxBytes = Math.max(stats.maxBytes, bytes);
-  }
-  return stats;
-}
-
-function read(file, withStats) {
+function readText(file) {
   const stat = fs.lstatSync(file);
   if (!stat.isFile() || stat.size > usage.maxBytes) throw new Error("size");
   const buffer = fs.readFileSync(file);
   if (buffer.length > usage.maxBytes) throw new Error("size");
-  const text = new TextDecoder("utf-8",{fatal:true}).decode(buffer);
-  const runs = usage.parse(text);
-  return {runs, stats:withStats ? outputStats(text,runs[0]) : null};
+  return new TextDecoder("utf-8",{fatal:true}).decode(buffer);
+}
+function read(file, withStats) {
+  const text = readText(file);
+  return withStats ? usage.withOutputStats(text) : {runs:usage.parse(text), stats:null};
 }
 
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === "--help") {
-  console.log("node tools/compare.cjs A B [--mcp server/tool]\nnode tools/compare.cjs --demo");
+  console.log("node tools/compare.cjs A B [--mcp server/tool] [--output-stats]\nnode tools/compare.cjs --demo\nnode tools/compare.cjs --doctor FILE");
 } else {
   try {
+    if (args.includes("--doctor")) {
+      if (args.length !== 2 || args[0] !== "--doctor" || args[1].startsWith("--")) throw new Error("arguments");
+      console.log(JSON.stringify(usage.doctor(readText(args[1])),null,2));
+      return;
+    }
     const pos = args.indexOf("--output-stats");
     const withStats = pos !== -1;
     if (withStats) {

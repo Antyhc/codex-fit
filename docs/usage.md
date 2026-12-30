@@ -6,6 +6,22 @@
 
 **A** — как вы работали раньше. **B** — та же задача после одной правки. Расчёт выполняется на вашем устройстве без вызовов модели.
 
+<a id="doctor"></a>
+## Doctor · проверить один запуск
+
+[Открыть пример](https://codex-fit.aheadiguana64.chatgpt.site/#ru-doctor-demo) → **К своим данным** → **Выбрать JSONL**. В офлайн-версии откройте Doctor. Подойдёт сохранённый стандартный вывод одного запуска codex exec --json в UTF-8 до 16 МиБ. Сама проверка не обращается к модели. Новый запуск Codex расходует лимит. Храните исходный файл вне репозитория и не публикуйте его. Внутренние файлы истории чата не поддерживаются.
+
+В терминале с Node.js 20+ из папки Codex Fit используйте команду ниже. Подставьте путь к своему экспорту.
+
+```sh
+node tools/compare.cjs --doctor run.jsonl
+```
+
+- Doctor показывает одно действие в порядке приоритета. Сначала проверьте ошибки и полноту данных. Неудачная команда возможна даже при завершённом ходе.
+- В пределах одного хода учитываются повторные простые чтения с одинаковым непустым ответом. Постороннее действие прерывает последовательность. Три одинаковые успешные проверки статуса подряд дают совет дождаться изменения вне чата. Распознаются простые формы git status, gh run view и gh pr checks.
+- Порог большого вывода — строго больше 16 КиБ в UTF-8. Учитывается сохранённый вывод команды, который мог быть обрезан. Байты и повторы не измеряют экономию токенов.
+- Прочерк или null означает отсутствие достоверного счётчика. Незавершённый журнал не получает итоговых сумм. Экспорт Doctor содержит агрегаты и фиксированные метки без текста команд, имён файлов и идентификаторов. **Очистить данные** сбрасывает результат в интерфейсе. Файлы на диске остаются.
+
 ## Посмотрите, как справился Codex
 
 [Реальный тест A/B](https://codex-fit.aheadiguana64.chatgpt.site/#ru-usage-real) открывает готовые результаты на тестовых данных. Просмотр не расходует лимит. В режиме `auto` обе стороны получили одинаковый запрос. Только в B был доступен проверяемый навык. В отдельном режиме `named` запрос B прямо указывает, какой навык прочитать. Сравнивайте эти режимы отдельно.
@@ -135,6 +151,22 @@ node tools/compare.cjs A.jsonl B.jsonl --mcp fastsh/run --output-stats
 **v1.8** · [A million lines, 600 files and the Git index](large.md#english) · [Compare on the website](https://codex-fit.aheadiguana64.chatgpt.site/#en-usage-large)
 
 [Home](../README.md) · [Download ZIP](https://github.com/Antyhc/codex-fit/archive/refs/heads/main.zip)
+
+<a id="doctor-en"></a>
+### Doctor · check one run
+
+[Try the demo](https://codex-fit.aheadiguana64.chatgpt.site/#en-doctor-demo) → **Back to my data** → **Choose JSONL**. In the offline page, open Doctor. Use saved stdout from one codex exec --json run, UTF-8 up to 16 MiB. Checking a file uses no model calls. Starting a new Codex run uses your allowance. Keep raw exports outside the repository and private. Internal chat histories are unsupported.
+
+From the Codex Fit directory, replace the example filename with your own export. Requires Node.js 20+.
+
+```sh
+node tools/compare.cjs --doctor run.jsonl
+```
+
+- Doctor suggests a single next step. Start with failed commands and missing evidence. A completed turn can include unsuccessful commands.
+- Within one turn, Doctor checks simple reads with identical nonempty results. An unrelated action breaks the sequence. Three consecutive identical successful status checks suggest waiting outside the chat. Supported forms include basic git status, gh run view and gh pr checks.
+- Large means strictly over 16 KiB of UTF-8 command output. The recorded text may already be truncated. Bytes and repeats cannot measure token savings.
+- A dash or null means a reliable count is unavailable. Incomplete runs have no totals. Reports contain aggregate numbers and fixed labels, without commands, filenames or IDs. **Clear data** resets the view and leaves local files untouched.
 
 ### See how Codex performed
 

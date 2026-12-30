@@ -88,6 +88,42 @@ async function checkPage(browser, width, language) {
     if (await page.locator("#welcomeOut").isHidden()) await page.locator("#welcomeReview > summary").press("Enter");
     await visible("#welcomeOut");
     await page.locator("html").evaluate(n=>n.style.fontSize="");
+    await page.locator("#welcomeDoctor").press("Enter");
+    await visible("#doctorPage");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"doctorTitle");
+    await action("demoDoctor");
+    await visible("#doctorExample");
+    await visible("#doctorFinding");
+    const exampleTitle=await page.locator("#doctorFinding").innerText();
+    await switchTo(otherLanguage);
+    assert.notEqual(await page.locator("#doctorFinding").innerText(),exampleTitle);
+    await switchTo(language);
+    await page.locator("html").evaluate(n=>n.style.fontSize="200%");
+    await visible("#doctorResult");
+    await page.locator("html").evaluate(n=>n.style.fontSize="");
+    await action("demoDoctor");
+    const openDoctor=body=>page.locator("#doctorFile").setInputFiles({
+      name:marker+".jsonl",mimeType:"application/x-ndjson",buffer:Buffer.from(body)
+    });
+    await openDoctor(marker);
+    await visible("#doctorError");
+    assert(await page.locator("#doctorResult").isHidden());
+    await openDoctor([
+      {type:"thread.started",thread_id:marker},
+      {type:"turn.started"},
+      {type:"item.completed",item:{type:"command_execution",id:"0",command:marker,
+        status:"completed",exit_code:0,aggregated_output:marker.repeat(1024)}},
+      {type:"turn.completed",usage:{input_tokens:200,cached_input_tokens:125,output_tokens:8}}
+    ].map(row=>JSON.stringify(row)).join("\n"));
+    await visible("#doctorResult");
+    assert.match(await page.locator("#doctorFinding").innerText(),/16/);
+    assert(!(await page.locator("#doctorPage").innerText()).includes(marker));
+    assert.equal(await page.locator("#doctorFile").inputValue(),"");
+    await action("clearDoctor");
+    assert(await page.locator("#doctorResult").isHidden());
+    await assertNoLeaks();
+    await action("goHome");
+    assert.equal(await page.locator("#welcomeOut").inputValue(),universal);
     await action("openRecipes");
     await visible("#recipesHome");
     assert(await page.locator("#quickStart").isHidden());
@@ -444,6 +480,7 @@ async function checkPage(browser, width, language) {
     assert(await page.locator("#realNote").isHidden());
     // Open each public demo cold, then check its ordinary route in the same tab.
     for (const [section,demo,empty,result] of [
+      ["doctor","#doctorExample","#pickDoctor","#doctorResult"],
       ["usage","#demoNote","#entry","#overall"],
       ["settings","#settingsExample","#snapEntry","#diffView"]
     ]) {
@@ -496,6 +533,13 @@ async function checkHostedHistory(browser) {
     await page.goBack();
     await page.locator("#realNote").waitFor({state:"visible"});
     assert.equal(page.url(), address + "#ru-usage-real");
+    await page.goto(address + "#ru-doctor-demo");
+    await page.locator("#doctorExample").waitFor({state:"visible"});
+    await page.locator('[data-lang="en"]').click();
+    await page.waitForURL(address + "#en-doctor-demo");
+    await page.locator("#clearDoctor").click();
+    await page.waitForURL(address + "#en-doctor");
+    assert(await page.locator("#doctorResult").isHidden());
     assert.deepEqual(requests, []);
     console.log("OK hosted benchmark history");
   } finally {

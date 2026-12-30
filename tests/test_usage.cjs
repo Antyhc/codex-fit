@@ -339,3 +339,165 @@ test("invalid inputs and repeated switches fail without disclosing raw values",t
   assert.equal(duplicate.status,2);
   assert.deepEqual(JSON.parse(duplicate.stderr),{error:"arguments"});
 });
+
+test("Doctor counts completed turns once and never returns user-supplied strings",()=>{
+  const text="\uFEFF"+jsonl([start,turn,event("private-id","command_execution",{},"started"),
+    cmd("private-id"),event("2","agent_message",{text:"private-message"}),end,
+    turn,cmd("private-id"),event("3","mcp_tool_call",{...mcp,status:"completed"}),end]);
+  const report=fit.doctor(text);
+  assert.deepEqual(report,{
+    status:"ok",turns:2,
+    values:{input:2000,cached:1600,uncached:400,output:300,reasoning:200,total:2300,
+            calls:3,reads:2,repeats:0},
+    outputStats:{count:2,totalBytes:24,maxBytes:12,over16KiB:0,missing:0},
+    polls:0,repeatedPolls:0,failedCommands:0,recommendation:"none"
+  });
+  assert(!JSON.stringify(report).includes("private-"));
+});
+test("Doctor leaves unmeasured usage unknown and distinguishes a zero count",()=>{
+  const missing=fit.doctor(jsonl([start,turn,{type:"turn.completed"}]));
+  assert.equal(missing.recommendation,"missing");
+  assert.equal(missing.values.total,null);
+  assert.equal(missing.values.calls,0);
+  assert.equal(missing.outputStats.count,0);
+  const zero=fit.doctor(jsonl([start,turn,{type:"turn.completed",usage:{input_tokens:0,output_tokens:0}}]));
+  assert.equal(zero.values.total,0);
+  assert.equal(zero.values.cached,null);
+  assert.equal(zero.values.uncached,null);
+  assert.equal(zero.recommendation,"none");
+});
+test("Doctor follows unchanged reads only within one turn, including Windows and POSIX wrappers",()=>{
+  for (const command of ["cat private-file","/bin/bash -lc 'head -n 4 private-file'",
+      '"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -NoProfile -Command "Get-Content -LiteralPath private-file"']) {
+    const read=n=>cmd(String(n),command);
+    const r=fit.doctor(stream(read(1),read(2)));
+    assert.equal(r.values.reads,2);
+    assert.equal(r.values.repeats,1);
+    assert.equal(r.recommendation,"reads");
+    for (const middle of [event("3","file_change"),cmd("3","echo change"),cmd("3",command,"changed")]) {
+      assert.equal(fit.doctor(stream(read(1),middle,read(2))).values.repeats,0);
+    }
+    assert.equal(fit.doctor(jsonl([start,turn,read(1),end,turn,read(2),end])).values.repeats,0);
+  }
+});
+test("Doctor requires consecutive identical successful status checks for a wait suggestion",()=>{
+  for (const command of ["git status --short","gh run view 321 --json status,conclusion",
+      "gh pr checks 5","/bin/sh -lc 'git status --porcelain=v1'"]) {
+    const poll=(n,out)=>cmd(String(n),command,out);
+    const r=fit.doctor(stream(poll(1),poll(2),poll(3)));
+    assert.equal(r.polls,3);
+    assert.equal(r.repeatedPolls,2);
+    assert.equal(r.recommendation,"wait");
+    const split=fit.doctor(stream(poll(1),poll(2),poll(3,"next"),poll(4,"next")));
+    assert.equal(split.repeatedPolls,2);
+    assert.equal(split.recommendation,"none");
+    for (const other of [cmd("4","echo status"),event("4","file_change"),poll(4,"changed"),poll(4,"")]) {
+      assert.equal(fit.doctor(stream(poll(1),other,poll(2))).repeatedPolls,0);
+    }
+    assert.equal(fit.doctor(jsonl([start,turn,poll(1),end,turn,poll(2),end])).repeatedPolls,0);
+  }
+  for (const command of ["echo git status","gh run watch 123","gh pr checks --watch",
+      "git status | head","git status && git push","git status --short; exit"]) {
+    const r=fit.doctor(stream(...["1","2","3"].map(id=>cmd(id,command))));
+    assert.equal(r.polls,0);
+    assert.equal(r.recommendation,"none");
+  }
+});
+test("Doctor checks errors before optimization and does not infer a failed session from an exit code",()=>{
+  const fail=cmd("4","private-command","private-output",{exit_code:1});
+  const r=fit.doctor(stream(cmd("1"),cmd("2"),fail,cmd("5","test","x".repeat(17000),{status:"failed"})));
+  assert.equal(r.status,"ok");
+  assert.equal(r.failedCommands,2);
+  assert.equal(r.recommendation,"failure");
+  assert.equal(r.outputStats.over16KiB,1);
+  assert.equal(r.values.repeats,1);
+  assert(!JSON.stringify(r).includes("private-"));
+});
+test("Doctor and --output-stats agree on UTF-8 bytes and omitted output",t=>{
+  const a=stream(cmd("1","foo","я".repeat(8192)),cmd("2","bar","я".repeat(8192)+"🙂"),
+    cmd("3","empty",""),cmd("4","foo",null),event("5","mcp_tool_call",{...mcp,status:"completed"}));
+  const r=fit.doctor(a);
+  assert.equal(r.recommendation,"large");
+  assert.deepEqual(r.outputStats,stats(t,a).a);
+  assert.deepEqual(r.outputStats,{count:3,totalBytes:32772,maxBytes:16388,over16KiB:1,missing:1});
+  const unknown=fit.doctor(stream(event("1","command_execution")));
+  assert.equal(unknown.failedCommands,null);
+  assert.equal(unknown.recommendation,"missing");
+});
+test("Doctor refuses to diagnose duplicate, unknown or unfinished actions",()=>{
+  for (const action of [cmd("1"),event("2","new_tool"),event("2","command_execution",{},"started")]) {
+    const r=fit.doctor(stream(cmd("1"),action));
+    assert.equal(r.values.total,1150);
+    assert.equal(r.values.calls,null);
+    for(const k of ["polls","repeatedPolls","failedCommands","outputStats"]) assert.equal(r[k],null);
+    assert.equal(r.recommendation,"incomplete");
+  }
+});
+test("Doctor suppresses all partial sums and hides failure payloads",()=>{
+  for(const status of ["partial","failed"]){
+    const events=[start,turn,cmd("1"),end,turn,cmd("1")];
+    if(status==="failed") events.push({type:"turn.failed",error:{message:"private-error"}});
+    const r=fit.doctor(jsonl(events));
+    assert.equal(r.status,status);
+    assert.equal(r.turns,1);
+    assert(Object.values(r.values).every(v=>v===null));
+    assert.equal(r.outputStats,null);
+    assert.equal(r.recommendation,status==="failed"?"failure":"incomplete");
+    assert(!JSON.stringify(r).includes("private-"));
+  }
+});
+test("Doctor rejects summaries, raw rollouts, corrupt streams and oversized UTF-8 text",()=>{
+  for (const text of [JSON.stringify({format:"codex-fit/1",runs:[record]}),
+      '{"type":"event_msg"}',jsonl([start,turn,end,start,turn,end]),stream()+"\n{private",
+      jsonl([start,turn,{type:"turn.completed",usage:{input_tokens:-1}}])]) {
+    assert.throws(()=>fit.doctor(text),/^(Error: )?(format|counter|stream)$/);
+  }
+  assert.throws(()=>fit.doctor("я".repeat(fit.maxBytes/2+1)),/size/);
+});
+test("Doctor CLI accepts one local file only, with sanitized errors and no writes",t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"fit-doctor-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,"private-single-file");
+  const invoke=(...args)=>spawnSync(process.execPath,["tools/compare.cjs","--doctor",...args],{encoding:"utf8"});
+  const text=stream(cmd("1"),cmd("2"));
+  fs.writeFileSync(file,text);
+  const ok=invoke(file);
+  assert.equal(ok.status,0,ok.stderr);
+  assert.equal(ok.stderr,"");
+  assert.deepEqual(JSON.parse(ok.stdout),fit.doctor(text));
+  assert.equal(fs.readFileSync(file,"utf8"),text);
+  assert.deepEqual(fs.readdirSync(dir),[path.basename(file)]);
+  const errors=[invoke(),invoke(file,file),invoke(file,"--output-stats"),invoke("--doctor"),
+                invoke(dir),invoke(file+"-missing")];
+  for (const content of ["{private-data",Buffer.from([0xff]),"x".repeat(fit.maxBytes+1)]) {
+    fs.writeFileSync(file,content);
+    errors.push(invoke(file));
+  }
+  for (const r of errors) {
+    assert.equal(r.status,2);
+    assert.equal(r.stdout,"");
+    assert.match(r.stderr,/^\{"error":"(arguments|size|read|format)"\}\s*$/);
+  }
+});
+
+test("Windows exec startup warnings and nested shell actions are accounted once",()=>{
+  const warning=event("start","error",{severity:"warning",message:"private notice"});
+  const shell=(id,command)=>[
+    event("w"+id,"tool_call",{tool:"exec"},"started"),
+    event(id,"command_execution",{},"started"),
+    cmd(id,'"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '+ "'" + command + "'"),
+    event("w"+id,"tool_call",{tool:"exec"})];
+  const rows=[start,warning,turn,...shell("a","Get-Content sample.txt"),...shell("b","Get-Content sample.txt"),end];
+  const d=fit.doctor(jsonl(rows));
+  assert.equal(d.values.calls,2);
+  assert.equal(d.values.total,1150);
+  assert.equal(d.recommendation,"reads");
+  assert.equal(d.values.repeats,1);
+  assert.equal(fit.parse(jsonl(rows))[0].values.calls,2);
+  assert(!JSON.stringify(d).includes("private"));
+  const polls=fit.doctor(stream(...["a","b","c"].flatMap(id=>shell(id,"git status --short"))));
+  assert.equal(polls.repeatedPolls,2);
+  assert.equal(polls.recommendation,"wait");
+  assert.equal(fit.doctor(jsonl([start,event("pre","error",{severity:"error"}),turn,end])).status,"partial");
+  assert.equal(fit.doctor(stream(event("unpaired","tool_call",{tool:"exec"}))).values.calls,1);
+});
